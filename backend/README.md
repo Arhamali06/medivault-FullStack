@@ -1,4 +1,53 @@
 # MediVault backend
 
-Not started yet. This will be the REST API: Node.js, Express and TypeScript, with Prisma 7 and Better Auth on Supabase
-PostgreSQL. It is the only part that may reach the database and the stored files.
+The REST API: Node.js, Express and TypeScript, with Prisma 7 on Supabase PostgreSQL. It is the only part of MediVault
+that may reach the database and the stored files.
+
+So far it has the server, all database tables and the sample data. Sign-in comes next.
+
+## First setup
+
+1. Run `npm install` in this folder, then `npm run db:generate`.
+2. In Supabase, open **SQL Editor**, paste `prisma/supabase-setup.sql`, replace `CHANGE_THIS_PASSWORD` with a new
+   password (20 or more letters and numbers) and run it. Do not save the password in the file.
+3. In Supabase, open **Database > Settings > SSL Configuration** and download the certificate. Save it in this folder as
+   `supabase-ca.crt`.
+4. Copy `.env.example` to `.env`. In Supabase, click **Connect** and choose **Session pooler**. Copy the address into
+   `DATABASE_URL`, then change the user from `postgres.` to `prisma.` and use the password of step 2.
+5. Choose the password of the sample administrator in `SEED_ADMIN_PASSWORD`.
+6. Create the tables with `npm run db:deploy`, then add the sample clinic with `npm run db:seed`.
+7. Start the API with `npm run dev` and open <http://localhost:4000/api/health>.
+
+`.env` holds secrets. It is ignored by Git and must never be shared.
+
+## Commands
+
+| Command             | What it does                                                       |
+| ------------------- | ------------------------------------------------------------------ |
+| `npm run dev`       | Starts the API and restarts it after a change                      |
+| `npm test`          | Runs the tests on a temporary database on this computer            |
+| `npm run typecheck` | Checks the types                                                   |
+| `npm run build`     | Builds the API into `dist/`; `npm start` runs it                   |
+| `npm run db:deploy` | Runs the migrations that the database does not have yet            |
+| `npm run db:seed`   | Adds the sample clinic to an empty database; it never deletes data |
+
+## Folders
+
+| Folder            | Contents                                             |
+| ----------------- | ---------------------------------------------------- |
+| `prisma/`         | Tables (`schema.prisma`), migrations and sample data |
+| `src/config/`     | Settings from `.env`                                 |
+| `src/lib/`        | Shared tools: database, log, errors                  |
+| `src/middleware/` | Steps that every request goes through                |
+| `src/modules/`    | One folder for each part of the API                  |
+| `tests/`          | Tests; they never use Supabase                       |
+
+## Rules the database enforces
+
+- Two visits of one doctor, or of one patient, can never overlap.
+- A share can only contain records of the patient who made it.
+- An email address, PMDC licence or CNIC can only be used once, however it is written.
+- Row level security is on for every table without any policy. Only the backend's own database user and the Supabase
+  project owner can read them.
+
+The sample clinic uses the sample data of `frontend/src/data`. Never add real patient data or CNIC numbers.

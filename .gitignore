@@ -17,3 +17,6 @@ __pycache__
 *.local
 *.log
 .DS_Store
+
+# Made by "prisma generate"
+backend/src/generated

@@ -1,0 +1,553 @@
+// The tables of MediVault. After a change here, add a migration (see README.md).
+//
+// Rules that Prisma cannot describe are written in SQL in the migrations: two visits of one doctor or one
+// patient can never overlap, and row level security is on for every table.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---- Accounts (User, Session, Account and Verification follow the tables Better Auth expects) ----
+
+enum Role {
+  patient
+  doctor
+  admin
+}
+
+/// Everybody who can sign in. A patient or doctor has one more row with the same id.
+model User {
+  id            String    @id @default(uuid())
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  /// Address of the photo; "sample:<name>" is a picture that ships with the front end.
+  image         String?
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+  role          Role      @default(patient)
+  /// True while an administrator has suspended the account.
+  banned        Boolean   @default(false)
+  banReason     String?
+  banExpires    DateTime? @db.Timestamptz(3)
+  phone         String    @default("")
+  address       String    @default("")
+  lastLoginAt   DateTime? @db.Timestamptz(3)
+  /// Switches from the Settings page. Read as a whole and never searched.
+  preferences   Json      @default("{}")
+
+  sessions      Session[]
+  accounts      Account[]
+  patient       Patient?
+  doctor        Doctor?
+  notifications Notification[] @relation("Recipient")
+  mentionedIn   Notification[] @relation("AboutUser")
+  auditActions  AuditLog[]     @relation("Actor")
+  auditSubjects AuditLog[]     @relation("Subject")
+}
+
+model Session {
+  id             String   @id @default(uuid())
+  token          String   @unique
+  expiresAt      DateTime @db.Timestamptz(3)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @db.Timestamptz(3)
+  ipAddress      String?
+  userAgent      String?
+  impersonatedBy String?
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// How a user signs in. Holds the password hash, so it is never part of an answer of the API.
+model Account {
+  id                    String    @id @default(uuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime? @db.Timestamptz(3)
+  refreshTokenExpiresAt DateTime? @db.Timestamptz(3)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+/// Links for confirming an email address or choosing a new password.
+model Verification {
+  id         String   @id @default(uuid())
+  identifier String
+  value      String
+  expiresAt  DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([identifier])
+}
+
+// ---- People ----
+
+model Patient {
+  id             String    @id
+  user           User      @relation(fields: [id], references: [id], onDelete: Cascade)
+  /// Shown as "MV-00124".
+  number         Int       @unique @default(autoincrement())
+  displayName    String    @default("")
+  gender         String    @default("")
+  dateOfBirth    DateTime? @db.Date
+  bloodGroup     String    @default("")
+  emergencyName  String    @default("")
+  emergencyPhone String    @default("")
+
+  savedDoctors   SavedDoctor[]
+  appointments   Appointment[]
+  records        MedicalRecord[]
+  shares         RecordShare[]
+  requests       RecordRequest[]
+  history        HistoryEntry[]
+  careNotes      CareNote[]
+}
+
+enum DoctorVerification {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+model Doctor {
+  id                 String             @id
+  user               User               @relation(fields: [id], references: [id], onDelete: Cascade)
+  displayName        String             @default("")
+  specialty          String
+  qualifications     String             @default("")
+  experienceYears    Int                @default(0)
+  about              String             @default("")
+  hospital           String             @default("")
+  licenseNumber      String
+  /// In rupees; empty = not provided.
+  fee                Int?
+  rating             Decimal            @default(0) @db.Decimal(2, 1)
+  reviewCount        Int                @default(0)
+  /// Only an administrator changes this.
+  verification       DoctorVerification @default(PENDING)
+
+  unavailableOn      DateTime?          @db.Date
+  unavailableMessage String             @default("")
+  vacationEnabled    Boolean            @default(false)
+  vacationFrom       DateTime?          @db.Date
+  vacationTo         DateTime?          @db.Date
+
+  workingHours     WorkingHours[]
+  application      DoctorApplication?
+  savedBy          SavedDoctor[]
+  appointments     Appointment[]
+  shares           RecordShare[]
+  requests         RecordRequest[]
+  verifiedEntries  HistoryEntry[]
+  careNotes        CareNote[]
+  activity         DoctorActivity[]
+
+  @@index([verification, specialty])
+}
+
+/// One block of working hours. A day without an enabled block is a day off.
+model WorkingHours {
+  id         String  @id @default(uuid())
+  doctorId   String
+  doctor     Doctor  @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  /// 0 = Monday, 6 = Sunday.
+  weekday    Int     @db.SmallInt
+  /// Minutes after midnight, in Pakistan time.
+  fromMinute Int     @db.SmallInt
+  toMinute   Int     @db.SmallInt
+  enabled    Boolean @default(true)
+
+  @@unique([doctorId, weekday, fromMinute])
+}
+
+model SavedDoctor {
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId  String
+  doctor    Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([patientId, doctorId])
+}
+
+// ---- Verification of doctors ----
+
+enum ApplicationStage {
+  NEW
+  UNDER_REVIEW
+  CHANGES_REQUESTED
+}
+
+enum DocumentKind {
+  CNIC_FRONT
+  CNIC_BACK
+  MEDICAL_LICENSE
+  DEGREE_CERTIFICATE
+  SPECIALIZATION_CERTIFICATE
+  EXPERIENCE_LETTER
+}
+
+enum ReviewCheck {
+  IDENTITY
+  LICENSE
+  DEGREE
+  REGISTER
+}
+
+/// What a doctor handed in. Apart from Doctor, because patients may read that one.
+model DoctorApplication {
+  doctorId           String           @id
+  doctor             Doctor           @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  stage              ApplicationStage @default(NEW)
+  submittedAt        DateTime         @default(now()) @db.Timestamptz(3)
+  reviewedAt         DateTime?        @db.Timestamptz(3)
+  /// Last time the doctor sent corrected documents.
+  correctedAt        DateTime?        @db.Timestamptz(3)
+  /// Why it was rejected, or what has to change.
+  reason             String           @default("")
+  cnic               String           @unique
+  dateOfBirth        DateTime         @db.Date
+  gender             String
+  college            String
+  graduationYear     Int
+  licenseExpiry      DateTime         @db.Date
+  requestedDocuments DocumentKind[]
+  checks             ReviewCheck[]
+
+  documents          DoctorDocument[]
+
+  @@index([stage, submittedAt])
+}
+
+model DoctorDocument {
+  id            String            @id @default(uuid())
+  applicationId String
+  application   DoctorApplication @relation(fields: [applicationId], references: [doctorId], onDelete: Cascade)
+  kind          DocumentKind
+  fileName      String
+  /// Place in the private storage; empty = sample data without a file.
+  storageKey    String?           @unique
+  mimeType      String?
+  sizeBytes     Int?
+  uploadedAt    DateTime          @default(now()) @db.Timestamptz(3)
+
+  @@unique([applicationId, kind])
+}
+
+// ---- Appointments ----
+
+enum VisitType {
+  CONSULTATION
+  FOLLOW_UP
+  ROUTINE_CHECKUP
+  LAB_RESULTS_REVIEW
+}
+
+enum AppointmentStatus {
+  REQUESTED
+  CONFIRMED
+  REJECTED
+  CANCELLED
+  COMPLETED
+  NO_SHOW
+}
+
+model Appointment {
+  id               String            @id @default(uuid())
+  patientId        String
+  patient          Patient           @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId         String
+  doctor           Doctor            @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  startsAt         DateTime          @db.Timestamptz(3)
+  endsAt           DateTime          @db.Timestamptz(3)
+  type             VisitType         @default(CONSULTATION)
+  reason           String
+  fee              Int?
+  status           AppointmentStatus @default(REQUESTED)
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
+  /// Set when the doctor accepts, and kept after that: it makes the patient one of the doctor's patients.
+  acceptedAt       DateTime?         @db.Timestamptz(3)
+  hiddenForPatient Boolean           @default(false)
+
+  recordRequests   RecordRequest[]
+
+  @@index([doctorId, startsAt])
+  @@index([patientId, startsAt])
+  @@index([doctorId, patientId, acceptedAt])
+}
+
+// ---- Medical records ----
+
+enum RecordCategory {
+  BLOOD_TESTS
+  PRESCRIPTIONS
+  REPORTS
+  DISCHARGE_SUMMARIES
+  OTHER
+}
+
+enum FileType {
+  PDF
+  JPG
+  PNG
+  XLS
+}
+
+enum ProcessingStatus {
+  NOT_PROCESSED
+  PROCESSING
+  PROCESSED
+  FAILED
+}
+
+model MedicalRecord {
+  id          String           @id @default(uuid())
+  patientId   String
+  patient     Patient          @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  title       String
+  provider    String           @default("")
+  category    RecordCategory
+  /// Date on the document itself.
+  recordDate  DateTime         @db.Date
+  uploadedAt  DateTime         @default(now()) @db.Timestamptz(3)
+  description String           @default("")
+  fileType    FileType
+  fileName    String
+  sizeBytes   Int
+  /// Place in the private storage; empty = sample data without a file.
+  storageKey  String?          @unique
+  status      ProcessingStatus @default(NOT_PROCESSED)
+  summary     String           @default("")
+  findings    String[]
+
+  sharedIn    SharedRecord[]
+
+  /// Lets SharedRecord prove that a shared record belongs to the patient who shares it.
+  @@unique([id, patientId])
+  @@index([patientId, recordDate(sort: Desc)])
+}
+
+enum HistoryKind {
+  DIAGNOSIS
+  ALLERGY
+  CURRENT_MEDICATION
+  PAST_MEDICATION
+}
+
+model HistoryEntry {
+  id           String      @id @default(uuid())
+  patientId    String
+  patient      Patient     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  kind         HistoryKind
+  title        String
+  detail       String      @default("")
+  /// Empty = written by the patient and not verified.
+  verifiedById String?
+  verifiedBy   Doctor?     @relation(fields: [verifiedById], references: [id], onDelete: SetNull)
+  updatedAt    DateTime    @updatedAt @db.Timestamptz(3)
+
+  @@index([patientId])
+}
+
+enum CareState {
+  ACTIVE
+  FOLLOW_UP
+  INACTIVE
+}
+
+/// One doctor's own notes about one patient. Not part of the patient's records.
+model CareNote {
+  id         String    @id @default(uuid())
+  doctorId   String
+  doctor     Doctor    @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  patientId  String
+  patient    Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  status     CareState @default(ACTIVE)
+  conditions String[]
+  summary    String    @default("")
+
+  @@unique([doctorId, patientId])
+}
+
+// ---- Sharing: the only way a doctor gets to see a record ----
+
+enum SharePermission {
+  VIEW_ONLY
+  VIEW_AND_DOWNLOAD
+}
+
+model RecordShare {
+  id              String          @id @default(uuid())
+  patientId       String
+  patient         Patient         @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId        String
+  doctor          Doctor          @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  permission      SharePermission
+  /// The medical history is shared together with the chosen records.
+  includesHistory Boolean         @default(false)
+  /// Last day on which it can be used.
+  expiresOn       DateTime        @db.Date
+  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
+  /// Set when the patient ends it; from then on it gives no access.
+  revokedAt       DateTime?       @db.Timestamptz(3)
+
+  records         SharedRecord[]
+
+  @@unique([id, patientId])
+  @@index([doctorId, patientId, revokedAt])
+  @@index([patientId])
+}
+
+model SharedRecord {
+  shareId   String
+  recordId  String
+  patientId String
+  share     RecordShare   @relation(fields: [shareId, patientId], references: [id, patientId], onDelete: Cascade)
+  record    MedicalRecord @relation(fields: [recordId, patientId], references: [id, patientId], onDelete: Cascade)
+
+  @@id([shareId, recordId])
+  @@index([recordId])
+}
+
+enum RecordRequestStatus {
+  PENDING
+  SHARED
+  DECLINED
+  CANCELLED
+}
+
+/// A doctor asks for records. Gives no access.
+model RecordRequest {
+  id              String              @id @default(uuid())
+  patientId       String
+  patient         Patient             @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId        String
+  doctor          Doctor              @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  categories      RecordCategory[]
+  includesHistory Boolean             @default(false)
+  detail          String              @default("")
+  reason          String
+  appointmentId   String?
+  appointment     Appointment?        @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  status          RecordRequestStatus @default(PENDING)
+  reply           String              @default("")
+  createdAt       DateTime            @default(now()) @db.Timestamptz(3)
+
+  notifications   Notification[]
+
+  @@index([patientId, status])
+  @@index([doctorId, status])
+  @@index([appointmentId])
+}
+
+// ---- Messages and the audit log ----
+
+enum NotificationTopic {
+  APPOINTMENT
+  RECORD
+  ASSISTANT
+  VERIFICATION
+  USER
+  SECURITY
+  PLATFORM
+}
+
+model Notification {
+  id          String            @id @default(uuid())
+  userId      String
+  user        User              @relation("Recipient", fields: [userId], references: [id], onDelete: Cascade)
+  topic       NotificationTopic
+  title       String            @default("")
+  text        String
+  createdAt   DateTime          @default(now()) @db.Timestamptz(3)
+  readAt      DateTime?         @db.Timestamptz(3)
+  /// The record request it is about, so it can link there.
+  requestId   String?
+  request     RecordRequest?    @relation(fields: [requestId], references: [id], onDelete: SetNull)
+  /// The person it is about, for administrators.
+  aboutUserId String?
+  aboutUser   User?             @relation("AboutUser", fields: [aboutUserId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt(sort: Desc)])
+}
+
+enum ActivityKind {
+  RECORD
+  APPOINTMENT
+  ACCESS
+  PATIENT
+}
+
+/// "Recent Activity" on the doctor's dashboard.
+model DoctorActivity {
+  id       String       @id @default(uuid())
+  doctorId String
+  doctor   Doctor       @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  kind     ActivityKind
+  title    String
+  detail   String       @default("")
+  at       DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([doctorId, at(sort: Desc)])
+}
+
+enum AuditKind {
+  PATIENT_REGISTERED
+  DOCTOR_REGISTERED
+  REVIEW_STARTED
+  DOCTOR_APPROVED
+  DOCTOR_REJECTED
+  REVIEW_REOPENED
+  CHANGES_REQUESTED
+  DOCUMENTS_UPDATED
+  ACCOUNT_SUSPENDED
+  ACCOUNT_REACTIVATED
+  ACCOUNT_EDITED
+  SIGN_IN_BLOCKED
+  APPOINTMENT_REQUESTED
+  APPOINTMENT_ACCEPTED
+  APPOINTMENT_MOVED
+  APPOINTMENT_REJECTED
+  APPOINTMENT_CANCELLED
+  APPOINTMENT_COMPLETED
+  ACCESS_REQUESTED
+  ACCESS_GRANTED
+  ACCESS_DECLINED
+  ACCESS_ENDED
+}
+
+/// Who did what and when. Never holds the title or content of a medical record.
+model AuditLog {
+  id        String    @id @default(uuid())
+  kind      AuditKind
+  detail    String
+  at        DateTime  @default(now()) @db.Timestamptz(3)
+  actorId   String?
+  actor     User?     @relation("Actor", fields: [actorId], references: [id], onDelete: SetNull)
+  subjectId String?
+  subject   User?     @relation("Subject", fields: [subjectId], references: [id], onDelete: SetNull)
+
+  @@index([at(sort: Desc)])
+  @@index([actorId])
+  @@index([subjectId])
+}
