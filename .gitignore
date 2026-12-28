@@ -1,4 +1,19 @@
+# Dependencies and builds
 node_modules
 dist
+
+# Secrets: only the .env.example files may be committed
+.env
+.env.*
+!.env.example
+
+# Python
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+
+# Local files
 *.local
+*.log
 .DS_Store
