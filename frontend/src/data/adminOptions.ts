@@ -99,6 +99,7 @@ export const AUDIT_KINDS: Record<
     tone: 'r',
   },
   'access-ended': { title: 'Record Access Ended', category: SHARING, icon: 'lock', tone: 'r' },
+  'record-opened': { title: 'Record Opened', category: SHARING, icon: 'eye', tone: 'b' },
 };
 
 /** Chart colours, checked for contrast and colour blindness. A thing keeps its colour everywhere.

@@ -1,10 +1,5 @@
 export type AuthErrorCode =
-  | 'INVALID_CREDENTIALS'
-  | 'EMAIL_TAKEN'
-  | 'ACCOUNT_BLOCKED'
-  | 'CHANGES_REQUESTED'
-  | 'ROLE_NOT_AVAILABLE'
-  | 'UNKNOWN';
+  'INVALID_CREDENTIALS' | 'EMAIL_TAKEN' | 'ACCOUNT_BLOCKED' | 'CHANGES_REQUESTED' | 'UNKNOWN';
 
 /** Error thrown by an auth service. `fieldErrors` lets the UI attach messages to inputs. */
 export class AuthError extends Error {

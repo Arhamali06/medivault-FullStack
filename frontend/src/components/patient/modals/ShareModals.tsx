@@ -49,8 +49,8 @@ export function ShareModal({ recordId, doctorId: chosenId, requestId, selected }
   const [permission, setPermission] = useState<'View Only' | 'View and Download'>('View Only');
   const [expiresAt, setExpiresAt] = useState(() => dateKeyFromToday(30));
   const [error, setError] = useState('');
-  const submit = () => {
-    const result = addShare(doctorId, selectedIds, permission, expiresAt, requestId);
+  const submit = async () => {
+    const result = await addShare(doctorId, selectedIds, permission, expiresAt, requestId);
     if (result.error) {
       setError(result.error);
       return;
@@ -258,8 +258,8 @@ export function DeclineRequestModal({ id }: { id: string }) {
         <button
           type="button"
           className="m-btn danger"
-          onClick={() => {
-            notify(declineRequest(id, message) ?? 'Request declined.');
+          onClick={async () => {
+            notify((await declineRequest(id, message)) ?? 'Request declined.');
             closeModal();
           }}
         >

@@ -50,9 +50,7 @@ export function RecordModal({ id }: { id: string }) {
       )}
       {record.uploaded && !url && (
         <p className="preview-unavailable">
-          {fileStatus === 'loading'
-            ? 'Loading preview...'
-            : 'The uploaded file is not available in this browser.'}
+          {fileStatus === 'loading' ? 'Loading preview...' : 'The file could not be loaded.'}
         </p>
       )}
       {record.description && (

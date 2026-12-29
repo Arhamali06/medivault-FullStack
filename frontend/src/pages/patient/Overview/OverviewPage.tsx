@@ -6,7 +6,7 @@ import { CountUp } from '../../../components/patient/ui/CountUp';
 import { NextUp } from '../../../components/patient/ui/NextUp';
 import { WeekStrip } from '../../../components/patient/ui/WeekStrip';
 import { useApp } from '../../../context/AppStore';
-import { CATEGORIES, STATUS_CLASS } from '../../../data/mockData';
+import { CATEGORIES, STATUS_CLASS } from '../../../data/patientData';
 import { Icon } from '../../../components/patient/icons/Icon';
 import type { IconName } from '../../../components/patient/icons/iconNames';
 import type { HistoryKind } from '../../../types/clinic';

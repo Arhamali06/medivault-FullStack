@@ -4,9 +4,19 @@ import { readEnv } from '../src/config/env.ts';
 
 describe('settings', () => {
   it('names a wrong setting without printing its value', () => {
-    const read = () => readEnv({ DATABASE_URL: 'secret-value' });
+    const read = () => readEnv({ DATABASE_URL: 'secret-value', BETTER_AUTH_SECRET: 'too-short' });
     expect(read).toThrow('DATABASE_URL');
-    expect(read).not.toThrow('secret-value');
+    expect(read).toThrow('BETTER_AUTH_SECRET');
+    expect(read).not.toThrow(/secret-value|too-short/);
+  });
+
+  it('refuses a public server without private storage', () => {
+    const env = {
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://a:b@localhost:5432/x',
+      BETTER_AUTH_SECRET: 'x'.repeat(32),
+    };
+    expect(() => readEnv(env)).toThrow('SUPABASE_SECRET_KEY');
   });
 
   it('always uses SSL for a database on another computer', () => {

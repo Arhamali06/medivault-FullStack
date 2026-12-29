@@ -18,6 +18,8 @@ export function createDatabase({ DATABASE_URL, DATABASE_CA_FILE }: DatabaseSetti
   const { url, isLocal } = parseDatabaseUrl(DATABASE_URL);
   const ca = !isLocal && DATABASE_CA_FILE ? readFileSync(DATABASE_CA_FILE, 'utf8') : undefined;
   return new PrismaClient({
+    // Without the values of a query, so they cannot end up in the log.
+    errorFormat: 'minimal',
     adapter: new PrismaPg({
       connectionString: url,
       max: 5,

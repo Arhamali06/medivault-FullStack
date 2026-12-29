@@ -1,14 +1,9 @@
-import type { User } from '../types/auth';
-import { ADMIN_ID } from './roles';
+import type { User } from '../../../frontend/src/types/auth.ts';
+import { ADMIN_ID } from '../../../frontend/src/config/roles.ts';
 
 /**
- * TEMPORARY mock authentication settings.
- *
- * MediVault does not have a backend yet, so sign-in is checked against the hardcoded demo
- * accounts below (two Patients, two Doctors, one Admin). This file is the ONLY place the credentials live, and only
- * services/auth/mockAuthService.ts imports it, so removing it is part of connecting a backend.
- *
- * Never put real credentials here; anything in this file ships to the browser.
+ * Sign-ins of the sample clinic. Everybody can read these passwords, so they are only for testing.
+ * The administrator gets the password from SEED_ADMIN_PASSWORD instead.
  */
 export const MOCK_PATIENT_ACCOUNT = {
   email: 'patient@medivault.com',
@@ -74,7 +69,7 @@ export const MOCK_SECOND_DOCTOR_ACCOUNT = {
 /** The only administrator. It is created here: there is no sign-up for this role. */
 export const MOCK_ADMIN_ACCOUNT = {
   email: 'admin@medivault.com',
-  password: 'Admin@123',
+  password: '', // see above
   user: {
     id: 'mock-admin-001',
     profileId: ADMIN_ID,
@@ -95,12 +90,3 @@ export const MOCK_ACCOUNTS = [
   MOCK_SECOND_DOCTOR_ACCOUNT,
   MOCK_ADMIN_ACCOUNT,
 ] as const;
-
-/** Simulated network latency (ms) so loading states are visible. Set to 0 to disable. */
-export const MOCK_AUTH_DELAYS_MS = {
-  signIn: 900,
-  register: 1100,
-  passwordReset: 1000,
-  passwordChange: 600,
-  statusCheck: 800,
-} as const;

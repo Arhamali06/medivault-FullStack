@@ -145,8 +145,8 @@ export default function AppointmentsPage() {
     );
     setError('');
   };
-  const submitBooking = () => {
-    const result = requestAppointment({ doctorId, date, time: chosen, reason });
+  const submitBooking = async () => {
+    const result = await requestAppointment({ doctorId, date, time: chosen, reason });
     if (result) {
       setError(result);
       return;
@@ -256,8 +256,8 @@ export default function AppointmentsPage() {
                               : 'Cancel appointment',
                             cancelLabel: 'Keep it',
                             danger: true,
-                            onConfirm: () =>
-                              notify(cancelAppointment(appointment.id) ?? 'Appointment cancelled.'),
+                            onConfirm: async () =>
+                              notify((await cancelAppointment(appointment.id)) ?? 'Appointment cancelled.'),
                           })
                         }
                       >
@@ -393,9 +393,9 @@ export default function AppointmentsPage() {
           <div className="sp3">
             <Icon name="shk" />
             <div>
-              <b>Saved on this device</b>
+              <b>The doctor decides</b>
               <small>
-                The demo doctor sees your request in this browser. No real clinic is contacted.
+                Your request goes to the doctor. The time is yours once it is accepted.
               </small>
             </div>
           </div>

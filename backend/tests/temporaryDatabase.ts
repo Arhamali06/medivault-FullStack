@@ -43,7 +43,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
   await postgres.initialise();
   await postgres.start();
   try {
-    await postgres.createDatabase('medivault');
+    await postgres.createDatabase('medivault'); // the empty tables every test file copies
     const databaseUrl = `postgresql://postgres:test@127.0.0.1:${port}/medivault`;
     execFileSync(process.execPath, ['node_modules/prisma/build/index.js', 'migrate', 'deploy'], {
       env: { ...process.env, DATABASE_URL: databaseUrl },

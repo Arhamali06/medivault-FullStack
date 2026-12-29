@@ -152,10 +152,10 @@ export default function FindDoctorsPage() {
             <button
               className={saved.includes(doctor.id) ? 'bm saved' : 'bm'}
               aria-label={saved.includes(doctor.id) ? 'Remove saved doctor' : 'Save doctor'}
-              onClick={() => {
-                toggleSavedDoctor(doctor.id);
+              onClick={async () => {
                 notify(
-                  saved.includes(doctor.id) ? 'Doctor removed from saved list.' : 'Doctor saved.',
+                  (await toggleSavedDoctor(doctor.id)) ??
+                    (saved.includes(doctor.id) ? 'Doctor removed from saved list.' : 'Doctor saved.'),
                 );
               }}
             >

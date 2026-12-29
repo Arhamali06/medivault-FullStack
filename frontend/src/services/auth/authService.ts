@@ -1,6 +1,5 @@
 import type {
   CorrectionValues,
-  DoctorApprovalStatus,
   DoctorCorrection,
   DoctorValues,
   LoginValues,
@@ -10,27 +9,19 @@ import type {
   User,
 } from '../../types/auth';
 
-/**
- * The contract the UI depends on. Components and context never talk to a backend directly, they
- * only use this interface (through AuthContext). To connect a backend, write a class/object that
- * implements it and change the one export in services/auth/index.ts.
- *
- * Notes for the backend implementation:
- *  - `getCurrentUser` is synchronous here because the mock reads browser storage. A backend is
- *    asked asynchronously, so make it a Promise and add an `isLoading` flag to AuthContext.
- *  - `signIn` must resolve the user's role and doctor `status`.
- *  - Registration should return `accountCreated: true` (or an email-confirmation message).
- */
+/** What the UI needs for signing in and up. Everything rejects with an AuthError. */
 export interface AuthService {
-  getCurrentUser(): User | null;
+  /** The person behind the session cookie, or null. Rejects when the server cannot be reached. */
+  getCurrentUser(): Promise<User | null>;
   signIn(values: LoginValues): Promise<User>;
   signOut(): Promise<void>;
-  /** Changes the password of the signed-in user. Rejects when `current` is wrong. */
+  /** Also signs this person out on other devices. Rejects when `current` is wrong. */
   changePassword(current: string, next: string): Promise<void>;
   registerPatient(values: PatientValues): Promise<RegistrationResult>;
   registerDoctor(values: DoctorValues): Promise<RegistrationResult>;
   requestPasswordReset(email: string): Promise<PasswordResetResult>;
-  getDoctorVerificationStatus(email: string): Promise<DoctorApprovalStatus>;
+  /** `token` comes from the link in the email. */
+  resetPassword(token: string, next: string): Promise<void>;
   /**
    * What a doctor has to send again. Only known right after `signIn` failed with CHANGES_REQUESTED,
    * which means that the password was right; null otherwise.

@@ -25,9 +25,9 @@ export function RequestRecordsModal({
   const patient = patientById(patientId);
   if (!patient) return null;
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const problem = askForRecords({ patientId, categories, detail, reason, appointmentId });
+    const problem = await askForRecords({ patientId, categories, detail, reason, appointmentId });
     if (problem) {
       setError(problem);
       return;

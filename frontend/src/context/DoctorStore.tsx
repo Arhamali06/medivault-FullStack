@@ -9,22 +9,19 @@ import {
   type ReactNode,
 } from 'react';
 import { answerFor, summarizeUpload, type Reply } from '../data/doctorAssistant';
-import { DEFAULT_PREFERENCES } from '../data/clinicSeed';
+import { DOCTOR_PREFERENCES, withDefaults } from '../config/preferences';
 import {
   authorizedRecords,
-  downloadForDoctor,
   downloadableRecords,
-  getFileForDoctor,
   patientsOf,
   sharedHistories,
   type SharedHistoryEntry,
 } from '../services/clinic/access';
 import { useTheme } from '../hooks/useTheme';
 import * as appointmentService from '../services/clinic/appointments';
-import { isClinicSaved, updateClinic, useClinic } from '../services/clinic/clinicStore';
-import { withNotice } from '../services/clinic/events';
+import { getClinic, savePreferences, useSession } from '../services/clinic/clinicStore';
+import { previewFile } from '../services/api';
 import * as people from '../services/clinic/people';
-import { isEmailInUse } from '../services/clinic/registration';
 import * as requestService from '../services/clinic/requests';
 import type {
   Activity,
@@ -46,8 +43,8 @@ import type {
   Visit,
 } from '../types/doctor';
 import { toDateKey } from '../utils/dates';
+import { downloadRecord as download, recordFilePath } from '../utils/downloadRecord';
 import { createId } from '../utils/id';
-import { doctorKey, loadDoctorState, parseDoctorState } from './doctorPersistence';
 
 export type DoctorModal =
   | { kind: 'visit'; id: string }
@@ -76,6 +73,9 @@ export type SharedRecord = MedicalRecord & { permission: SharePermission };
 
 type StatusChange = 'Rejected' | 'Cancelled' | 'Completed' | 'No-show';
 
+/** Why something did not work, or null when it did. */
+type Answer = Promise<string | null>;
+
 interface DoctorStore extends DoctorState {
   /** The doctor's shared profile, which is also what patients see. */
   profile: ClinicDoctor;
@@ -89,37 +89,37 @@ interface DoctorStore extends DoctorState {
   visits: Visit[];
   /** Records this doctor asked patients for; see requestStatusOf for the status to show. */
   requests: RecordRequest[];
-  askForRecords: (draft: requestService.RequestDraft) => string | null;
-  cancelRecordRequest: (id: string) => string | null;
+  askForRecords: (draft: requestService.RequestDraft) => Answer;
+  cancelRecordRequest: (id: string) => Answer;
   activity: Activity[];
   notifications: Notice[];
   /** Also finds people who only asked for an appointment (without contact details or notes). */
   patientById: (id: string) => DoctorPatient | undefined;
-  approveVisit: (id: string) => string | null;
-  setVisitStatus: (id: string, status: StatusChange) => string | null;
+  approveVisit: (id: string) => Answer;
+  setVisitStatus: (id: string, status: StatusChange) => Answer;
   bookVisit: (booking: {
     patientId: string;
     date: string;
     time: string;
     type: VisitType;
     reason: string;
-  }) => string | null;
-  rescheduleVisit: (id: string, date: string, time: string) => string | null;
+  }) => Answer;
+  rescheduleVisit: (id: string, date: string, time: string) => Answer;
   saveNote: (
     patientId: string,
     changes: Partial<Pick<DoctorPatient, 'status' | 'conditions'>>,
-  ) => string | null;
-  /** Both check the patient's permission again at the moment they are used. */
-  loadFile: (recordId: string) => Promise<File | null>;
+  ) => Answer;
+  /** The server checks the patient's permission again at the moment these are used. */
+  loadFile: (recordId: string) => Promise<Blob | null>;
   downloadRecord: (record: MedicalRecord) => Promise<void>;
   getDownloadable: () => MedicalRecord[];
-  saveAvailability: (availability: Availability) => void;
+  saveAvailability: (availability: Availability) => Answer;
   /** Returns why the profile was not saved, or null. */
-  saveProfile: (changes: Partial<DoctorDetails>) => string | null;
-  setPreference: (key: keyof DoctorPreferences, value: boolean) => void;
-  clearPreferences: () => void;
-  markNotificationRead: (id: string) => void;
-  markAllNotificationsRead: () => void;
+  saveProfile: (changes: Partial<DoctorDetails>) => Answer;
+  setPreference: (key: keyof DoctorPreferences, value: boolean) => Answer;
+  clearPreferences: () => Answer;
+  markNotificationRead: (id: string) => Answer;
+  markAllNotificationsRead: () => Answer;
   typing: boolean;
   /** Returns false (and sends nothing) while a reply is pending or there is nothing to send. */
   ask: (text: string, fileName?: string) => boolean;
@@ -155,16 +155,14 @@ const message = (from: AssistantMessage['from'], reply: Reply): AssistantMessage
 
 /** Everything the signed-in doctor sees and does. The data itself lives in services/clinic. */
 export function DoctorProvider({ doctorId, children }: { doctorId: string; children: ReactNode }) {
-  const clinic = useClinic();
-  const storageKey = doctorKey(doctorId);
-  const [state, setState] = useState(() => loadDoctorState(doctorId));
+  const { clinic, preferences: saved } = useSession();
+  /** Only kept while the dashboard is open. */
+  const [messages, setMessages] = useState<AssistantMessage[]>([]);
   const [modal, setModal] = useState<DoctorModal | null>(null);
   const [toasts, setToasts] = useState<DoctorStore['toasts']>([]);
   const [typing, setTyping] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [theme, setTheme] = useTheme();
-  /** Last JSON written to (or received from) storage, so tabs do not echo changes back and forth. */
-  const lastSaved = useRef<string | null>(null);
   const replyTimer = useRef<number | null>(null);
 
   const notify = useCallback((text: string) => {
@@ -172,35 +170,6 @@ export function DoctorProvider({ doctorId, children }: { doctorId: string; child
     setToasts((list) => [...list, { id, text }]);
     window.setTimeout(() => setToasts((list) => list.filter((toast) => toast.id !== id)), 3200);
   }, []);
-
-  useEffect(() => {
-    const json = JSON.stringify(state);
-    if (json === lastSaved.current) return;
-    lastSaved.current = json;
-    try {
-      localStorage.setItem(storageKey, json);
-    } catch (error) {
-      console.error('Unable to save MediVault doctor data to local storage.', error);
-      notify('Changes are active for this session but could not be saved in this browser.');
-    }
-  }, [state, storageKey, notify]);
-  useEffect(() => {
-    if (!isClinicSaved()) {
-      notify('Changes are active for this session but could not be saved in this browser.');
-    }
-  }, [clinic, notify]);
-
-  // Another tab saved something: show it here too, instead of overwriting it with older data.
-  useEffect(() => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key !== storageKey || !event.newValue) return;
-      const next = parseDoctorState(event.newValue);
-      lastSaved.current = JSON.stringify(next);
-      setState(next);
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, [storageKey]);
 
   const cancelReply = useCallback(() => {
     if (replyTimer.current !== null) window.clearTimeout(replyTimer.current);
@@ -274,7 +243,15 @@ export function DoctorProvider({ doctorId, children }: { doctorId: string; child
     };
   }, [clinic, doctorId, minute]);
 
-  const { preferences } = state;
+  const preferences = useMemo(() => withDefaults(saved, DOCTOR_PREFERENCES), [saved]);
+  const storePreferences = useCallback(
+    async (next: DoctorPreferences) => {
+      const problem = await savePreferences(next);
+      if (problem) notify(problem);
+      return problem;
+    },
+    [notify],
+  );
   const notifications = useMemo(
     () =>
       clinic.notices.filter(
@@ -286,30 +263,19 @@ export function DoctorProvider({ doctorId, children }: { doctorId: string; child
 
   const actions = useMemo(
     () => ({
-      approveVisit: (id: string) => appointmentService.acceptAppointment(doctorId, id),
-      setVisitStatus: (id: string, status: StatusChange) =>
-        appointmentService.setAppointmentStatus(doctorId, id, status),
-      bookVisit: (booking: Parameters<DoctorStore['bookVisit']>[0]) =>
-        appointmentService.bookForPatient(doctorId, booking),
-      rescheduleVisit: (id: string, date: string, time: string) =>
-        appointmentService.rescheduleAppointment(doctorId, id, date, time),
-      askForRecords: (draft: requestService.RequestDraft) =>
-        requestService.askForRecords(doctorId, draft),
-      cancelRecordRequest: (id: string) => requestService.cancelRecordRequest(doctorId, id),
-      saveNote: (...[patientId, changes]: Parameters<DoctorStore['saveNote']>) =>
-        people.saveCareNote(doctorId, patientId, changes),
-      loadFile: (recordId: string) => getFileForDoctor(doctorId, recordId),
-      getDownloadable: () => downloadableRecords(doctorId),
-      saveAvailability: (schedule: Availability) => people.saveSchedule(doctorId, schedule),
-      saveProfile: (changes: Partial<DoctorDetails>) => {
-        if (changes.email && isEmailInUse(changes.email, doctorId)) {
-          return 'Another account already uses this email address.';
-        }
-        people.saveDoctorDetails(doctorId, changes);
-        return null;
-      },
-      markNotificationRead: (id: string) => people.markNoticesRead(doctorId, id),
-      markAllNotificationsRead: () => people.markNoticesRead(doctorId),
+      approveVisit: appointmentService.acceptAppointment,
+      setVisitStatus: appointmentService.setAppointmentStatus,
+      bookVisit: appointmentService.bookForPatient,
+      rescheduleVisit: appointmentService.rescheduleAppointment,
+      askForRecords: requestService.askForRecords,
+      cancelRecordRequest: requestService.cancelRecordRequest,
+      saveNote: people.saveCareNote,
+      loadFile: (recordId: string) => previewFile(recordFilePath('doctor', recordId)),
+      getDownloadable: () => downloadableRecords(getClinic(), doctorId),
+      saveAvailability: people.saveSchedule,
+      saveProfile: (changes: Partial<DoctorDetails>) => people.saveProfile(changes),
+      markNotificationRead: people.markNoticesRead,
+      markAllNotificationsRead: () => people.markNoticesRead(),
     }),
     [doctorId],
   );
@@ -318,41 +284,34 @@ export function DoctorProvider({ doctorId, children }: { doctorId: string; child
   const downloadRecord = useCallback(
     async (record: MedicalRecord) => {
       const name = patientById(record.patientId)?.name ?? '';
-      notify((await downloadForDoctor(doctorId, record.id, name)) ?? 'Record downloaded.');
+      notify((await download('doctor', record, name)) ?? 'Record downloaded.');
     },
-    [doctorId, notify, patientById],
+    [notify, patientById],
   );
 
   const ask = useCallback(
     (text: string, fileName?: string): boolean => {
       const clean = text.trim();
       if ((!clean && !fileName) || replyTimer.current !== null) return false;
-      const previous = [...state.messages].reverse().find((item) => item.from === 'assistant');
+      const previous = [...messages].reverse().find((item) => item.from === 'assistant');
       const answer = fileName ? summarizeUpload(fileName) : answerFor(clean, previous);
       const question = message('doctor', { text: clean || 'Summarize this report', fileName });
-      setState((current) => ({ ...current, messages: [...current.messages, question] }));
+      setMessages((list) => [...list, question]);
       setTyping(true);
       replyTimer.current = window.setTimeout(() => {
         replyTimer.current = null;
         setTyping(false);
-        setState((current) => ({
-          ...current,
-          messages: [...current.messages, message('assistant', answer)],
-        }));
-        if (fileName) {
-          updateClinic((data) =>
-            withNotice(data, doctorId, 'assistant', `The summary of "${fileName}" is ready.`),
-          );
-        }
+        setMessages((list) => [...list, message('assistant', answer)]);
       }, REPLY_DELAY_MS);
       return true;
     },
-    [doctorId, state.messages],
+    [messages],
   );
 
   const value = useMemo<DoctorStore>(
     () => ({
-      ...state,
+      preferences,
+      messages,
       ...own,
       ...actions,
       profile,
@@ -360,19 +319,15 @@ export function DoctorProvider({ doctorId, children }: { doctorId: string; child
       notifications,
       downloadRecord,
       ask,
-      setPreference: (key, on) =>
-        setState((current) => ({
-          ...current,
-          preferences: { ...current.preferences, [key]: on },
-        })),
+      setPreference: (key, on) => storePreferences({ ...preferences, [key]: on }),
       clearPreferences: () => {
-        setState((current) => ({ ...current, preferences: DEFAULT_PREFERENCES }));
         setTheme('light');
+        return storePreferences(DOCTOR_PREFERENCES);
       },
       typing,
       clearChat: () => {
         cancelReply();
-        setState((current) => ({ ...current, messages: [] }));
+        setMessages([]);
       },
       modal,
       openModal: setModal,
@@ -385,7 +340,9 @@ export function DoctorProvider({ doctorId, children }: { doctorId: string; child
       setTheme,
     }),
     [
-      state,
+      preferences,
+      storePreferences,
+      messages,
       own,
       actions,
       profile,

@@ -40,19 +40,19 @@ export default function SettingsPage() {
     setEmergency((current) => ({ ...current, ...change }));
     setEmergencyError('');
   };
-  const storeEmergency = (name: string, phone: string) => {
+  const storeEmergency = async (name: string, phone: string) => {
     setEmergency({ name, phone });
     setEmergencyError('');
-    setPreferences({ emergencyName: name, emergencyPhone: phone });
+    return setPreferences({ emergencyName: name, emergencyPhone: phone });
   };
-  const saveEmergency = () => {
+  const saveEmergency = async () => {
     const problem = rule.fullName(emergency.name) ?? rule.phone(emergency.phone);
     if (problem) {
       setEmergencyError(problem);
       return;
     }
-    storeEmergency(emergency.name.trim(), emergency.phone.trim());
-    notify('Emergency contact saved in this browser.');
+    const refused = await storeEmergency(emergency.name.trim(), emergency.phone.trim());
+    if (!refused) notify('Emergency contact saved.');
   };
   const password = usePasswordChange(() =>
     notify('Password changed. Use the new one the next time you sign in.'),
@@ -67,37 +67,27 @@ export default function SettingsPage() {
     setEmergency({ name: preferences.emergencyName, phone: preferences.emergencyPhone });
   }, [preferences.emergencyName, preferences.emergencyPhone]);
 
+  /** Deleting accounts is not possible yet: doctors have to keep the visits they had. */
   const askDeleteAccount = () =>
     openModal({
       kind: 'confirm',
-      title: 'Continue to account deletion?',
+      title: 'Delete your account?',
       message:
-        'Deleting an account needs the server, which is not part of this version yet. Continue to the final confirmation?',
-      confirmLabel: 'Continue',
-      danger: true,
-      onConfirm: () =>
-        openModal({
-          kind: 'confirm',
-          title: 'Final confirmation: delete account',
-          message:
-            'Your account will not be deleted: this version has no server that could do it. Use "Clear All Data" to remove your records and appointments from this browser.',
-          confirmLabel: 'Confirm',
-          danger: true,
-          onConfirm: () =>
-            notify('Your account was not deleted. This needs the server, which comes later.'),
-        }),
+        'An account can only be deleted by the MediVault administrator, so please contact them. You can remove your records, files and appointments yourself with "Clear All Data".',
+      confirmLabel: 'Close',
+      onConfirm: () => undefined,
     });
   const clearData = () =>
     openModal({
       kind: 'confirm',
       title: 'Clear all data?',
       message:
-        'This clears your medical records and uploaded files, appointments, sharing entries, notifications, and chat from this browser. Doctors keep the appointments they accepted; upcoming ones are cancelled. Your profile, medical history, emergency contact, saved doctors, and preferences stay.',
+        'This clears your medical records and uploaded files, appointments, sharing entries, notifications, and chat. Doctors keep the appointments they accepted; upcoming ones are cancelled. Your profile, medical history, emergency contact, saved doctors, and preferences stay.',
       confirmLabel: 'Clear data',
       danger: true,
-      onConfirm: () => {
-        clearAllData();
-        notify('Records, appointments, shares, notifications, and chat were cleared.');
+      onConfirm: async () => {
+        const problem = await clearAllData();
+        notify(problem ?? 'Records, appointments, shares, notifications, and chat were cleared.');
       },
     });
   const downloadRecords = () => {
@@ -154,7 +144,7 @@ export default function SettingsPage() {
               </div>
               <div>
                 <h3>Emergency Contact</h3>
-                <small>Stored locally; not used for emergency response.</small>
+                <small>Saved with your account; not used for emergency response.</small>
               </div>
             </div>
             <div className="ff">
@@ -295,9 +285,9 @@ export default function SettingsPage() {
               <button
                 type="button"
                 className="sv"
-                onClick={() => {
+                onClick={async () => {
                   const saved = { ...profile, displayName: displayName.trim() };
-                  notify(saveProfile(saved) ?? 'Display name saved.');
+                  notify((await saveProfile(saved)) ?? 'Display name saved.');
                 }}
               >
                 Save Display Name
@@ -311,7 +301,7 @@ export default function SettingsPage() {
               </div>
               <div>
                 <h3>Notifications &amp; Privacy</h3>
-                <small>Preferences are saved in this browser.</small>
+                <small>Preferences are saved with your account.</small>
               </div>
             </div>
             {TOGGLES.map(({ key, label }) => (
@@ -335,7 +325,7 @@ export default function SettingsPage() {
               </div>
               <div>
                 <h3>Quick Actions</h3>
-                <small>Manage the data stored on this device.</small>
+                <small>Manage the data of your account.</small>
               </div>
             </div>
             <div className="qb">
@@ -364,7 +354,7 @@ export default function SettingsPage() {
               </div>
               <div>
                 <h3>Danger Zone</h3>
-                <small>These actions only change data in this browser.</small>
+                <small>These actions only change your own data.</small>
               </div>
             </div>
             <button className="db" onClick={clearData}>
@@ -378,7 +368,7 @@ export default function SettingsPage() {
               <Icon name="user" />
               <span>
                 <b>Delete Account</b>
-                <small>Not available yet: it needs the server.</small>
+                <small>Only the administrator can delete an account.</small>
               </span>
             </button>
           </div>

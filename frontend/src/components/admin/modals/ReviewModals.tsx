@@ -29,7 +29,7 @@ const useApplicant = (id: string): AdminDoctor | undefined =>
 export function ReviewModal({ id }: { id: string }) {
   const { openModal, closeModal, notify } = useAdmin();
   const doctor = useApplicant(id);
-  useEffect(() => startReview(id), [id]);
+  useEffect(() => void startReview(id), [id]);
   if (!doctor) return null;
   const { application, verification } = doctor;
   const { details } = application;
@@ -42,7 +42,7 @@ export function ReviewModal({ id }: { id: string }) {
       title: `Approve ${doctor.name}?`,
       message: 'The doctor becomes verified, and patients can find and book them.',
       confirmLabel: 'Approve',
-      onConfirm: () => notify(approveDoctor(id) ?? `${doctor.name} is now verified.`),
+      onConfirm: async () => notify((await approveDoctor(id)) ?? `${doctor.name} is now verified.`),
     });
 
   return (
@@ -133,7 +133,11 @@ export function ReviewModal({ id }: { id: string }) {
                 <input
                   type="checkbox"
                   checked={application.checks.includes(check.id)}
-                  onChange={(event) => setCheck(id, check.id, event.target.checked)}
+                  onChange={(event) =>
+                    void setCheck(id, check.id, event.target.checked).then(
+                      (failed) => failed && notify(failed),
+                    )
+                  }
                 />
                 {check.text}
               </label>
@@ -179,8 +183,8 @@ export function ReviewModal({ id }: { id: string }) {
           <button
             type="button"
             className="m-btn primary"
-            onClick={() =>
-              notify(reopenApplication(id) ?? 'The application is under review again.')
+            onClick={async () =>
+              notify((await reopenApplication(id)) ?? 'The application is under review again.')
             }
           >
             Review again
@@ -207,9 +211,9 @@ export function RejectModal({ id }: { id: string }) {
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
   if (!doctor) return null;
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const problem = rejectDoctor(id, reason);
+    const problem = await rejectDoctor(id, reason);
     if (problem) {
       setError(problem);
       return;
@@ -276,9 +280,9 @@ export function ChangesModal({ id }: { id: string }) {
   );
   const [error, setError] = useState('');
   if (!doctor) return null;
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const problem = requestChanges(id, kinds, message);
+    const problem = await requestChanges(id, kinds, message);
     if (problem) {
       setError(problem);
       return;
@@ -408,7 +412,7 @@ export function DocumentModal({ id, index }: { id: string; index: number }) {
           <p className="preview-unavailable">
             {status === 'loading'
               ? 'Loading the document...'
-              : 'This file is not stored in this browser. Ask the doctor to send it again.'}
+              : 'This file could not be loaded. Try again, or ask the doctor to send it again.'}
           </p>
         )}
       </div>

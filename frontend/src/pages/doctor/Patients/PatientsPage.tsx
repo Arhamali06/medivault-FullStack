@@ -77,9 +77,9 @@ export default function PatientsPage() {
       {
         label: `Mark as ${nextStatus.toLowerCase()}`,
         icon: nextStatus === 'Active' ? 'okc' : 'ban',
-        onSelect: () => {
+        onSelect: async () => {
           notify(
-            saveNote(patient.id, { status: nextStatus }) ??
+            (await saveNote(patient.id, { status: nextStatus })) ??
               `${patient.name} is now ${nextStatus.toLowerCase()}.`,
           );
         },

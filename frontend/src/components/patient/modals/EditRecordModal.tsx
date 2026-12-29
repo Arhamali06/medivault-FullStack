@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useApp } from '../../../context/AppStore';
-import { CATEGORIES } from '../../../data/mockData';
+import { CATEGORIES } from '../../../data/patientData';
 import { showMoment, todayKey } from '../../../utils/dates';
 import { Dropdown } from '../ui/Dropdown';
 import { Modal } from '../ui/Modal';
@@ -17,10 +17,10 @@ export function EditRecordModal({ id }: { id: string }) {
   if (!record) return null;
 
   const backToRecord = () => openModal({ kind: 'record', id });
-  const save = (event: FormEvent) => {
+  const save = async (event: FormEvent) => {
     event.preventDefault();
     const problem = provider.trim()
-      ? updateRecord(id, { title, provider, category, recordDate: date, description })
+      ? await updateRecord(id, { title, provider, category, recordDate: date, description })
       : 'Enter a hospital or provider.';
     if (problem) {
       setError(problem);

@@ -1,4 +1,4 @@
-import type { PatientPhoto } from '../assets/doctor';
+import type { PatientPhoto } from '../../../frontend/src/assets/doctor';
 import type {
   Activity,
   Appointment,
@@ -15,13 +15,12 @@ import type {
   Notice,
   RecordShare,
   VisitType,
-} from '../types/clinic';
-import type { DoctorPreferences } from '../types/doctor';
-import { dateKeyFromToday, fromDateKey, todayKey } from '../utils/dates';
-import { createId } from '../utils/id';
-import { formatTime, slotTaken } from '../utils/schedule';
-import { SAMPLE_APPLICANTS, withAdminData } from './adminSeed';
-import { SAMPLE_DOCTORS, SAMPLE_HISTORY, SAMPLE_RECORDS } from './mockData';
+} from '../../../frontend/src/types/clinic.ts';
+import { dateKeyFromToday } from '../../../frontend/src/utils/dates.ts';
+import { createId } from '../../../frontend/src/utils/id.ts';
+import { formatTime } from '../../../frontend/src/utils/schedule.ts';
+import { SAMPLE_APPLICANTS, withAdminData } from './admin.ts';
+import { SAMPLE_DOCTORS, SAMPLE_HISTORY, SAMPLE_RECORDS } from './people.ts';
 
 /**
  * Sample data for the shared clinic store. Most dates are relative to today, so the demo never looks
@@ -31,20 +30,13 @@ import { SAMPLE_DOCTORS, SAMPLE_HISTORY, SAMPLE_RECORDS } from './mockData';
 const TOTAL_PATIENTS = 247;
 const TOTAL_RECORDS = 342;
 
-/** Ids of the people who can sign in (config/mockAuth.ts). */
+/** Ids of the people who can sign in (accounts.ts). */
 export const PATIENT_ARHAM = 'pat-arham';
 export const PATIENT_AYESHA = 'pat-124';
 export const DOCTOR_AHMED = 'doc-7';
 export const DOCTOR_SANA = 'doc-2';
 /** Has asked for an appointment, but no doctor has accepted one yet. */
 const PATIENT_NEW = 'pat-248';
-
-export const DEFAULT_PREFERENCES: DoctorPreferences = {
-  appointmentReminders: true,
-  recordAlerts: true,
-  assistantNotifications: false,
-  assistantUsesRecords: true,
-};
 
 const morning = { from: 9 * 60, to: 12 * 60 };
 const evening = { from: 15 * 60, to: 18 * 60 };
@@ -735,35 +727,6 @@ function createAppointments(seeds: PatientSeed[]): Appointment[] {
   ];
 }
 
-/**
- * On a new day, adds that day's sample visits of Dr. Ahmed Khan (and new requests once the old ones
- * have passed), so a returning browser still has a schedule to show. Nothing that was saved changes.
- */
-export function refreshSampleVisits(state: ClinicState): ClinicState {
-  const today = todayKey();
-  const doctor = state.doctors.find((item) => item.id === DOCTOR_AHMED);
-  const ids = state.careNotes
-    .filter((note) => note.doctorId === DOCTOR_AHMED && note.id === `care-${note.patientId}`)
-    .map((note) => note.patientId);
-  if (state.sampleDay === today || !doctor || ids.length < 13) return state;
-  const visits = state.appointments.filter((visit) => visit.doctorId === DOCTOR_AHMED);
-  const { vacation, unavailableOn } = doctor.schedule;
-  const away =
-    unavailableOn === today || (vacation.enabled && today >= vacation.from && today <= vacation.to);
-  const added: Appointment[] = [];
-  if (!away && !visits.some((visit) => visit.date === today)) {
-    added.push(...visitsFrom(ids, todayRows, 'Confirmed'));
-  }
-  if (!away && !visits.some((visit) => visit.date > today && visit.status === 'Confirmed')) {
-    added.push(...visitsFrom(ids, COMING, 'Confirmed'));
-  }
-  if (!away && !visits.some((visit) => visit.date > today && visit.status === 'Requested')) {
-    added.push(...visitsFrom(ids, REQUESTS, 'Requested'));
-  }
-  const free = added.filter((visit) => !slotTaken(visits, visit.date, visit.time));
-  return { ...state, sampleDay: today, appointments: [...free, ...state.appointments] };
-}
-
 /* ---- Activity and notifications ---- */
 
 const hoursAgo = (hours: number): string => new Date(Date.now() - hours * 3600000).toISOString();
@@ -788,7 +751,6 @@ export function createSampleClinic(): ClinicState {
   const seeds = createPatientSeeds();
   const records = createRecords(seeds);
   return withAdminData({
-    sampleDay: todayKey(),
     doctors: createDoctors(),
     patients: [...OTHER_PEOPLE, ...seeds.map(toPatient)],
     appointments: createAppointments(seeds),
@@ -809,7 +771,3 @@ export function createSampleClinic(): ClinicState {
     ],
   });
 }
-
-/** Month name and year for calendar headings. */
-export const monthLabel = (key: string): string =>
-  fromDateKey(key).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });

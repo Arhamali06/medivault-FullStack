@@ -7,7 +7,8 @@ import { PATIENT_ROUTES } from '../../../routes/paths';
 import { useStoredFile } from '../../../hooks/useStoredFile';
 import { showDay, showMoment } from '../../../utils/dates';
 import { doctorPhoto } from '../../../utils/doctorPhoto';
-import { downloadRecord } from '../../../utils/downloadRecord';
+import { previewFile } from '../../../services/api';
+import { downloadRecord, recordFilePath } from '../../../utils/downloadRecord';
 import { EditRecordModal } from './EditRecordModal';
 import { HistoryModal } from './HistoryModal';
 import { DeclineRequestModal, ShareModal } from './ShareModals';
@@ -23,10 +24,12 @@ function EditProfileModal() {
   );
 }
 
+const loadFile = (id: string) => previewFile(recordFilePath('patient', id));
+
 function RecordModal({ id }: { id: string }) {
   const { records, closeModal, notify, openModal, removeRecord } = useApp();
   const record = records.find((item) => item.id === id);
-  const { status: fileStatus, url: previewUrl } = useStoredFile(record);
+  const { status: fileStatus, url: previewUrl } = useStoredFile(record, loadFile);
   if (!record) return null;
 
   const requestDelete = () =>
@@ -36,9 +39,8 @@ function RecordModal({ id }: { id: string }) {
       message: `"${record.title}" will be deleted and removed from any active shares.`,
       confirmLabel: 'Delete record',
       danger: true,
-      onConfirm: () => {
-        removeRecord(record.id);
-        notify('Record deleted.');
+      onConfirm: async () => {
+        notify((await removeRecord(record.id)) ?? 'Record deleted.');
       },
     });
 
@@ -64,7 +66,7 @@ function RecordModal({ id }: { id: string }) {
           {fileStatus === 'loading'
             ? 'Loading preview...'
             : fileStatus === 'missing'
-              ? 'The uploaded file is no longer available in this browser. Upload it again to view or download it.'
+              ? 'The file could not be loaded. Close this window and try again.'
               : 'No preview is available. You can download the record.'}
         </p>
       )}
@@ -103,7 +105,10 @@ function RecordModal({ id }: { id: string }) {
           type="button"
           className="m-btn primary"
           disabled={fileStatus === 'loading' || fileStatus === 'missing'}
-          onClick={() => void downloadRecord(record)}
+          onClick={async () => {
+            const problem = await downloadRecord('patient', record);
+            if (problem) notify(problem);
+          }}
         >
           Download
         </button>

@@ -1,42 +1,48 @@
-import { createContext, useCallback, useMemo, useState, type ReactNode } from 'react';
-import { isRoleImplemented } from '../config/roles';
-import { AuthError, authService, type AuthService } from '../services/auth';
+import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { FullPageStatus } from '../components/FullPageStatus';
+import { authService, type AuthService } from '../services/auth';
+import { OFFLINE } from '../services/api';
+import { onSessionEnd } from '../services/clinic/clinicStore';
 import type { LoginValues, User } from '../types/auth';
 
-export interface AuthContextValue {
+type Passed = Omit<AuthService, 'getCurrentUser' | 'signIn' | 'signOut'>;
+
+export interface AuthContextValue extends Passed {
   user: User | null;
+  /** Why somebody is on the Login screen again, such as a suspended account. */
+  notice: string;
   login: (values: LoginValues) => Promise<User>;
   logout: () => Promise<void>;
-  changePassword: AuthService['changePassword'];
-  registerPatient: AuthService['registerPatient'];
-  registerDoctor: AuthService['registerDoctor'];
-  requestPasswordReset: AuthService['requestPasswordReset'];
-  getDoctorVerificationStatus: AuthService['getDoctorVerificationStatus'];
-  getDoctorCorrection: AuthService['getDoctorCorrection'];
-  submitDoctorCorrection: AuthService['submitDoctorCorrection'];
-  getRememberedEmail: AuthService['getRememberedEmail'];
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
 
-function restoreUser(): User | null {
-  const restored = authService.getCurrentUser();
-  return restored && isRoleImplemented(restored.role) ? restored : null;
-}
-
-/** Holds the signed-in user. All backend access goes through `authService` (see services/auth). */
+/** Holds the signed-in user. Who that is, is decided by the server (see services/auth). */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(restoreUser);
+  const [user, setUser] = useState<User | null>(null);
+  const [notice, setNotice] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    // The server ended the session, so there is nothing left to sign out from.
+    onSessionEnd((message) => {
+      setNotice(message);
+      setUser(null);
+    });
+    authService
+      .getCurrentUser()
+      .then((found) => active && setUser(found))
+      .catch(() => active && setNotice(OFFLINE))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const login = useCallback(async (values: LoginValues) => {
     const signedIn = await authService.signIn(values);
-    if (!isRoleImplemented(signedIn.role)) {
-      await authService.signOut();
-      throw new AuthError(
-        'ROLE_NOT_AVAILABLE',
-        `The ${signedIn.role} dashboard is not available yet.`,
-      );
-    }
+    setNotice('');
     setUser(signedIn);
     return signedIn;
   }, []);
@@ -44,27 +50,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     try {
       await authService.signOut();
-    } finally {
-      setUser(null);
+      setNotice('');
+    } catch {
+      setNotice(
+        'MediVault could not be reached, so you may still be signed in on this device. Open this page again when you are online and log out.',
+      );
     }
+    setUser(null);
   }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
+      notice,
       login,
       logout,
       changePassword: authService.changePassword,
       registerPatient: authService.registerPatient,
       registerDoctor: authService.registerDoctor,
       requestPasswordReset: authService.requestPasswordReset,
-      getDoctorVerificationStatus: authService.getDoctorVerificationStatus,
+      resetPassword: authService.resetPassword,
       getDoctorCorrection: authService.getDoctorCorrection,
       submitDoctorCorrection: authService.submitDoctorCorrection,
       getRememberedEmail: authService.getRememberedEmail,
     }),
-    [user, login, logout],
+    [user, notice, login, logout],
   );
 
+  if (loading) return <FullPageStatus text="Loading MediVault…" />;
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

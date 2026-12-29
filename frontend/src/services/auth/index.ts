@@ -1,11 +1,8 @@
+import { apiAuthService } from './apiAuthService';
 import type { AuthService } from './authService';
-import { mockAuthService } from './mockAuthService';
 
-/**
- * THE swap point. Replace `mockAuthService` with a backend implementation of `AuthService`
- * and the rest of the app (context, guards, pages) keeps working unchanged.
- */
-export const authService: AuthService = mockAuthService;
+/** The rest of the app only knows the interface, so the way of signing in can change here. */
+export const authService: AuthService = apiAuthService;
 
 export { AuthError } from './authError';
 export type { AuthService } from './authService';

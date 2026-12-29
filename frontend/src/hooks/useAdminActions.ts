@@ -47,8 +47,12 @@ export function useAdminActions() {
           }`,
       confirmLabel: suspending ? 'Suspend' : 'Reactivate',
       danger: suspending,
-      onConfirm: () => {
-        const count = setAccountStatus([...ids], status);
+      onConfirm: async () => {
+        const { count, error } = await setAccountStatus([...ids], status);
+        if (error) {
+          notify(error);
+          return;
+        }
         const verb = suspending ? 'suspended' : 'reactivated';
         notify(count === 1 ? `${targets[0].name} was ${verb}.` : `${count} accounts were ${verb}.`);
         onDone?.();
@@ -84,7 +88,7 @@ export function useAdminActions() {
 
   /** Marks a notification as read and opens the screen it is about. */
   const openNotice = (notice: AdminNotice) => {
-    markAdminNotices(true, notice.id);
+    void markAdminNotices(true, notice.id);
     const about = userById(notice.userId);
     if (notice.topic === 'verification') {
       const pending = about?.role === 'Doctor' && about.verification === 'Pending';

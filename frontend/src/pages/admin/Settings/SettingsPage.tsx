@@ -4,7 +4,7 @@ import { AdminPhoto } from '../../../components/admin/ui/AdminPhoto';
 import { CardHead, Switch } from '../../../components/doctor/ui/Bits';
 import { Icon } from '../../../components/patient/icons/Icon';
 import { Dropdown } from '../../../components/patient/ui/Dropdown';
-import { ROWS_PER_PAGE } from '../../../context/adminPersistence';
+import { ROWS_PER_PAGE } from '../../../config/preferences';
 import { useAdmin } from '../../../context/AdminStore';
 import { useAdminActions } from '../../../hooks/useAdminActions';
 import { IDLE_MINUTES } from '../../../hooks/useIdleSignOut';
@@ -65,8 +65,9 @@ export default function SettingsPage() {
       return;
     }
     try {
-      saveProfile({ photo: await resizePhoto(file) });
-      notify('Profile photo updated.');
+      notify(
+        (await saveProfile({ photo: await resizePhoto(file) })) ?? 'Profile photo updated.',
+      );
     } catch {
       notify('This photo could not be read. Try another file.');
     }
@@ -117,9 +118,8 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   className="d-plain"
-                  onClick={() => {
-                    saveProfile({ photo: '' });
-                    notify('Profile photo removed.');
+                  onClick={async () => {
+                    notify((await saveProfile({ photo: '' })) ?? 'Profile photo removed.');
                   }}
                 >
                   Remove
@@ -225,9 +225,8 @@ export default function SettingsPage() {
                     'Notifications, security, menu, table and theme settings go back to their defaults. Your profile and all users stay.',
                   confirmLabel: 'Reset',
                   danger: true,
-                  onConfirm: () => {
-                    resetPreferences();
-                    notify('Preferences were reset.');
+                  onConfirm: async () => {
+                    if (!(await resetPreferences())) notify('Preferences were reset.');
                   },
                 })
               }

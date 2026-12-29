@@ -20,3 +20,6 @@ __pycache__
 
 # Made by "prisma generate"
 backend/src/generated
+
+# Uploaded files while Supabase storage is not set up
+backend/.files

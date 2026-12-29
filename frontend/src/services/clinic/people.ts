@@ -1,153 +1,60 @@
-import type {
-  Availability,
-  CareNote,
-  ClinicPatient,
-  ClinicState,
-  DoctorDetails,
-  HistoryEntry,
-  HistoryKind,
-} from '../../types/clinic';
-import { createId } from '../../utils/id';
-import { isAssociated } from './access';
-import { getClinic, updateClinic } from './clinicStore';
+import type { Availability, CareNote, DoctorDetails, HistoryKind } from '../../types/clinic';
+import type { AdminProfile } from '../../types/admin';
+import type { PatientProfile } from '../../types/patient';
+import { act } from './clinicStore';
 
 /** Changes people make to their own profile, history and notes. */
 
+/** The server only accepts the fields that belong to the role of the signed-in person. */
+export const saveProfile = (
+  changes: Partial<DoctorDetails> | Partial<AdminProfile> | Omit<PatientProfile, 'fullName'>,
+) => act('/account/profile', { method: 'PATCH', body: changes });
+
+/** Marks one notification as read, or all of them. */
+export const markNoticesRead = (id?: string) =>
+  act('/account/notifications', {
+    body: { read: true, id },
+    show: (clinic) => ({
+      ...clinic,
+      notices: clinic.notices.map((item) =>
+        !id || item.id === id ? { ...item, read: true } : item,
+      ),
+    }),
+  });
+
 /* ---- Patients ---- */
 
-export const savePatient = (
-  patientId: string,
-  changes: Partial<Omit<ClinicPatient, 'id' | 'pid'>>,
-): void =>
-  updateClinic((state) => ({
-    ...state,
-    patients: state.patients.map((patient) =>
-      patient.id === patientId ? { ...patient, ...changes } : patient,
-    ),
-  }));
+export const setDoctorSaved = (patientId: string, doctorId: string, saved: boolean) =>
+  act(`/patient/saved-doctors/${doctorId}`, {
+    method: saved ? 'PUT' : 'DELETE',
+    show: (clinic) => ({
+      ...clinic,
+      patients: clinic.patients.map((patient) => {
+        if (patient.id !== patientId) return patient;
+        const others = patient.savedDoctorIds.filter((id) => id !== doctorId);
+        return { ...patient, savedDoctorIds: saved ? [...others, doctorId] : others };
+      }),
+    }),
+  });
 
 export type HistoryDraft = { kind: HistoryKind; title: string; detail: string };
 
-/**
- * Adds an entry, or changes the one with `id`. Whatever a patient writes is patient-entered: editing
- * an entry a doctor had verified removes that mark, because the doctor did not see the new text.
- */
-export function saveHistoryEntry(
-  patientId: string,
-  draft: HistoryDraft,
-  id?: string,
-): string | null {
-  const title = draft.title.trim();
-  if (!title) return 'Enter a name.';
-  const entries = getClinic().history.filter((item) => item.patientId === patientId);
-  if (id && !entries.some((item) => item.id === id)) return 'This entry no longer exists.';
-  const twin = entries.some(
-    (item) =>
-      item.id !== id &&
-      item.kind === draft.kind &&
-      item.title.toLowerCase() === title.toLowerCase(),
-  );
-  if (twin) return `"${title}" is already in this list.`;
-  const entry: HistoryEntry = {
-    id: id ?? createId('history'),
-    patientId,
-    kind: draft.kind,
-    title,
-    detail: draft.detail.trim(),
-    verifiedBy: '',
-    updatedAt: new Date().toISOString(),
-  };
-  updateClinic((state) => ({
-    ...state,
-    history: id
-      ? state.history.map((item) => (item.id === id ? entry : item))
-      : [...state.history, entry],
-  }));
-  return null;
-}
+/** Adds an entry, or changes the one with `id`. A change removes the mark of a doctor. */
+export const saveHistoryEntry = (draft: HistoryDraft, id?: string) =>
+  id
+    ? act(`/patient/history/${id}`, { method: 'PUT', body: draft })
+    : act('/patient/history', { body: draft });
 
-export const removeHistoryEntry = (patientId: string, id: string): void =>
-  updateClinic((state) => ({
-    ...state,
-    history: state.history.filter((item) => item.id !== id || item.patientId !== patientId),
-  }));
+export const removeHistoryEntry = (id: string) =>
+  act(`/patient/history/${id}`, { method: 'DELETE' });
 
 /* ---- Doctors ---- */
 
-const changeDoctor = (
-  state: ClinicState,
-  doctorId: string,
-  changes: Partial<DoctorDetails> | { schedule: Availability },
-): ClinicState => ({
-  ...state,
-  doctors: state.doctors.map((doctor) =>
-    doctor.id === doctorId ? { ...doctor, ...changes } : doctor,
-  ),
-});
+export const saveSchedule = (schedule: Availability) =>
+  act('/doctor/schedule', { method: 'PUT', body: schedule });
 
-const EDITABLE: readonly (keyof DoctorDetails)[] = [
-  'name',
-  'displayName',
-  'specialty',
-  'qualifications',
-  'experience',
-  'about',
-  'hospital',
-  'phone',
-  'email',
-  'address',
-  'photo',
-];
-
-/** Copies only the fields a doctor may edit, so a verification status that is passed in is ignored. */
-export function saveDoctorDetails(doctorId: string, changes: Partial<DoctorDetails>): void {
-  const allowed = Object.fromEntries(
-    EDITABLE.filter((key) => changes[key] !== undefined).map((key) => [key, changes[key]]),
-  ) as Partial<DoctorDetails>;
-  updateClinic((state) => changeDoctor(state, doctorId, allowed));
-}
-
-export const saveSchedule = (doctorId: string, schedule: Availability): void =>
-  updateClinic((state) => changeDoctor(state, doctorId, { schedule }));
-
-/** Saves a doctor's own notes about one of their patients. */
-export function saveCareNote(
-  doctorId: string,
+/** A doctor's own notes about one of their patients. */
+export const saveCareNote = (
   patientId: string,
   changes: Partial<Pick<CareNote, 'status' | 'conditions'>>,
-): string | null {
-  if (!isAssociated(getClinic(), doctorId, patientId)) return 'This is not one of your patients.';
-  updateClinic((state) => {
-    const isIt = (note: CareNote) => note.doctorId === doctorId && note.patientId === patientId;
-    const found = state.careNotes.some(isIt);
-    const created: CareNote = {
-      id: createId('care'),
-      doctorId,
-      patientId,
-      status: 'Active',
-      conditions: [],
-      summary: '',
-      ...changes,
-    };
-    return {
-      ...state,
-      careNotes: found
-        ? state.careNotes.map((note) => (isIt(note) ? { ...note, ...changes } : note))
-        : [created, ...state.careNotes],
-    };
-  });
-  return null;
-}
-
-/* ---- Notifications ---- */
-
-/** Marks one notification of a person as read, or all of them. */
-export const markNoticesRead = (userId: string, id?: string): void =>
-  updateClinic((state) => ({
-    ...state,
-    notices: state.notices.map((item) =>
-      item.userId === userId && (id === undefined || item.id === id)
-        ? { ...item, read: true }
-        : item,
-    ),
-  }));
+) => act(`/doctor/care-notes/${patientId}`, { method: 'PUT', body: changes });

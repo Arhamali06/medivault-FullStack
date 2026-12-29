@@ -156,9 +156,8 @@ export default function SharedRecordsPage() {
                               message: `${share.doctorName} will no longer be able to view, download or summarize what you shared.`,
                               confirmLabel: 'Revoke access',
                               danger: true,
-                              onConfirm: () => {
-                                revokeShare(share.id);
-                                notify('Access revoked.');
+                              onConfirm: async () => {
+                                notify((await revokeShare(share.id)) ?? 'Access revoked.');
                               },
                             })
                           }
@@ -180,9 +179,11 @@ export default function SharedRecordsPage() {
                               <button
                                 type="button"
                                 className="text-button danger-text"
-                                onClick={() => {
-                                  revokeShare(share.id, id);
-                                  notify(`${share.doctorName} can no longer open this.`);
+                                onClick={async () => {
+                                  notify(
+                                    (await revokeShare(share.id, id)) ??
+                                      `${share.doctorName} can no longer open this.`,
+                                  );
                                 }}
                               >
                                 Stop sharing
@@ -250,8 +251,8 @@ export default function SharedRecordsPage() {
             <div>
               <b>Privacy note</b>
               <small>
-                This demo checks permissions in the browser only. Real protection needs a server
-                that enforces the same rules.
+                The server checks your permission every time a doctor opens a record. When you revoke
+                it, access ends at once.
               </small>
             </div>
           </div>

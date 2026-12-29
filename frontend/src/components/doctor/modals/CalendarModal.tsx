@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useDoctor } from '../../../context/DoctorStore';
-import { monthLabel } from '../../../data/clinicSeed';
+import { monthLabel } from '../../../utils/dates';
 import { fromDateKey, toDateKey, todayKey } from '../../../utils/dates';
 import { byTime, closedReason, formatDay, statusOf } from '../../../utils/schedule';
 import { Icon } from '../../patient/icons/Icon';

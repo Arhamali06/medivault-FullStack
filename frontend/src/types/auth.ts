@@ -8,9 +8,6 @@ export type SignupRole = Extract<Role, 'patient' | 'doctor'>;
 /** `pending` = doctor registered but not yet approved by an administrator. */
 export type AccountStatus = 'active' | 'pending';
 
-/** What a doctor can find out about their application. `unknown` = no application for this email. */
-export type DoctorApprovalStatus = AccountStatus | 'changes' | 'rejected' | 'unknown';
-
 export interface User {
   id: string;
   /** Id of this person in the shared clinic data (types/clinic.ts). */
@@ -52,6 +49,7 @@ export interface DoctorCorrection {
 }
 
 export interface ForgotPasswordValues { email: string }
+export interface ResetPasswordValues { password: string; confirmPassword: string }
 
 export type FormErrors<T> = Partial<Record<keyof T, string>>;
 

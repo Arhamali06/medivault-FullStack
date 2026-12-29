@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { verifyPassword } from 'better-auth/crypto';
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addSampleData } from '../prisma/sampleData.ts';
-import { createDatabase } from '../src/lib/database.ts';
+import { freshDatabase } from './helpers.ts';
 
-const database = createDatabase({ DATABASE_URL: inject('databaseUrl') });
+const database = await freshDatabase();
 const ADMIN_PASSWORD = 'only-for-this-test';
 
 beforeAll(() => addSampleData(database, ADMIN_PASSWORD));

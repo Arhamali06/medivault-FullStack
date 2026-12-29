@@ -40,9 +40,9 @@ export function HistoryModal({ kind, id }: { kind: HistoryKind; id?: string }) {
   const form = FORMS[kind];
   if (id && !entry) return null;
 
-  const save = (event: FormEvent) => {
+  const save = async (event: FormEvent) => {
     event.preventDefault();
-    const problem = saveHistoryEntry({ kind, title, detail }, id);
+    const problem = await saveHistoryEntry({ kind, title, detail }, id);
     if (problem) {
       setError(problem);
       return;

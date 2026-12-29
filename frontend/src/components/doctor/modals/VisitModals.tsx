@@ -203,9 +203,9 @@ export function BookModal({ patientId = '', date = '' }: { patientId?: string; d
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const problem = bookVisit({ patientId: patient, ...slot, type, reason });
+    const problem = await bookVisit({ patientId: patient, ...slot, type, reason });
     if (problem) {
       setError(problem);
       return;
@@ -286,9 +286,9 @@ export function RescheduleModal({ id }: { id: string }) {
   const [error, setError] = useState('');
   if (!visit) return null;
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const problem = rescheduleVisit(id, slot.date, slot.time);
+    const problem = await rescheduleVisit(id, slot.date, slot.time);
     if (problem) {
       setError(problem);
       return;

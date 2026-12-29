@@ -52,7 +52,7 @@ export function AvailabilityPanel({ draft, onChange }: AvailabilityPanelProps) {
     });
   };
 
-  const save = () => {
+  const save = async () => {
     const empty = draft.week.find((day) => day.enabled && !day.slots.length);
     if (empty) {
       setError(`Add a time slot for ${empty.day}, or switch the day off.`);
@@ -72,8 +72,9 @@ export function AvailabilityPanel({ draft, onChange }: AvailabilityPanelProps) {
         return;
       }
     }
-    saveAvailability({ ...draft, message: draft.message.trim() });
-    notify('Schedule changes saved.');
+    const problem = await saveAvailability({ ...draft, message: draft.message.trim() });
+    if (problem) setError(problem);
+    else notify('Schedule changes saved.');
   };
 
   return (

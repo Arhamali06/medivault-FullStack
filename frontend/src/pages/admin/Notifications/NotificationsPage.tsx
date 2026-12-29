@@ -57,9 +57,8 @@ export default function NotificationsPage() {
             type="button"
             className="d-yes"
             disabled={!unread.length}
-            onClick={() => {
-              markAdminNotices(true);
-              notify('All notifications were marked as read.');
+            onClick={async () => {
+              notify((await markAdminNotices(true)) ?? 'All notifications were marked as read.');
             }}
           >
             <Icon name="check" /> Mark all as read
@@ -75,9 +74,9 @@ export default function NotificationsPage() {
                 message: `${read.length} read notification${read.length === 1 ? ' is' : 's are'} removed. System Activity keeps the events.`,
                 confirmLabel: 'Clear',
                 danger: true,
-                onConfirm: () => {
-                  clearAdminNotices(read.map((item) => item.id));
-                  notify('Read notifications were cleared.');
+                onConfirm: async () => {
+                  const problem = await clearAdminNotices(read.map((item) => item.id));
+                  notify(problem ?? 'Read notifications were cleared.');
                 },
               })
             }
@@ -111,7 +110,7 @@ export default function NotificationsPage() {
                     <button
                       type="button"
                       className="d-plain"
-                      onClick={() => markAdminNotices(!item.read, item.id)}
+                      onClick={() => void markAdminNotices(!item.read, item.id)}
                     >
                       {item.read ? 'Mark as unread' : 'Mark as read'}
                     </button>
@@ -119,9 +118,8 @@ export default function NotificationsPage() {
                       type="button"
                       className="d-more"
                       aria-label={`Clear notification: ${item.title}`}
-                      onClick={() => {
-                        clearAdminNotices([item.id]);
-                        notify('Notification cleared.');
+                      onClick={async () => {
+                        notify((await clearAdminNotices([item.id])) ?? 'Notification cleared.');
                       }}
                     >
                       <Icon name="close" />

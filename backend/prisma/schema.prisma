@@ -35,7 +35,6 @@ model User {
   /// True while an administrator has suspended the account.
   banned        Boolean   @default(false)
   banReason     String?
-  banExpires    DateTime? @db.Timestamptz(3)
   phone         String    @default("")
   address       String    @default("")
   lastLoginAt   DateTime? @db.Timestamptz(3)
@@ -60,7 +59,6 @@ model Session {
   updatedAt      DateTime @updatedAt @db.Timestamptz(3)
   ipAddress      String?
   userAgent      String?
-  impersonatedBy String?
   userId         String
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -534,6 +532,7 @@ enum AuditKind {
   ACCESS_GRANTED
   ACCESS_DECLINED
   ACCESS_ENDED
+  RECORD_OPENED
 }
 
 /// Who did what and when. Never holds the title or content of a medical record.

@@ -15,5 +15,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src", "tests", "prisma", "prisma.config.ts", "vitest.config.ts"]
+  "include": ["src", "scripts", "tests", "prisma", "prisma.config.ts", "vitest.config.ts"]
 }

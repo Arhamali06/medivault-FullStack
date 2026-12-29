@@ -27,7 +27,8 @@ export function RecordRequests({ patientId }: { patientId: string }) {
       confirmLabel: 'Withdraw request',
       cancelLabel: 'Keep request',
       danger: true,
-      onConfirm: () => notify(cancelRecordRequest(request.id) ?? 'Request withdrawn.'),
+      onConfirm: async () =>
+        notify((await cancelRecordRequest(request.id)) ?? 'Request withdrawn.'),
     });
 
   return (

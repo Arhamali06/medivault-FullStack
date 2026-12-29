@@ -2,7 +2,8 @@ import type { PatientPhoto } from '../assets/doctor';
 
 /**
  * The shared data of MediVault. Both dashboards read and change this one set of data through
- * services/clinic, so an appointment, a record or a permission exists only once.
+ * services/clinic, so an appointment, a record or a permission exists only once. The server decides
+ * which part of it somebody receives.
  */
 
 export type FileType = 'PDF' | 'JPG' | 'PNG' | 'XLS';
@@ -25,7 +26,7 @@ export interface MedicalRecord {
   status: RecordStatus;
   summary: string;
   findings: string[];
-  /** True when the patient uploaded a file for this record (see utils/fileStore.ts). */
+  /** True when the patient uploaded a file for this record for this record. */
   uploaded: boolean;
 }
 
@@ -227,7 +228,7 @@ export type DocumentKind =
 export interface DoctorDocument {
   kind: DocumentKind;
   fileName: string;
-  /** Where the file is kept (utils/fileStore.ts); '' = a sample without a file. */
+  /** Where the file is kept on the server; '' = a sample without a file. */
   fileId: string;
 }
 
@@ -285,7 +286,8 @@ export type AuditKind =
   | 'access-requested'
   | 'access-granted'
   | 'access-declined'
-  | 'access-ended';
+  | 'access-ended'
+  | 'record-opened';
 
 /** One line of the audit log. Never holds the title or content of a medical record. */
 export interface AuditEntry {
@@ -313,8 +315,6 @@ export interface AdminNotice {
 }
 
 export interface ClinicState {
-  /** Day the sample appointments were last topped up (see refreshSampleVisits). */
-  sampleDay: string;
   doctors: ClinicDoctor[];
   patients: ClinicPatient[];
   appointments: Appointment[];

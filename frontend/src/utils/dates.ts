@@ -4,6 +4,10 @@ const pad = (value: number): string => String(value).padStart(2, '0');
 export const toDateKey = (date: Date): string =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
+/** Month name and year for calendar headings. */
+export const monthLabel = (key: string): string =>
+  fromDateKey(key).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
 export const todayKey = (): string => toDateKey(new Date());
 
 /** Local date key `days` from today (negative values go back in time). */

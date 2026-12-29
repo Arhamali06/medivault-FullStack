@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState, type DragEvent, type FormEvent } from 'react';
 import { useApp, type UploadDraft } from '../../../context/AppStore';
-import { CATEGORIES } from '../../../data/mockData';
+import { CATEGORIES } from '../../../data/patientData';
 import { showDay, todayKey } from '../../../utils/dates';
 import { Icon } from '../icons/Icon';
 import { Dropdown } from '../ui/Dropdown';
@@ -65,9 +65,6 @@ export function UploadModal({
     setErrors(result.errors);
     if (!result.added) return;
     notify(`${result.added} file${result.added === 1 ? '' : 's'} added to your records.`);
-    if (result.temporary) {
-      notify('This browser could not store the file permanently. It will be gone after a refresh.');
-    }
     if (!result.errors.length) closeModal();
     else
       setDrafts((current) =>
@@ -79,7 +76,9 @@ export function UploadModal({
 
   return (
     <Modal title="Upload medical record" onClose={closeModal}>
-      <p className="m-text">Files stay in this browser until secure cloud storage is connected.</p>
+      <p className="m-text">
+        Files are stored privately. A doctor only sees them when you share them.
+      </p>
       <form onSubmit={submit} noValidate>
         <div
           className={dragging ? 'dropzone drag' : 'dropzone'}

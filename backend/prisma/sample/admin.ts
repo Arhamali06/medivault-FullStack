@@ -1,5 +1,5 @@
-import { CHECKS, requiredDocuments } from '../config/doctorDocuments';
-import { ADMIN_ID } from '../config/roles';
+import { CHECKS, requiredDocuments } from '../../../frontend/src/config/doctorDocuments.ts';
+import { ADMIN_ID } from '../../../frontend/src/config/roles.ts';
 import type {
   Account,
   AdminNotice,
@@ -9,7 +9,7 @@ import type {
   ClinicDoctor,
   ClinicState,
   DoctorApplication,
-} from '../types/clinic';
+} from '../../../frontend/src/types/clinic.ts';
 
 /**
  * Sample data of the Admin Dashboard. It is worked out from the people, appointments and shares that
@@ -118,7 +118,7 @@ const DOCTOR_AGE: Record<string, number> = {
   'doc-12': 41 * DAY,
   'doc-13': 143 * DAY,
 };
-/** People with a demo sign-in (config/mockAuth.ts) were here today, and are not suspended. */
+/** People with a demo sign-in (accounts.ts) were here today, and are not suspended. */
 const DEMO_PEOPLE = ['pat-arham', 'pat-124', 'doc-7', 'doc-2'];
 const SUSPENDED = ['pat-31', 'pat-77', 'pat-146', 'pat-203', 'doc-13'];
 

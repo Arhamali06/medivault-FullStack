@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
 import type { MedicalRecord } from '../types/clinic';
-import { getFile } from '../utils/fileStore';
 
 type StoredFile =
   { status: 'loading' | 'none' | 'missing'; url: null } | { status: 'ready'; url: string };
 
 /**
- * Loads an uploaded record's file and exposes a temporary preview URL for it. Doctors pass their own
- * `load`, which checks the permission first.
+ * Loads the file of a record or document and exposes a temporary preview URL for it, which only
+ * works in this page.
  */
 export function useStoredFile(
   record: Pick<MedicalRecord, 'id' | 'uploaded'> | undefined,
-  load: (id: string) => Promise<File | null> = getFile,
+  load: (id: string) => Promise<Blob | null>,
 ): StoredFile {
   const id = record?.uploaded ? record.id : null;
   const [state, setState] = useState<StoredFile>({ status: id ? 'loading' : 'none', url: null });

@@ -3,7 +3,7 @@
 The REST API: Node.js, Express and TypeScript, with Prisma 7 on Supabase PostgreSQL. It is the only part of MediVault
 that may reach the database and the stored files.
 
-So far it has the server, all database tables and the sample data. Sign-in comes next.
+How it works is explained in the [project report](../docs/project-report.md).
 
 ## First setup
 
@@ -15,27 +15,34 @@ So far it has the server, all database tables and the sample data. Sign-in comes
 4. Copy `.env.example` to `.env`. In Supabase, click **Connect** and choose **Session pooler**. Copy the address into
    `DATABASE_URL`, then change the user from `postgres.` to `prisma.` and use the password of step 2.
 5. Choose the password of the sample administrator in `SEED_ADMIN_PASSWORD`.
-6. Create the tables with `npm run db:deploy`, then add the sample clinic with `npm run db:seed`.
-7. Start the API with `npm run dev` and open <http://localhost:4000/api/health>.
+6. Run `npm run setup:secret`. It writes a random key for the session cookies into `.env`.
+7. Create the tables with `npm run db:deploy`, then add the sample clinic with `npm run db:seed`.
+8. For files: in Supabase, open **Project Settings > API Keys**, copy a **secret key** into `SUPABASE_SECRET_KEY` and the
+   project address into `SUPABASE_URL`. Then run `npm run setup:storage`, which makes two private buckets and tests them.
+   Without this step, files are kept in the folder `.files`.
+9. Start the API with `npm run dev` and open <http://localhost:4000/api/health>.
 
 `.env` holds secrets. It is ignored by Git and must never be shared.
 
 ## Commands
 
-| Command             | What it does                                                       |
-| ------------------- | ------------------------------------------------------------------ |
-| `npm run dev`       | Starts the API and restarts it after a change                      |
-| `npm test`          | Runs the tests on a temporary database on this computer            |
-| `npm run typecheck` | Checks the types                                                   |
-| `npm run build`     | Builds the API into `dist/`; `npm start` runs it                   |
-| `npm run db:deploy` | Runs the migrations that the database does not have yet            |
-| `npm run db:seed`   | Adds the sample clinic to an empty database; it never deletes data |
+| Command                 | What it does                                                       |
+| ----------------------- | ------------------------------------------------------------------ |
+| `npm run dev`           | Starts the API and restarts it after a change                      |
+| `npm run dev:local`     | Starts the API with a temporary database, without `.env`           |
+| `npm run setup:storage` | Makes and tests the private buckets                                |
+| `npm test`              | Runs the tests on a temporary database on this computer            |
+| `npm run typecheck`     | Checks the types                                                   |
+| `npm run build`         | Builds the API into `dist/`; `npm start` runs it                   |
+| `npm run db:deploy`     | Runs the migrations that the database does not have yet            |
+| `npm run db:seed`       | Adds the sample clinic to an empty database; it never deletes data |
 
 ## Folders
 
 | Folder            | Contents                                             |
 | ----------------- | ---------------------------------------------------- |
 | `prisma/`         | Tables (`schema.prisma`), migrations and sample data |
+| `scripts/`        | Local test server and setup                          |
 | `src/config/`     | Settings from `.env`                                 |
 | `src/lib/`        | Shared tools: database, log, errors                  |
 | `src/middleware/` | Steps that every request goes through                |
@@ -50,4 +57,12 @@ So far it has the server, all database tables and the sample data. Sign-in comes
 - Row level security is on for every table without any policy. Only the backend's own database user and the Supabase
   project owner can read them.
 
-The sample clinic uses the sample data of `frontend/src/data`. Never add real patient data or CNIC numbers.
+## On a public server
+
+- Set `NODE_ENV=production`. Then the Supabase storage is required and cookies are only sent over HTTPS.
+- The website and the API must share one address, because browsers do not send the cookie to another site: let Vercel
+  forward `/api/*` to Railway, build the website with an empty `VITE_API_URL`, and set both `API_URL` and
+  `FRONTEND_URL` to the address of the website.
+- Set `RESEND_API_KEY` and `EMAIL_FROM` for "Forgot password".
+
+The sample clinic is in `prisma/sample`. Never add real patient data or CNIC numbers.

@@ -1,4 +1,4 @@
-/** Reads an image file and returns a small square JPEG data URL (small enough for localStorage). */
+/** Reads an image file and returns a small square JPEG data URL (small enough to save with the profile). */
 export async function resizePhoto(file: File, size = 320): Promise<string> {
   const url = URL.createObjectURL(file);
   try {

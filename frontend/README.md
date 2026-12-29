@@ -6,20 +6,18 @@ University of Gujrat (BSCS 2022-2026), by Arham Ali and Mirza Abubakar.
 Patients keep their medical records in one place, book doctors and decide who may read what. Doctors manage their
 appointments and read only what a patient shared. An administrator checks doctors before patients can find them.
 
-> **This folder is the 30% milestone: the complete front end.** There is no server, no database and no AI service.
-> All data is sample data or what you type in, and it stays in your browser. The back end is the
-> [next phase](#next-phase).
+> This folder is the website. It needs the [backend](../backend/README.md), which stores the data and checks every
+> permission. Everything about sign-in, permissions and privacy is in the [project report](../docs/project-report.md).
 
 ## Contents
 
 [Quick start](#quick-start) · [Users and demo accounts](#users-and-demo-accounts) ·
 [What every feature does](#what-every-feature-does) ·
-[Demo in five minutes](#demo-in-five-minutes) · [Known limits](#known-limits) · [Next phase](#next-phase) ·
-[For developers](#how-authentication-works)
+[Demo in five minutes](#demo-in-five-minutes) · [Known limits](#known-limits) · [For developers](#how-it-talks-to-the-backend)
 
 ## Quick start
 
-Run these commands in the `frontend/` folder.
+Start the [backend](../README.md#try-it-without-any-setup) first, then run these commands in the `frontend/` folder.
 
 ```bash
 npm install
@@ -28,6 +26,7 @@ npm run build      # type-check (tsc) + production build into dist/
 npm run preview    # serve the production build locally
 ```
 
+The website looks for the backend at `http://localhost:4000`. Set `VITE_API_URL` for another address.
 Use a current Node LTS (Vite 8 needs Node 20.19+ / 22.12+).
 Built with React 19, TypeScript, Vite, React Router and plain CSS. Icons and charts are our own SVG, without a library.
 
@@ -47,11 +46,14 @@ There are **three kinds of users**, each with their own dashboard, and **five de
 | Patient | `patient2@medivault.com` | `Patient@123` | `/patient` |
 | Doctor  | `doctor@medivault.com`  | `Doctor@123`  | `/doctor`  |
 | Doctor  | `doctor2@medivault.com` | `Doctor@123`  | `/doctor`  |
-| Admin   | `admin@medivault.com`   | `Admin@123`   | `/admin`   |
+| Admin   | `admin@medivault.com`   | see below     | `/admin`   |
 
+The password of the administrator is `SEED_ADMIN_PASSWORD` in `backend/.env`; `npm run dev:local` prints its own.
 
 Everyone uses the same Login screen. The second patient and doctor exist to show that people only see their own data.
-The email is case-insensitive. The accounts are defined in one place: [`src/config/mockAuth.ts`](src/config/mockAuth.ts).
+The email is case-insensitive. These sample accounts are defined in
+[`backend/prisma/sample/accounts.ts`](../backend/prisma/sample/accounts.ts). Everybody can read their passwords, so remove
+them before real people use MediVault.
 
 The sample clinic has about 250 patients, 247 of them patients of the first doctor, with appointments placed around today's date.
 
@@ -64,8 +66,8 @@ The sample clinic has about 250 patients, 247 of them patients of the first doct
 | Login | Checks email and password and opens the dashboard of that role. "Remember me" keeps the session. |
 | Patient sign-up | Three steps with checks on every field. The account starts empty. |
 | Doctor sign-up | Four steps, including CNIC, PMDC number and documents. The account waits for approval. |
-| Approval status | A doctor can see if the application is waiting, sent back, rejected (with the reason) or approved. |
-| Forgot password | Checks the email and says honestly that no email can be sent yet. |
+| Approval status | A doctor who signs in is told if the application is waiting, sent back or rejected (with the reason). |
+| Forgot password | Sends a link that works once, for one hour. Says so honestly when the server has no email service. |
 
 ### Patient (8 pages)
 
@@ -109,8 +111,6 @@ On every screen: light and dark theme, a phone layout with a bottom bar, search,
 
 ## Demo in five minutes
 
-Use one browser, because the data lives there.
-
 1. Sign in as the **patient**, open *Find Doctors*, and request an appointment with Dr. Ahmed Khan.
 2. Sign in as the **doctor** (`doctor@medivault.com`) and accept it under *Appointments*.
 3. Under *Patient Records*, choose the patient and ask for a type of record.
@@ -119,71 +119,35 @@ Use one browser, because the data lives there.
 
 ## Known limits
 
-- **No real protection yet.** All rules are checked in the browser. Anyone who opens the developer tools can read or change
-  the data, so use sample data only: no real CNIC, reports or passwords.
-- **One browser, one clinic.** Accounts and records do not reach another computer.
-- **No email is sent,** so an address is not verified and a password cannot be reset.
 - **No AI.** Assistant answers are prepared texts, and summaries are labelled samples. Files are not read.
+- Sample records have no file, so only their details can be downloaded.
 - The PMDC number is checked by the administrator by hand, on the PMDC website.
 - Accounts cannot be deleted yet. The Terms and the Privacy Policy are placeholder texts.
-- A verified doctor can change their specialization without a new check. The server should ask for approval.
-- There are no automated tests in the project yet.
+- The chat is only kept until the page is closed.
 
-## Next phase
-
-The server and the AI service are built in the `backend/` and `ai-service/` folders of this repository. The planned
-technology is listed in the [main README](../README.md#technology). The server enforces the same rules as
-`src/services/clinic/`.
-
-Where to connect it is described in [Connecting a backend](#connecting-a-backend).
+More is listed in the [project report](../docs/project-report.md#9-what-is-not-done-yet).
 
 ---
 
 The rest of this file is for developers.
 
-## How authentication works
+## How it talks to the backend
 
-```
-App starts ─► "/" ─► RootRedirect ─► not signed in ─► /login
-                                      signed in      ─► /patient, /doctor or /admin (by role)
-/login ─► AuthContext.login() ─► authService.signIn() ─► user stored ─► /patient, /doctor or /admin
-/patient/*, /doctor/*, /admin/* ─► ProtectedRoute (no user ─► /login, other role ─► own dashboard)
-Logout (sidebar or Settings) ─► confirm dialog ─► AuthContext.logout() ─► user cleared ─► /login
-```
-
-- **Guards** (`src/routes/guards.tsx`): `GuestOnlyRoute` sends signed-in users away from Login/Sign-up to
-  their dashboard; `ProtectedRoute` sends visitors without a session to `/login`; unknown URLs go to `/`.
-- **Roles**: `patient`, `doctor` and `admin` each have a dashboard (`src/config/roles.ts`).
-- **Account status**: suspended accounts, and doctors who are not verified, cannot sign in. Suspending someone who is
-  signed in ends that session (`src/services/clinic/accounts.ts`).
-- **Session**: kept in `sessionStorage` (ends with the tab), or `localStorage` when "Remember me" is ticked.
-  The stored user is re-built from config on reload, so edited storage cannot change the role.
-  This is a client-side mock: anyone can forge storage in DevTools. Real protection needs a backend.
-- **Patient sign-up**: creates an account that can sign in at once and starts empty. The Admin sees the new patient
-  and gets a notification.
-- **Doctor sign-up**: creates an account that is *Pending* and sends the application to the Admin (Doctor Management).
-  Four steps: personal details with the CNIC number, medical background with the PMDC number and its expiry date,
-  documents, and the account. Required files (PDF, JPG or PNG, up to 5 MB): CNIC front and back, medical license, degree,
-  and for specialists a specialization certificate (`src/config/doctorDocuments.ts`). A CNIC or PMDC number can be used
-  once. The doctor cannot sign in and is hidden from patients until it is approved; a rejected doctor is told the reason
-  when signing in. "Check approval status" shows the current state.
-- **Changes requested**: the Admin can ask for documents again. The doctor signs in, sees the message and sends only those
-  files on `/doctor/documents`. This opens no session, and the page is only reachable right after the right password.
-- **Where accounts live**: only in the browser they were created in (`services/clinic/registration.ts`), so another
-  computer does not know them. An email can be used once. The sign-in email stays the one used to register. Passwords are
-  stored as a salted PBKDF2 hash under `medivault-credentials`, apart from the shared data. Hashing needs https or
-  localhost. This is still a mock and not real protection.
-- **Change password** (Settings of every role): checks the current password and stores the new one as a hash in this
-  browser. This also works for the demo accounts; removing `medivault-credentials` from the browser storage brings their
-  passwords from the table back, but also deletes the sign-in details of accounts registered there.
-- **Forgot password**: validates the email and shows an honest "no email was sent" message.
+- `services/api.ts` is the only file that sends requests.
+- `services/clinic/clinicStore.ts` keeps what the server lets this person see, in memory. It loads the data again after
+  every change, when the tab is opened again, and every minute.
+- The other files in `services/clinic/` are the actions, such as `shareRecords`. They resolve to an error message or null.
+- `access.ts` and `adminView.ts` prepare the data for the pages. They protect nothing; the server does.
+- `routes/guards.tsx` only chooses which screen to show.
+- `services/auth/` signs in and out. The session is a cookie that scripts cannot read.
+- The browser stores the theme (`medivault-theme`) and, with "Remember me", the email address.
 
 ## Routes
 
 | Path | Screen | Access |
 | --- | --- | --- |
 | `/` | redirect (Login or dashboard) | everyone |
-| `/login`, `/signup`, `/signup/patient`, `/signup/doctor`, `/forgot-password`, `/doctor/pending`, `/doctor/documents` | Authentication | guests only |
+| `/login`, `/signup`, `/signup/patient`, `/signup/doctor`, `/forgot-password`, `/reset-password`, `/doctor/pending`, `/doctor/documents` | Authentication | guests only |
 | `/patient` | Overview | Patient |
 | `/patient/records` `/history` `/doctors` `/appointments` `/shared` `/assistant` `/settings` | Dashboard pages | Patient |
 | `/doctor` | Overview | Doctor |
@@ -206,22 +170,22 @@ src/
     patient/           dashboard components: icons, layout, modals, profile, ui
     doctor/            doctor components: layout, modals, ui (reuses patient Icon, Modal and Dropdown)
     admin/             admin components: layout, modals, ui (tables, charts; reuses doctor and patient parts)
-  config/              mockAuth.ts (credentials), roles.ts, patientNavigation.ts, doctorNavigation.ts,
+  config/              roles.ts, preferences.ts (default settings), patientNavigation.ts, doctorNavigation.ts,
                        adminNavigation.ts, formOptions.ts, doctorDocuments.ts (documents and checklist)
   context/             AuthContext.tsx (session), AppStore.tsx (patient view), DoctorStore.tsx (doctor view),
-                       AdminStore.tsx (admin view), *Persistence.ts (read and check saved data)
-  data/                sample data; clinicSeed.ts builds the shared clinic data, adminSeed.ts its accounts and log
+                       AdminStore.tsx (admin view)
+  data/                options, prepared assistant answers and the terms
   hooks/               useAuth, useForm, useDocumentTitle, useActionHandler, useLogoutRequest, ...
   layouts/             AuthLayout.tsx, PatientLayout.tsx, DoctorLayout.tsx, AdminLayout.tsx (wrap the store + shell)
   pages/
-    auth/              Login, RoleSelection, Patient/Doctor registration, ForgotPassword, DoctorPending, DoctorCorrection
+    auth/              Login, RoleSelection, Patient/Doctor registration, ForgotPassword, ResetPassword, DoctorPending, DoctorCorrection
     patient/           Overview, MedicalRecords, MedicalHistory, FindDoctors, Appointments, ...
     doctor/            Overview, Appointments (+ Availability), Patients, Records, AiAssistant, Settings
     admin/             Overview, Users, Doctors, Patients, Appointments, Activity, Notifications, Analytics, Settings
   routes/              AppRoutes.tsx, guards.tsx, paths.ts
-  services/auth/       authService.ts (contract), mockAuthService.ts, mockSession.ts, mockCredentials.ts, index.ts (swap point)
+  services/auth/       authService.ts (contract), apiAuthService.ts, index.ts
   services/clinic/     shared data and rules: clinicStore, access, appointments, records, requests, people, summarizer,
-                       accounts (who may sign in), registration (sign-up), admin (admin actions), adminView (what an admin may see), events
+                       accounts, admin (admin actions), adminView
   styles/
     auth/              tokens, base, layout, forms, status
     patient/           global, interactions, responsive (shared by all dashboards)
@@ -245,26 +209,9 @@ src/
   so new styles should use those variables. The dark theme's own gradients, buttons and pictures are in
   `styles/dark.css` and `assets/dark/`. Printed reports are always light.
 
-## Connecting a backend
+## Rules
 
-Everything the sign-in screens need goes through the `AuthService` interface in `src/services/auth/authService.ts`.
-
-1. Create a service that calls the backend and implements `AuthService`
-   (`signIn`, `signOut`, `changePassword`, `registerPatient`, `registerDoctor`, `requestPasswordReset`,
-   `getDoctorVerificationStatus`, `getDoctorCorrection`, `submitDoctorCorrection`, `getCurrentUser`, `getRememberedEmail`).
-2. Change the single export in `src/services/auth/index.ts` to use it.
-3. `getCurrentUser()` is synchronous because the mock reads browser storage. A backend is asked
-   asynchronously: make it async and add an `isLoading` flag to `AuthContext` so the guards wait.
-4. Resolve the **role** and doctor **status** (`active` / `pending`) on the server inside `signIn`. The guards
-   then send people to the right dashboard.
-5. Delete `src/config/mockAuth.ts`, `mockAuthService.ts`, `mockCredentials.ts` and `mockSession.ts`.
-6. Replace the bodies of the functions in `src/services/clinic/` with API calls and enforce the same rules on the
-   server. Accounts are linked to their data by `profileId`.
-
-## Shared clinic data and rules
-
-All dashboards read and change one data set (`src/services/clinic/clinicStore.ts`, saved in `localStorage`), so a
-request made by a patient appears on the doctor side with the same status.
+The backend enforces all of these.
 
 - **Appointments:** a reason is required and a new appointment is *Requested*. Only the assigned doctor can accept
   (*Confirmed*) or reject it. A slot can be taken once, a patient can have one active appointment per doctor per day, and nobody can
@@ -272,34 +219,25 @@ request made by a patient appears on the doctor side with the same status.
 - **My Patients:** patients with at least one appointment that this doctor accepted. Completing or cancelling it, or
   rejecting a later request, does not remove the patient.
 - **Record access:** association + the patient shared that record + the permission is active. Every list, search,
-  preview, download and summary checks this in `access.ts`. Being a patient of a doctor does not give access to records.
+  preview, download and summary follows this. Being a patient of a doctor does not give access to records.
 - **Record requests:** a doctor can ask a patient of theirs for types of records and must give a reason. The patient
   chooses which records to share, or declines. A request gives no access and does not show the doctor which records exist.
-  One request can be open per doctor and patient; it expires when its appointment is over or cancelled (`requests.ts`).
+  One request can be open per doctor and patient; it expires when its appointment is over or cancelled.
 - **AI Report Summarizer:** checks access again right before it summarizes. The output is a labelled sample; files are not read.
 - **Medical history:** entries made by the patient are never marked as verified. A doctor sees them only while the
   patient shares "My medical history", with the same rules, expiry and revoking as records. Doctors can ask for it.
 - **Doctor verification** can only be changed by an administrator, and a rejection needs a reason. Approving needs all
-  required documents, a license that has not expired and a complete checklist (`admin.ts`). The PMDC register is checked by
+  required documents, a license that has not expired and a complete checklist. The PMDC register is checked by
   the administrator by hand; there is no automatic lookup. Verification and
   account status are separate. Patients only find and book doctors who are verified and not suspended.
 - **Suspending** an account blocks signing in and deletes nothing. Existing appointments stay.
-- **Identity documents:** the CNIC number and files belong to the application. No patient page reads them. They are kept in
-  the browser where the doctor registered, so use sample documents and never a real CNIC until there is a server.
-- **What an administrator sees:** accounts, applications, and the time and status of appointments. Pages read
-  `adminView.ts`, which leaves out records, diagnoses, prescriptions, allergies and the reason and notes of a visit.
+- **Identity documents:** the CNIC number and files belong to the application. Only the administrator can open them.
+- **What an administrator sees:** accounts, applications, and the time and status of appointments. The server sends
+  no records, diagnoses, prescriptions, allergies, or the reason and notes of a visit.
 - **Audit log:** sign-ups, verification, account changes, appointments and sharing are logged with who, what and when,
   never with the title or content of a medical record.
-
-> **These checks run in the browser.** Anyone can open DevTools and read or change `localStorage`. They show the intended
-> behaviour but do not protect real medical data. That needs a server.
 
 ## Notes
 
 - `npm run build` runs `tsc --noEmit` first, so type errors fail the build.
 - Three auth icons (`lock`, `medical-cross`, `pill`) are provided but not referenced by any screen yet.
-- The clinic data is in `localStorage` (`medivault-clinic`) and uploaded
-  files in IndexedDB (`medivault-files`, see `src/utils/fileStore.ts`); settings and chat use
-  `medivault-preferences` (one per patient), `medivault-credentials`, `medivault-theme`, `medivault-doctor-state`
-  and `medivault-admin-state`. Older saved data
-  (`medivault-state`) is moved over once. Logging out does not clear them.

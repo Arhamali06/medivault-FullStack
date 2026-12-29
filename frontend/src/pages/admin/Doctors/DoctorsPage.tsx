@@ -166,8 +166,8 @@ export default function DoctorsPage() {
             {
               label: 'Review again',
               icon: 'hist' as const,
-              onSelect: () => {
-                const problem = reopenApplication(doctor.id);
+              onSelect: async () => {
+                const problem = await reopenApplication(doctor.id);
                 notify(problem ?? 'The application is under review again.');
                 if (!problem) review();
               },

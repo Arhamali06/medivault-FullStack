@@ -46,9 +46,8 @@ export default function MedicalHistoryPage() {
       message: `"${entry.title}" will be removed from your medical history.`,
       confirmLabel: 'Delete entry',
       danger: true,
-      onConfirm: () => {
-        removeHistoryEntry(entry.id);
-        notify('Entry deleted.');
+      onConfirm: async () => {
+        notify((await removeHistoryEntry(entry.id)) ?? 'Entry deleted.');
       },
     });
 

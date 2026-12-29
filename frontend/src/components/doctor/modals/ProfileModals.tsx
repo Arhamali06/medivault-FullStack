@@ -24,7 +24,7 @@ export function ProfileModal() {
     setError('');
   };
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     const problem =
       rule.fullName(form.name) ??
@@ -39,7 +39,7 @@ export function ProfileModal() {
       return;
     }
     const name = form.name.trim();
-    const refused = saveProfile({
+    const refused = await saveProfile({
       name,
       // The display name follows the full name until the doctor chooses a different one.
       displayName: profile.displayName === profile.name ? name : profile.displayName,
@@ -66,6 +66,7 @@ export function ProfileModal() {
       <input
         type={type}
         value={form[key]}
+        disabled={key === 'email'}
         onChange={(event) => set({ [key]: event.target.value })}
       />
     </label>
@@ -112,7 +113,7 @@ export function ProfileModal() {
         </label>
         <div className="d-two">
           {input('phone', 'Phone number', 'tel')}
-          {input('email', 'Email address', 'email')}
+          {input('email', 'Email address (used to sign in)', 'email')}
         </div>
         <div className="d-two">
           <label className="m-field">

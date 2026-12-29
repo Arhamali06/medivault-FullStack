@@ -166,7 +166,7 @@ export function AdminHeader(props: { route: AdminRoute; onMenuClick: () => void 
           <div className="notifications-panel">
             <div className="notifications-head">
               <b>Notifications</b>
-              <button type="button" onClick={() => markAdminNotices(true)}>
+              <button type="button" onClick={() => void markAdminNotices(true)}>
                 Mark all read
               </button>
             </div>

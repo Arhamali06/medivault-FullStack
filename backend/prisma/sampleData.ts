@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { hashPassword } from 'better-auth/crypto';
-import { MOCK_ACCOUNTS } from '../../frontend/src/config/mockAuth.ts';
+import { MOCK_ACCOUNTS } from './sample/accounts.ts';
 import { ADMIN_ID } from '../../frontend/src/config/roles.ts';
-import { createSampleClinic } from '../../frontend/src/data/clinicSeed.ts';
+import { createSampleClinic } from './sample/clinic.ts';
 import type { Appointment as ClinicAppointment } from '../../frontend/src/types/clinic.ts';
 import { MEDICAL_HISTORY, VISIT_MINUTES } from '../../frontend/src/utils/careStatus.ts';
 import { parseTime } from '../../frontend/src/utils/schedule.ts';
@@ -10,10 +10,7 @@ import * as Enums from '../src/generated/prisma/enums.ts';
 import type { Prisma } from '../src/generated/prisma/client.ts';
 import type { Database } from '../src/lib/database.ts';
 
-/**
- * Copies the sample clinic of the front end into the database, so both show the same people. It becomes
- * a file of its own when the front end no longer needs its sample data.
- */
+/** Puts the sample clinic (prisma/sample) into the database. */
 
 /** "Lab Results Review" -> LAB_RESULTS_REVIEW, or an error when the database does not know the value. */
 function toEnum<T extends Record<string, string>>(values: T, text: string): T[keyof T] {

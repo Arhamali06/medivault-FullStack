@@ -12,17 +12,16 @@ import { useAuth } from '../../hooks/useAuth';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useForm } from '../../hooks/useForm';
 import { AuthError } from '../../services/auth/authError';
-import { AUTH_ROUTES, pathAfterLogin, type LoginRedirectState } from '../../routes/paths';
+import { AUTH_ROUTES, pathAfterLogin } from '../../routes/paths';
 import type { LoginValues } from '../../types/auth';
 import { validateLogin } from '../../utils/validation/authValidation';
 
 export default function LoginPage() {
   useDocumentTitle('Sign In');
-  const { login, getRememberedEmail } = useAuth();
+  const { login, notice, getRememberedEmail } = useAuth();
   const navigate = useNavigate();
   const { state } = useLocation();
   const remembered = getRememberedEmail();
-  const notice = (state as LoginRedirectState | null)?.notice;
 
   const form = useForm<LoginValues>({
     initialValues: { email: remembered, password: '', rememberMe: Boolean(remembered) },

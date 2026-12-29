@@ -1,78 +1,169 @@
 import { useSyncExternalStore } from 'react';
-import {
-  CLINIC_KEY,
-  loadClinic,
-  parseClinic,
-  readRaw,
-  removeOldData,
-} from '../../context/persistence';
+import type { AdminProfile } from '../../types/admin';
 import type { ClinicState } from '../../types/clinic';
+import { ApiError, isSessionOver, request, setApiUser, type RequestOptions } from '../api';
 
 /**
- * The one copy of the shared data, kept in localStorage. Stand-in for a server: nothing here is real
- * protection, because whoever uses the browser can read its storage. With a backend, the functions in
- * this folder become API calls and the server repeats every check.
+ * What the server lets the signed-in person see, kept in memory while the dashboard is open. Nothing
+ * medical is saved in the browser. Every change goes to the server first, which checks it; then the
+ * data is loaded again.
  */
-let state: ClinicState | null = null;
-let lastRaw: string | null = null;
-let saved = true;
+
+interface Session {
+  clinic: ClinicState;
+  preferences: Record<string, unknown>;
+  /** Name, contact details and photo of the account itself. */
+  profile: AdminProfile;
+}
+
+const REFRESH_MS = 60_000;
+
+let session: Session | null = null;
+let problem = '';
+/** Counts up with every load and change, so a slow, older answer never replaces a newer one. */
+let version = 0;
+let changesRunning = 0;
+let onEnd: (message: string) => void = () => {};
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((listener) => listener());
 
-function save(next: ClinicState): void {
-  state = next;
-  try {
-    const raw = JSON.stringify(next);
-    localStorage.setItem(CLINIC_KEY, raw);
-    lastRaw = raw;
-    saved = true;
-  } catch (error) {
-    if (saved) console.error('Unable to save MediVault data to local storage.', error);
-    saved = false;
+/** Tells who has to know that the server ended the session (AuthContext). */
+export const onSessionEnd = (listener: (message: string) => void): void => {
+  onEnd = listener;
+};
+const end = (error: ApiError): void =>
+  onEnd(error.status === 401 ? 'Your session has ended. Please sign in again.' : error.message);
+
+/** The new data, but with the old objects wherever nothing changed, so open forms are not disturbed. */
+function reuse<T>(old: T, next: T): T {
+  if (old === next || typeof old !== 'object' || typeof next !== 'object' || !old || !next) {
+    return next;
   }
+  if (Array.isArray(old) !== Array.isArray(next)) return next;
+  const before = old as Record<string, unknown>;
+  const after = next as Record<string, unknown>;
+  const keys = Object.keys(after);
+  let same = keys.length === Object.keys(before).length;
+  for (const key of keys) {
+    after[key] = reuse(before[key], after[key]);
+    same &&= key in before && after[key] === before[key];
+  }
+  return same ? old : next;
 }
 
-function first(): ClinicState {
-  save(loadClinic());
-  if (saved) removeOldData();
-  return state!;
-}
-
-/**
- * The current data, including what another tab has just saved. Every action and permission check
- * starts here, never from what a page was showing.
- */
-export function getClinic(): ClinicState {
-  if (!state) return first();
-  if (saved) {
-    const raw = readRaw(CLINIC_KEY);
-    if (raw !== lastRaw) {
-      if (raw === null) first();
-      else {
-        lastRaw = raw;
-        state = parseClinic(raw);
-      }
+/** Loads the data again. Pages only change when something in it did. */
+export async function refreshClinic(): Promise<void> {
+  const mine = ++version;
+  try {
+    const answer = await request<Session>('/clinic');
+    if (mine !== version) return;
+    problem = '';
+    const next = session ? reuse(session, answer) : answer;
+    if (next === session) return;
+    session = next;
+    emit();
+  } catch (error) {
+    if (mine !== version) return;
+    if (isSessionOver(error)) end(error);
+    else if (!session) {
+      problem = error instanceof ApiError ? error.message : 'The dashboard could not be loaded.';
       emit();
     }
+    // With data on the screen a failed refresh is not worth a message: it is tried again soon.
   }
-  return state;
 }
 
-/** Applies a change to the current data. Returning the same object means "nothing to change". */
-export function updateClinic(change: (current: ClinicState) => ClinicState): void {
-  const current = getClinic();
-  const next = change(current);
-  if (next === current) return;
-  save(next);
+/** Starts the dashboard of this person. Returns what to call when it closes. */
+export function openClinic(userId: string): () => void {
+  setApiUser(userId);
+  const look = () => {
+    if (document.visibilityState === 'visible' && changesRunning === 0) void refreshClinic();
+  };
+  void refreshClinic();
+  const timer = window.setInterval(look, REFRESH_MS);
+  document.addEventListener('visibilitychange', look);
+  return () => {
+    window.clearInterval(timer);
+    document.removeEventListener('visibilitychange', look);
+    setApiUser('');
+    version += 1;
+    session = null;
+    problem = '';
+  };
+}
+
+/** Changes what is on the screen before the server has answered. */
+function patch(change: (current: Session) => Session): void {
+  if (!session) return;
+  version += 1;
+  session = change(session);
   emit();
 }
 
-/** False when the browser refused to store the last change. */
-export const isClinicSaved = (): boolean => saved;
+export type Result<T> = { data: T; error: null } | { data: null; error: string };
+interface ChangeOptions extends RequestOptions {
+  /** For small things such as a switch: shows the change at once. */
+  show?: (clinic: ClinicState) => ClinicState;
+  /** False when more changes follow and the caller loads the data afterwards. */
+  refresh?: boolean;
+}
 
-window.addEventListener('storage', (event) => {
-  if (state && (event.key === CLINIC_KEY || event.key === null)) getClinic();
-});
+/** Changes that wait for an answer. A second click on the same button joins the first. */
+const running = new Map<string, Promise<Result<unknown>>>();
+
+async function send<T>(path: string, { show, refresh = true, ...options }: ChangeOptions) {
+  changesRunning += 1;
+  document.documentElement.classList.add('is-saving');
+  if (show) patch((current) => ({ ...current, clinic: show(current.clinic) }));
+  let result: Result<T>;
+  try {
+    result = { data: await request<T>(path, options), error: null };
+  } catch (error) {
+    if (isSessionOver(error)) end(error);
+    result = {
+      data: null,
+      error: error instanceof ApiError ? error.message : 'Something went wrong. Please try again.',
+    };
+  }
+  changesRunning -= 1;
+  if (changesRunning === 0) {
+    document.documentElement.classList.remove('is-saving');
+    // Also after an error: the data here may have been out of date.
+    if (refresh && session) await refreshClinic();
+  }
+  return result;
+}
+
+/** Asks the server for a change and loads the new data. */
+export function change<T>(path: string, options: ChangeOptions = {}): Promise<Result<T>> {
+  const { method = 'POST', body } = options;
+  const start = () => send<T>(path, { ...options, method });
+  if (body instanceof FormData) return start();
+  const key = `${method} ${path} ${JSON.stringify(body ?? null)}`;
+  const same = running.get(key) as Promise<Result<T>> | undefined;
+  if (same) return same;
+  const started = start().finally(() => running.delete(key));
+  running.set(key, started);
+  return started;
+}
+
+/** Like `change`, for callers that only need to know why it did not work (null = it did). */
+export const act = async (path: string, options?: ChangeOptions): Promise<string | null> =>
+  (await change(path, options)).error;
+
+/** One after the other, so the last switch somebody touched is also the last one saved. */
+let lastSave: Promise<unknown> = Promise.resolve();
+export function savePreferences(preferences: object): Promise<string | null> {
+  patch((current) => ({ ...current, preferences: { ...preferences } }));
+  const save = lastSave.then(() =>
+    act('/account/preferences', { method: 'PUT', body: preferences }),
+  );
+  lastSave = save;
+  return save;
+}
+
+/** The current data, for actions and checks. */
+export const getClinic = (): ClinicState => session!.clinic;
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -81,5 +172,11 @@ const subscribe = (listener: () => void) => {
   };
 };
 
-/** The shared data for a component; re-renders it on every change. */
-export const useClinic = (): ClinicState => useSyncExternalStore(subscribe, () => state ?? first());
+/** Whether the dashboard can be shown; `problem` says why not. */
+export const useClinicStatus = (): 'loading' | 'ready' | 'failed' =>
+  useSyncExternalStore(subscribe, () => (session ? 'ready' : problem ? 'failed' : 'loading'));
+export const clinicProblem = (): string => problem;
+
+/** The data for a component of a dashboard, which is only shown once it is there. */
+export const useSession = (): Session => useSyncExternalStore(subscribe, () => session!);
+export const useClinic = (): ClinicState => useSession().clinic;

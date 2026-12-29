@@ -14,13 +14,13 @@ export function PatientFormModal({ id }: { id: string }) {
   const [error, setError] = useState('');
   if (!patient) return null;
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     const list = conditions
       .split(',')
       .map((item) => item.trim())
       .filter(Boolean);
-    const problem = saveNote(id, { status, conditions: [...new Set(list)] });
+    const problem = await saveNote(id, { status, conditions: [...new Set(list)] });
     if (problem) {
       setError(problem);
       return;

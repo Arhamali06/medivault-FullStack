@@ -52,38 +52,36 @@ export default function SettingsPage() {
   useEffect(() => setQualifications(profile.qualifications), [profile.qualifications]);
   useEffect(() => setExperience(String(profile.experience)), [profile.experience]);
 
-  const saveDisplayName = (event: FormEvent) => {
+  const saveDisplayName = async (event: FormEvent) => {
     event.preventDefault();
     const problem = rule.fullName(displayName)?.replace('Full name', 'Display name');
     setNameError(problem ?? '');
     if (problem) return;
-    saveProfile({ displayName: displayName.trim() });
-    notify('Appearance settings saved.');
+    notify(
+      (await saveProfile({ displayName: displayName.trim() })) ?? 'Appearance settings saved.',
+    );
   };
-  const saveHospital = () => {
+  const saveHospital = async () => {
     const clean = hospital.trim();
     if (!clean) setHospital(profile.hospital);
     else if (clean !== profile.hospital) {
-      saveProfile({ hospital: clean });
-      notify('Hospital / clinic updated.');
+      notify((await saveProfile({ hospital: clean })) ?? 'Hospital / clinic updated.');
     }
   };
-  const saveQualifications = () => {
+  const saveQualifications = async () => {
     const clean = qualifications.trim();
     if (!clean) setQualifications(profile.qualifications);
     else if (clean !== profile.qualifications) {
-      saveProfile({ qualifications: clean });
-      notify('Qualifications updated.');
+      notify((await saveProfile({ qualifications: clean })) ?? 'Qualifications updated.');
     }
   };
-  const saveExperience = () => {
+  const saveExperience = async () => {
     const problem = experienceProblem(experience);
     if (problem) {
       setExperience(String(profile.experience));
       notify(`${problem}.`);
     } else if (Number(experience) !== profile.experience) {
-      saveProfile({ experience: Number(experience) });
-      notify('Experience updated.');
+      notify((await saveProfile({ experience: Number(experience) })) ?? 'Experience updated.');
     }
   };
   const changePhoto = async (file: File | undefined) => {
@@ -97,8 +95,9 @@ export default function SettingsPage() {
       return;
     }
     try {
-      saveProfile({ photo: await resizePhoto(file) });
-      notify('Profile photo updated.');
+      notify(
+        (await saveProfile({ photo: await resizePhoto(file) })) ?? 'Profile photo updated.',
+      );
     } catch {
       notify('This photo could not be read. Try another file.');
     }
@@ -268,9 +267,8 @@ export default function SettingsPage() {
                   ariaLabel="Specialization"
                   value={profile.specialty}
                   options={toOptions(SPECIALIZATION_OPTIONS, profile.specialty)}
-                  onChange={(specialty) => {
-                    saveProfile({ specialty });
-                    notify('Specialization updated.');
+                  onChange={async (specialty) => {
+                    notify((await saveProfile({ specialty })) ?? 'Specialization updated.');
                   }}
                 />
               </div>

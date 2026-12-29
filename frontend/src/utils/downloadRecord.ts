@@ -1,6 +1,6 @@
+import { ApiError, requestFile } from '../services/api';
 import type { MedicalRecord } from '../types/clinic';
 import { showDay } from './dates';
-import { getFile } from './fileStore';
 
 function saveAs(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob);
@@ -11,12 +11,8 @@ function saveAs(blob: Blob, name: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Saves the uploaded file, or a text summary for sample records (which have no file). */
-export function saveRecord(record: MedicalRecord, file: File | null, patient = ''): void {
-  if (file) {
-    saveAs(file, file.name);
-    return;
-  }
+/** A text summary for sample records, which have no file. */
+function saveDetails(record: MedicalRecord, patient: string): void {
   const lines = [
     record.title,
     ...(patient ? [`Patient: ${patient}`] : []),
@@ -32,13 +28,24 @@ export function saveRecord(record: MedicalRecord, file: File | null, patient = '
   );
 }
 
-/**
- * Downloads one of the patient's own records. Doctors use downloadForDoctor (services/clinic/access).
- * Resolves to false when an uploaded file is no longer available in this browser.
- */
-export async function downloadRecord(record: MedicalRecord): Promise<boolean> {
-  const file = record.uploaded ? await getFile(record.id) : null;
-  if (record.uploaded && !file) return false;
-  saveRecord(record, file);
-  return true;
+/** Address of a record's file. The server checks whether this person may open it. */
+export const recordFilePath = (role: 'patient' | 'doctor', id: string): string =>
+  `/${role}/records/${id}/file`;
+
+/** Downloads a record. Resolves to the reason when that is not possible, or null. */
+export async function downloadRecord(
+  role: 'patient' | 'doctor',
+  record: MedicalRecord,
+  patient = '',
+): Promise<string | null> {
+  if (!record.uploaded) {
+    saveDetails(record, patient);
+    return null;
+  }
+  try {
+    saveAs(await requestFile(`${recordFilePath(role, record.id)}?download=1`), record.fileName);
+    return null;
+  } catch (error) {
+    return error instanceof ApiError ? error.message : 'The file could not be downloaded.';
+  }
 }

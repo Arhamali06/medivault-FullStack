@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ROWS_PER_PAGE } from '../../../context/adminPersistence';
+import { ROWS_PER_PAGE } from '../../../config/preferences';
 import { useAdmin } from '../../../context/AdminStore';
 import { EmptyState } from '../../doctor/ui/Bits';
 import { Pagination, paginate } from '../../doctor/ui/Pagination';

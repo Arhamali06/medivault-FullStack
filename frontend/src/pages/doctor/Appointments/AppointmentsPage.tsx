@@ -191,10 +191,10 @@ function Side({ onAvailability }: { onAvailability: () => void }) {
   const pending = count('Requested');
   const away = availability.unavailableOn === todayKey();
 
-  const toggleToday = () => {
+  const toggleToday = async () => {
     if (away) {
-      saveAvailability({ ...availability, unavailableOn: '' });
-      notify('You are available again today.');
+      const problem = await saveAvailability({ ...availability, unavailableOn: '' });
+      notify(problem ?? 'You are available again today.');
       return;
     }
     openModal({
@@ -203,9 +203,9 @@ function Side({ onAvailability }: { onAvailability: () => void }) {
       message:
         'No new appointments can be booked for today. Appointments that are already confirmed stay in your schedule. This ends automatically tomorrow.',
       confirmLabel: 'Mark as unavailable',
-      onConfirm: () => {
-        saveAvailability({ ...availability, unavailableOn: todayKey() });
-        notify('Today is marked as unavailable.');
+      onConfirm: async () => {
+        const problem = await saveAvailability({ ...availability, unavailableOn: todayKey() });
+        notify(problem ?? 'Today is marked as unavailable.');
       },
     });
   };

@@ -21,7 +21,7 @@ export default function AdminLayout() {
   if (standard !== pathname) return <Navigate to={standard + search + hash} replace />;
   if (!user) return null;
   return (
-    <AdminProvider user={user}>
+    <AdminProvider>
       <AdminShell />
     </AdminProvider>
   );

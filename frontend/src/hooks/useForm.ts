@@ -17,7 +17,11 @@ export type UseForm<T extends object> = ReturnType<typeof useForm<T>>;
  * Small form state manager: live validation (shown after blur or a submit attempt),
  * server/field errors from AuthError, loading state and focus on the first invalid field.
  */
-export function useForm<T extends object>({ initialValues, validate, onSubmit }: UseFormOptions<T>) {
+export function useForm<T extends object>({
+  initialValues,
+  validate,
+  onSubmit,
+}: UseFormOptions<T>) {
   const [values, setValues] = useState<T>(initialValues);
   const [touched, setTouched] = useState<Partial<Record<keyof T, boolean>>>({});
   const [serverErrors, setServerErrors] = useState<FormErrors<T>>({});
@@ -29,7 +33,7 @@ export function useForm<T extends object>({ initialValues, validate, onSubmit }:
   const errors = useMemo(() => validate(values), [validate, values]);
 
   const errorFor = (name: Name<T>): string | undefined =>
-    touched[name] || submitted ? errors[name] ?? serverErrors[name] : serverErrors[name];
+    touched[name] || submitted ? (errors[name] ?? serverErrors[name]) : serverErrors[name];
 
   const setValue = useCallback((name: Name<T>, value: string | boolean | File | null) => {
     setValues((prev) => ({ ...prev, [name]: value }));
@@ -50,7 +54,8 @@ export function useForm<T extends object>({ initialValues, validate, onSubmit }:
     name,
     value: String(values[name] ?? ''),
     error: errorFor(name),
-    onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setValue(name, e.target.value),
+    onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      setValue(name, e.target.value),
     onBlur: () => markTouched(name),
   });
 
@@ -75,7 +80,9 @@ export function useForm<T extends object>({ initialValues, validate, onSubmit }:
   });
 
   const focusFirstError = () =>
-    requestAnimationFrame(() => formRef.current?.querySelector<HTMLElement>(':not([inert] *)[aria-invalid="true"]')?.focus());
+    requestAnimationFrame(() =>
+      formRef.current?.querySelector<HTMLElement>(':not([inert] *)[aria-invalid="true"]')?.focus(),
+    );
 
   /** Checks only these fields, for forms in steps. Shows their errors and tells whether all are right. */
   const checkFields = (names: Name<T>[]): boolean => {
@@ -109,5 +116,18 @@ export function useForm<T extends object>({ initialValues, validate, onSubmit }:
     }
   };
 
-  return { values, errors, serverErrors, field, checkbox, file, checkFields, handleSubmit, submitting, formError, formRef, setValue };
+  return {
+    values,
+    errors,
+    serverErrors,
+    field,
+    checkbox,
+    file,
+    checkFields,
+    handleSubmit,
+    submitting,
+    formError,
+    formRef,
+    setValue,
+  };
 }

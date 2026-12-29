@@ -8,16 +8,25 @@ appointments and read only what a patient shared. An administrator checks doctor
 
 ## Folders
 
-| Folder                                | What it is                                      | Status                                      |
-| ------------------------------------- | ----------------------------------------------- | ------------------------------------------- |
-| [`frontend/`](frontend/README.md)     | React app: Patient, Doctor and Admin dashboards | Working, with sample data in the browser    |
-| [`backend/`](backend/README.md)       | REST API, database and permission checks        | In progress: server, tables and sample data |
-| [`ai-service/`](ai-service/README.md) | OCR, RAG search and AI answers                  | Not started                                 |
-| [`docs/`](docs/README.md)             | Proposal, SRS and diagrams                      | Empty                                       |
+| Folder                                | What it is                                      | Status                            |
+| ------------------------------------- | ----------------------------------------------- | --------------------------------- |
+| [`frontend/`](frontend/README.md)     | React app: Patient, Doctor and Admin dashboards | Working, connected to the backend |
+| [`backend/`](backend/README.md)       | REST API, database and permission checks        | Working                           |
+| [`ai-service/`](ai-service/README.md) | OCR, RAG search and AI answers                  | Not started                       |
+| [`docs/`](docs/README.md)             | Project report; later proposal, SRS, diagrams   | [Report](docs/project-report.md)  |
 
 Each part has its own packages and its own private `.env` file. Never commit a `.env` file.
 
-## Run the front end
+## Try it without any setup
+
+Two terminals. This uses a temporary database with sample data, which is deleted afterwards.
+
+```bash
+cd backend
+npm install
+npm run db:generate
+npm run dev:local  # prints the password of the test administrator
+```
 
 ```bash
 cd frontend
@@ -25,15 +34,17 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
+To use Supabase instead, follow [`backend/README.md`](backend/README.md) and start it with `npm run dev`.
+
 The demo accounts and all features are described in [`frontend/README.md`](frontend/README.md).
 
 ## Technology
 
 | Part                 | Technology                                                                        |
 | -------------------- | --------------------------------------------------------------------------------- |
-| Front end            | React, TypeScript, Vite, TanStack Query (planned)                                 |
+| Front end            | React, TypeScript, Vite                                                           |
 | Backend              | Node.js, Express, TypeScript, Prisma 7, Better Auth                               |
-| Data (planned)       | Supabase PostgreSQL with pgvector, Supabase private storage                       |
+| Data                 | Supabase PostgreSQL, private file storage; pgvector later                         |
 | AI service (planned) | Python, FastAPI, Tesseract OCR, OpenCV, open-source embedding and language models |
 | Hosting (planned)    | Vercel (front end), Railway (backend and AI service)                              |
 

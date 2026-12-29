@@ -138,14 +138,16 @@ function ContactModal(props: {
   title: string;
   note: string;
   start: ContactForm;
-  onSave: (form: ContactForm) => string | null;
+  /** Shows the email address without letting anybody change it. */
+  fixedEmail?: boolean;
+  onSave: (form: ContactForm) => Promise<string | null>;
 }) {
   const { closeModal } = useAdmin();
   const [form, setForm] = useState(props.start);
   const [error, setError] = useState('');
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const problem = props.onSave(form);
+    const problem = await props.onSave(form);
     if (problem) setError(problem);
     else closeModal();
   };
@@ -156,6 +158,7 @@ function ContactModal(props: {
         type={type}
         value={form[key] ?? ''}
         maxLength={120}
+        disabled={key === 'email' && props.fixedEmail}
         onChange={(event) => {
           setForm({ ...form, [key]: event.target.value });
           setError('');
@@ -197,10 +200,10 @@ export function EditUserModal({ id }: { id: string }) {
   return (
     <ContactModal
       title={`Edit ${user.role.toLowerCase()}`}
-      note="Contact details only. The email and password used to sign in do not change."
+      note="Contact details only. A new email address is also the one to sign in with."
       start={{ name, email, phone, address }}
-      onSave={(form) => {
-        const problem = editUser(id, { ...form, address: form.address ?? '' });
+      onSave={async (form) => {
+        const problem = await editUser(id, { ...form, address: form.address ?? '' });
         if (!problem) notify(`The details of ${form.name.trim()} were saved.`);
         return problem;
       }}
@@ -214,19 +217,16 @@ export function AdminProfileModal() {
   return (
     <ContactModal
       title="Edit profile"
-      note="Shown in the Admin Dashboard. The email used to sign in does not change."
+      note="Shown in the Admin Dashboard. The email address is used to sign in and stays the same."
+      fixedEmail
       start={{ name, email, phone }}
-      onSave={(form) => {
+      onSave={async ({ name, phone }) => {
         const problem =
-          rule.fullName(form.name) ?? rule.email(form.email) ?? rule.phone(form.phone);
-        if (problem) return problem;
-        saveProfile({
-          name: form.name.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim(),
-        });
-        notify('Profile updated.');
-        return null;
+          rule.fullName(name) ??
+          rule.phone(phone) ??
+          (await saveProfile({ name: name.trim(), phone: phone.trim() }));
+        if (!problem) notify('Profile updated.');
+        return problem;
       }}
     />
   );

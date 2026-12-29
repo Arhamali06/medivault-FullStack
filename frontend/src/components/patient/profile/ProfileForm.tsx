@@ -34,14 +34,12 @@ export function ProfileForm({ autoFocus, onDone, onCancel }: ProfileFormProps) {
     setError('');
     setForm((current) => ({ ...current, [key]: value }));
   };
-  const save = (event: FormEvent<HTMLFormElement>) => {
+  const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const fullName = form.fullName.trim();
-    const email = form.email.trim();
     // Same rules as sign-up, except that phone and date of birth may be left empty here.
     const problem =
       rule.fullName(fullName) ??
-      rule.email(email) ??
       (form.phone.trim() ? rule.phone(form.phone) : undefined) ??
       (form.dateOfBirth ? rule.dateOfBirth(form.dateOfBirth) : undefined);
     if (problem) {
@@ -51,12 +49,11 @@ export function ProfileForm({ autoFocus, onDone, onCancel }: ProfileFormProps) {
     const saved: PatientProfile = {
       ...form,
       fullName,
-      email,
       displayName: form.displayName.trim() === profile.fullName ? '' : form.displayName.trim(),
       phone: form.phone.trim(),
       address: form.address.trim(),
     };
-    const refused = saveProfile(saved);
+    const refused = await saveProfile(saved);
     if (refused) {
       setError(refused);
       return;
@@ -100,9 +97,9 @@ export function ProfileForm({ autoFocus, onDone, onCancel }: ProfileFormProps) {
             <small>Email Address</small>
             <input
               type="email"
-              required
               value={form.email}
-              onChange={(event) => update('email', event.target.value)}
+              disabled
+              title="You sign in with this address. Ask the administrator to change it."
             />
           </span>
         </label>

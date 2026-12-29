@@ -143,7 +143,7 @@ export default function AiAssistantPage() {
                 openModal({
                   kind: 'confirm',
                   title: 'Clear this chat?',
-                  message: 'All messages will be removed from this browser.',
+                  message: 'All messages will be removed.',
                   confirmLabel: 'Clear chat',
                   danger: true,
                   onConfirm: () => {

@@ -8,17 +8,15 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { INITIAL_CHAT, getBotReply, type ChatMessage } from '../data/mockData';
+import { INITIAL_CHAT, getBotReply, type ChatMessage } from '../data/patientData';
 import * as appointmentService from '../services/clinic/appointments';
 import { patientsOf } from '../services/clinic/access';
 import { isDoctorListed } from '../services/clinic/accounts';
-import { isClinicSaved, useClinic } from '../services/clinic/clinicStore';
+import { refreshClinic, savePreferences, useSession } from '../services/clinic/clinicStore';
 import * as people from '../services/clinic/people';
 import * as recordService from '../services/clinic/records';
-import { isEmailInUse } from '../services/clinic/registration';
 import { declineRecordRequest } from '../services/clinic/requests';
 import type {
-  FileType,
   HistoryEntry,
   HistoryKind,
   MedicalRecord,
@@ -34,11 +32,9 @@ import type {
   RecordRequestView,
   SharedAccess,
 } from '../types/patient';
-import { saveFile } from '../utils/fileStore';
-import { createId } from '../utils/id';
 import { availabilityLabel, closedReason, slotsOn, type OpenSlot } from '../utils/schedule';
 import { useTheme } from '../hooks/useTheme';
-import { loadPatientPreferences, patientKey } from './patientPersistence';
+import { PATIENT_PREFERENCES, withDefaults } from '../config/preferences';
 
 export type { PatientProfile } from '../types/patient';
 
@@ -80,8 +76,6 @@ interface Toast {
 interface UploadResult {
   added: number;
   errors: string[];
-  /** Files that could not be stored permanently and will be gone after a refresh. */
-  temporary: number;
 }
 
 /** A chosen file together with what the patient entered about it. */
@@ -100,16 +94,43 @@ export interface DayPlan {
   closed: string;
 }
 
+/** Why something did not work, or null when it did. */
+type Answer = Promise<string | null>;
+
+const saveProfile = ({ fullName, ...details }: PatientProfile): Answer =>
+  people.saveProfile({ ...details, name: fullName });
+
+const actions = {
+  removeRecord: recordService.removeRecord,
+  updateRecord: recordService.updateRecord,
+  saveHistoryEntry: people.saveHistoryEntry,
+  removeHistoryEntry: people.removeHistoryEntry,
+  requestAppointment: appointmentService.requestAppointment,
+  cancelAppointment: appointmentService.cancelByPatient,
+  addShare: (
+    doctorId: string,
+    recordIds: string[],
+    permission: SharePermission,
+    expiresAt: string,
+    requestId?: string,
+  ) => recordService.shareRecords({ doctorId, recordIds, permission, expiresAt, requestId }),
+  declineRequest: declineRecordRequest,
+  revokeShare: recordService.revokeShare,
+  saveProfile,
+  markNotificationRead: people.markNoticesRead,
+  markAllNotificationsRead: () => people.markNoticesRead(),
+};
+
 interface AppStore {
   records: MedicalRecord[];
-  removeRecord: (id: string) => void;
-  updateRecord: (id: string, details: recordService.RecordDetails) => string | null;
+  removeRecord: (id: string) => Answer;
+  updateRecord: (id: string, details: recordService.RecordDetails) => Answer;
   filter: string;
   setFilter: (category: string) => void;
   addRecords: (drafts: UploadDraft[]) => Promise<UploadResult>;
   history: HistoryEntry[];
-  saveHistoryEntry: (draft: people.HistoryDraft, id?: string) => string | null;
-  removeHistoryEntry: (id: string) => void;
+  saveHistoryEntry: (draft: people.HistoryDraft, id?: string) => Answer;
+  removeHistoryEntry: (id: string) => Answer;
   appointments: AppointmentView[];
   /** Sends a request to the doctor. Returns why it was not sent, or null. */
   requestAppointment: (request: {
@@ -117,14 +138,14 @@ interface AppStore {
     date: string;
     time: string;
     reason: string;
-  }) => string | null;
-  cancelAppointment: (id: string) => string | null;
+  }) => Answer;
+  cancelAppointment: (id: string) => Answer;
   planOf: (doctorId: string, date: string) => DayPlan;
   doctors: DoctorListing[];
   /** Doctors who accepted an appointment of this patient; records can be shared with them. */
   myDoctors: DoctorListing[];
   savedDoctorIds: string[];
-  toggleSavedDoctor: (id: string) => void;
+  toggleSavedDoctor: (id: string) => Answer;
   shares: SharedAccess[];
   addShare: (
     doctorId: string,
@@ -132,20 +153,20 @@ interface AppStore {
     permission: SharePermission,
     expiresAt: string,
     requestId?: string,
-  ) => recordService.ShareResult;
+  ) => Promise<recordService.ShareResult>;
   /** Doctors asking for records; see requestStatusOf for the status to show. */
   requests: RecordRequestView[];
-  declineRequest: (id: string, message: string) => string | null;
+  declineRequest: (id: string, message: string) => Answer;
   /** Ends a whole share, or the access to one record of it. */
-  revokeShare: (id: string, recordId?: string) => void;
+  revokeShare: (id: string, recordId?: string) => Answer;
   profile: PatientProfile;
   /** Returns why the profile was not saved, or null. */
-  saveProfile: (profile: PatientProfile) => string | null;
+  saveProfile: (profile: PatientProfile) => Answer;
   preferences: PatientPreferences;
-  setPreferences: (changes: Partial<PatientPreferences>) => void;
+  setPreferences: (changes: Partial<PatientPreferences>) => Answer;
   notifications: Notice[];
-  markNotificationRead: (id: string) => void;
-  markAllNotificationsRead: () => void;
+  markNotificationRead: (id: string) => Answer;
+  markAllNotificationsRead: () => Answer;
   modal: ModalState | null;
   openModal: (modal: ModalState) => void;
   closeModal: () => void;
@@ -159,7 +180,7 @@ interface AppStore {
   toggleCollapsed: () => void;
   theme: 'light' | 'dark';
   setTheme: (theme: 'light' | 'dark') => void;
-  clearAllData: () => void;
+  clearAllData: () => Answer;
 }
 
 const AppContext = createContext<AppStore | null>(null);
@@ -171,19 +192,12 @@ const TOPIC_PREFERENCE: Partial<Record<NoticeTopic, 'appointmentReminders' | 'ac
   record: 'accessActivity',
 };
 
-function fileTypeOf(file: File): FileType {
-  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-  if (ext === 'jpg' || ext === 'jpeg') return 'JPG';
-  if (ext === 'png') return 'PNG';
-  return 'PDF';
-}
-
 /** Ids for toasts and chat messages, which are never saved. Saved items use createId(). */
 let nextId = 100;
 
 /** Everything the signed-in patient sees and does. The data itself lives in services/clinic. */
 export function AppProvider({ patientId, children }: { patientId: string; children: ReactNode }) {
-  const clinic = useClinic();
+  const { clinic, preferences: saved } = useSession();
   const [filter, setFilter] = useState('All Records');
   const [modal, setModal] = useState<ModalState | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -199,36 +213,15 @@ export function AppProvider({ patientId, children }: { patientId: string; childr
     window.setTimeout(() => setToasts((list) => list.filter((toast) => toast.id !== id)), 3200);
   }, []);
 
-  useEffect(() => {
-    if (!isClinicSaved()) {
-      notify('Changes are active for this session but could not be saved in this browser.');
-    }
-  }, [clinic, notify]);
-
-  const [preferences, setAllPreferences] = useState(() => loadPatientPreferences(patientId));
+  const preferences = useMemo(() => withDefaults(saved, PATIENT_PREFERENCES), [saved]);
   const setPreferences = useCallback(
-    (changes: Partial<PatientPreferences>) =>
-      setAllPreferences((current) => ({ ...current, ...changes })),
-    [],
+    async (changes: Partial<PatientPreferences>) => {
+      const problem = await savePreferences({ ...preferences, ...changes });
+      if (problem) notify(problem);
+      return problem;
+    },
+    [preferences, notify],
   );
-  useEffect(() => {
-    try {
-      localStorage.setItem(patientKey(patientId), JSON.stringify(preferences));
-    } catch (error) {
-      console.error('Unable to save MediVault preferences.', error);
-      notify('Preferences could not be saved in this browser.');
-    }
-  }, [preferences, patientId, notify]);
-  // Changed in another tab: use the newer values instead of overwriting them later.
-  useEffect(() => {
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === patientKey(patientId) && event.newValue) {
-        setAllPreferences(loadPatientPreferences(patientId));
-      }
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, [patientId]);
 
   // Appointments finish and permissions expire while a page is open, so look again every minute.
   const [minute, setMinute] = useState(0);
@@ -310,50 +303,31 @@ export function AppProvider({ patientId, children }: { patientId: string; childr
   // Must keep the same identity between renders: Modal re-runs its focus handling when it changes.
   const closeModal = useCallback(() => setModal(null), []);
 
-  const addRecords = useCallback(
-    async (drafts: UploadDraft[]): Promise<UploadResult> => {
-      const errors: string[] = [];
-      const valid = drafts.filter(({ file, ...details }) => {
-        const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-        const problem = !['pdf', 'jpg', 'jpeg', 'png'].includes(ext)
-          ? 'use PDF, JPG, or PNG files.'
-          : file.size === 0
-            ? 'this file is empty.'
-            : file.size > MAX_FILE_SIZE
-              ? 'the maximum file size is 10 MB.'
-              : recordService.detailsProblem(details);
-        if (problem) errors.push(`${file.name}: ${problem}`);
-        return !problem;
-      });
+  const addRecords = useCallback(async (drafts: UploadDraft[]): Promise<UploadResult> => {
+    const errors: string[] = [];
+    const valid = drafts.filter(({ file, ...details }) => {
+      const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+      const problem = !['pdf', 'jpg', 'jpeg', 'png'].includes(ext)
+        ? 'use PDF, JPG, or PNG files.'
+        : file.size === 0
+          ? 'this file is empty.'
+          : file.size > MAX_FILE_SIZE
+            ? 'the maximum file size is 10 MB.'
+            : recordService.detailsProblem(details);
+      if (problem) errors.push(`${file.name}: ${problem}`);
+      return !problem;
+    });
 
-      const added = valid.map(({ file, title, category, recordDate, description }) => ({
-        id: createId('rec'),
-        title: title.trim(),
-        provider: 'Uploaded by you',
-        category,
-        recordDate,
-        description: description.trim(),
-        fileType: fileTypeOf(file),
-        fileName: file.name,
-        sizeBytes: file.size,
-        status: 'Not Processed' as const,
-        summary:
-          'Uploaded to this browser. No clinical text extraction service is configured, so document contents are not processed.',
-        findings: [],
-        uploaded: true,
-      }));
-      const stored = await Promise.all(
-        added.map((record, index) => saveFile(record.id, valid[index].file)),
-      );
-      if (added.length) recordService.addRecords(patientId, added);
-      return {
-        added: added.length,
-        errors,
-        temporary: stored.filter((permanent) => !permanent).length,
-      };
-    },
-    [patientId],
-  );
+    let added = 0;
+    // One at a time, so a slow connection is not asked to send several large files at once.
+    for (const { file, ...details } of valid) {
+      const problem = await recordService.uploadRecord(file, details);
+      if (problem) errors.push(`${file.name}: ${problem.replace(`${file.name}: `, '')}`);
+      else added += 1;
+    }
+    if (added) await refreshClinic();
+    return { added, errors };
+  }, []);
 
   const planOf = useCallback(
     (doctorId: string, date: string): DayPlan => {
@@ -383,62 +357,18 @@ export function AppProvider({ patientId, children }: { patientId: string; childr
     return true;
   }, []);
 
-  const clearAllData = useCallback(() => {
+  const clearAllData = useCallback(async () => {
+    const problem = await recordService.clearPatientData();
+    if (problem) return problem;
     cancelReply();
-    recordService.clearPatientData(patientId);
     setMessages(INITIAL_CHAT);
     setFilter('All Records');
-  }, [cancelReply, patientId]);
-
-  const actions = useMemo(
-    () => ({
-      removeRecord: (id: string) => recordService.removeRecord(patientId, id),
-      updateRecord: (id: string, details: recordService.RecordDetails) =>
-        recordService.updateRecord(patientId, id, details),
-      saveHistoryEntry: (draft: people.HistoryDraft, id?: string) =>
-        people.saveHistoryEntry(patientId, draft, id),
-      removeHistoryEntry: (id: string) => people.removeHistoryEntry(patientId, id),
-      requestAppointment: (request: Parameters<AppStore['requestAppointment']>[0]) =>
-        appointmentService.requestAppointment(patientId, request),
-      cancelAppointment: (id: string) => appointmentService.cancelByPatient(patientId, id),
-      addShare: (
-        doctorId: string,
-        recordIds: string[],
-        permission: SharePermission,
-        expiresAt: string,
-        requestId?: string,
-      ) =>
-        recordService.shareRecords(patientId, {
-          doctorId,
-          recordIds,
-          permission,
-          expiresAt,
-          requestId,
-        }),
-      declineRequest: (id: string, message: string) => declineRecordRequest(patientId, id, message),
-      revokeShare: (id: string, recordId?: string) =>
-        recordService.revokeShare(patientId, id, recordId),
-      saveProfile: ({ fullName, ...details }: PatientProfile) => {
-        if (isEmailInUse(details.email, patientId)) {
-          return 'Another account already uses this email address.';
-        }
-        people.savePatient(patientId, { ...details, name: fullName });
-        return null;
-      },
-      markNotificationRead: (id: string) => people.markNoticesRead(patientId, id),
-      markAllNotificationsRead: () => people.markNoticesRead(patientId),
-    }),
-    [patientId],
-  );
+    return null;
+  }, [cancelReply]);
 
   const savedDoctorIds = useMemo(() => patient?.savedDoctorIds ?? [], [patient]);
   const toggleSavedDoctor = useCallback(
-    (id: string) =>
-      people.savePatient(patientId, {
-        savedDoctorIds: savedDoctorIds.includes(id)
-          ? savedDoctorIds.filter((item) => item !== id)
-          : [...savedDoctorIds, id],
-      }),
+    (id: string) => people.setDoctorSaved(patientId, id, !savedDoctorIds.includes(id)),
     [patientId, savedDoctorIds],
   );
 
@@ -472,7 +402,6 @@ export function AppProvider({ patientId, children }: { patientId: string; childr
     }),
     [
       own,
-      actions,
       filter,
       addRecords,
       planOf,

@@ -5,7 +5,7 @@ import { Dropdown } from '../../../components/patient/ui/Dropdown';
 import type { IconName } from '../../../components/patient/icons/iconNames';
 import { Icon } from '../../../components/patient/icons/Icon';
 import { useApp } from '../../../context/AppStore';
-import { CATEGORIES, STATUS_CLASS } from '../../../data/mockData';
+import { CATEGORIES, STATUS_CLASS } from '../../../data/patientData';
 import type { MedicalRecord, RecordStatus } from '../../../types/clinic';
 import { images } from '../../../assets';
 import { PATIENT_ROUTES } from '../../../routes/paths';
@@ -49,9 +49,8 @@ export default function MedicalRecordsPage() {
   }, [records, filter, query, fromDate, toDate, sort]);
 
   const download = async (record: MedicalRecord) => {
-    if (!(await downloadRecord(record))) {
-      notify('The uploaded file is no longer available in this browser. Please upload it again.');
-    }
+    const problem = await downloadRecord('patient', record);
+    if (problem) notify(problem);
   };
 
   const requestDelete = (id: string, title: string) =>
@@ -61,9 +60,8 @@ export default function MedicalRecordsPage() {
       message: `"${title}" will be deleted and removed from any active shares.`,
       confirmLabel: 'Delete record',
       danger: true,
-      onConfirm: () => {
-        removeRecord(id);
-        notify('Record deleted.');
+      onConfirm: async () => {
+        notify((await removeRecord(id)) ?? 'Record deleted.');
       },
     });
 
@@ -314,8 +312,8 @@ export default function MedicalRecordsPage() {
           <Icon name="shk" />
         </div>
         <div>
-          <b>Your records are stored in this browser</b>
-          <small>Local browser storage is not secure medical-record storage.</small>
+          <b>Your records are stored privately</b>
+          <small>Only you can open them, and the doctors you share them with.</small>
         </div>
         <Link to={PATIENT_ROUTES.settings}>
           Data settings <Icon name="arr" style={{ width: '15px', height: '15px' }} />

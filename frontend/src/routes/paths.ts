@@ -7,6 +7,7 @@ export const AUTH_ROUTES = {
   signupPatient: '/signup/patient',
   signupDoctor: '/signup/doctor',
   forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password',
   doctorPending: '/doctor/pending',
   doctorCorrection: '/doctor/documents',
 } as const;
@@ -62,8 +63,6 @@ export const ROLE_HOME: Partial<Record<Role, string>> = {
 /** Router state the guard hands to Login: the page the visitor originally asked for. */
 export interface LoginRedirectState {
   from?: string;
-  /** Why the visitor was signed out, when an Admin suspended the account. */
-  notice?: string;
 }
 
 /** The page to open after signing in: the one asked for if it belongs to this role, else home. */
