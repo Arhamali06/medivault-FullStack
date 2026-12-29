@@ -115,9 +115,8 @@ This is checked again for every file. When a patient revokes access, the next at
 - There are no public links. The backend checks permission and then sends the file itself; the browser may not keep a copy.
 - Deleting a record deletes its file and all access to it.
 
-> **One step is open.** The two Supabase buckets do not exist yet, because the secret key is missing in `backend/.env`.
-> Until then files are kept in the private folder `backend/.files` on the computer that runs the backend.
-> The upload has been tested with a folder, not yet with Supabase.
+Both buckets are in the same Supabase project as the database (Singapore) and are private. A developer who has no
+storage key in `backend/.env` works with the private folder `backend/.files` instead.
 
 ## 7. Privacy
 
@@ -134,7 +133,8 @@ This is checked again for every file. When a patient revokes access, the next at
 - **57 automated tests** pass on a temporary database: sign-in, roles, files, sharing, expiry, booking and settings.
 - **In the browser**, on a throw-away copy: sign-up of a patient and a doctor, approval with a correction in between,
   upload, sharing, revoking, booking, history, profile, password change and reset, clearing data and suspension.
-- **Against Supabase:** health check, sign-in, loading a dashboard and signing out.
+- **Against Supabase:** health check, sign-in, loading a dashboard and signing out. A test file was uploaded, opened by the patient,
+  refused to a doctor, shared, opened by that doctor, not downloadable with "View Only", and deleted with its file.
 
 Testing found one privacy mistake: the secret of a password-reset link was written to the server log. It is fixed, and a
 test now guards it.
@@ -143,7 +143,6 @@ test now guards it.
 
 | Open point | Effect |
 | --- | --- |
-| Supabase storage key | Files stay on this computer (section 6) |
 | Email service (Resend) | No reset emails. The website says so honestly |
 | Email address is not verified | Somebody can register with an address that is not theirs |
 | Hosting | Runs only on a developer's computer |
@@ -151,7 +150,7 @@ test now guards it.
 | Deleting an account | Not possible in the website; "Clear All Data" is |
 | Virus scan | Files are checked for type, not for viruses |
 | Specialization | A verified doctor can change it without a new check |
-| Speed | A dashboard needs about 1.5 seconds from Pakistan. Hosting the backend in Singapore should shorten this |
+| Speed | A dashboard needs about 1.5 seconds from Pakistan. On the slow connection of the test, a file of 0.7 MB took 15 seconds to upload and about 10 to open. Hosting the backend in Singapore removes one of the two long trips |
 | AI | The assistant screens show prepared answers |
 
 "View Only" removes the download, but nothing can stop a doctor from taking a photo of the screen.
