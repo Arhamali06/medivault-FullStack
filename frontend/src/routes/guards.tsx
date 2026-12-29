@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { DashboardSkeleton } from '../components/DashboardSkeleton';
 import { FullPageStatus } from '../components/FullPageStatus';
 import { useAuth } from '../hooks/useAuth';
 import {
@@ -37,14 +38,14 @@ export function ProtectedRoute({ role }: { role: Role }) {
   }
   if (user.role !== role)
     return <Navigate to={ROLE_HOME[user.role] ?? AUTH_ROUTES.login} replace />;
-  return <Dashboard key={user.id} userId={user.id} />;
+  return <Dashboard key={user.id} userId={user.id} role={role} />;
 }
 
 /** Shows the pages once the data of this person is there, and forgets it when they leave. */
-function Dashboard({ userId }: { userId: string }) {
+function Dashboard({ userId, role }: { userId: string; role: Role }) {
   const status = useClinicStatus();
   useEffect(() => openClinic(userId), [userId]);
-  if (status === 'loading') return <FullPageStatus text="Loading your dashboard…" />;
+  if (status === 'loading') return <DashboardSkeleton role={role} />;
   if (status === 'failed') {
     return <FullPageStatus text={clinicProblem()} onRetry={() => void refreshClinic()} />;
   }

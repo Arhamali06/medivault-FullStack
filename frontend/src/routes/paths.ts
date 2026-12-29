@@ -71,3 +71,12 @@ export function pathAfterLogin(role: Role, state: unknown): string | undefined {
   const from = (state as LoginRedirectState | null)?.from;
   return home && typeof from === 'string' && from.startsWith(`${home}/`) ? from : home;
 }
+
+/** The dashboard an address belongs to, before it is known who is signed in. */
+export function roleOfPath(path: string): Role | undefined {
+  if (path === AUTH_ROUTES.doctorPending || path === AUTH_ROUTES.doctorCorrection) return undefined;
+  return (Object.keys(ROLE_HOME) as Role[]).find((role) => {
+    const home = ROLE_HOME[role];
+    return path === home || path.startsWith(`${home}/`);
+  });
+}

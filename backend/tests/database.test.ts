@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { verifyPassword } from 'better-auth/crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { connect, createServer, type AddressInfo } from 'node:net';
+import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { addSampleData } from '../prisma/sampleData.ts';
+import { createDatabase } from '../src/lib/database.ts';
 import { freshDatabase } from './helpers.ts';
 
 const database = await freshDatabase();
@@ -52,6 +54,32 @@ describe('sample data', () => {
     });
     expect(user.patient?.number).toBe(253);
   });
+});
+
+describe('connection', () => {
+  it('is tried again when the first one gets stuck', async () => {
+    const url = new URL(inject('databaseUrl'));
+    const port = Number(url.port);
+    let attempts = 0;
+    const network = createServer((socket) => {
+      attempts += 1;
+      socket.on('error', () => undefined);
+      if (attempts === 1) return; // never answers
+      const target = connect(port, '127.0.0.1');
+      target.on('error', () => socket.destroy());
+      socket.pipe(target).pipe(socket);
+    });
+    await new Promise<void>((resolve) => network.listen(0, '127.0.0.1', resolve));
+    url.port = String((network.address() as AddressInfo).port);
+    const shaky = createDatabase({ DATABASE_URL: url.toString() });
+    try {
+      expect(await shaky.user.count()).toBe(0);
+      expect(attempts).toBe(2);
+    } finally {
+      await shaky.$disconnect();
+      network.close();
+    }
+  }, 20_000);
 });
 
 describe('rules of the database', () => {

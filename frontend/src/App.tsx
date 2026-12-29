@@ -13,6 +13,7 @@ import './styles/sidebar.css';
 import './styles/look.css';
 import './styles/phone.css';
 import './styles/modern.css';
+import './styles/skeleton.css';
 
 export default function App() {
   return (

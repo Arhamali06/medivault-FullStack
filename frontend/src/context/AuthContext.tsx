@@ -1,5 +1,7 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { DashboardSkeleton } from '../components/DashboardSkeleton';
 import { FullPageStatus } from '../components/FullPageStatus';
+import { roleOfPath } from '../routes/paths';
 import { authService, type AuthService } from '../services/auth';
 import { OFFLINE } from '../services/api';
 import { onSessionEnd } from '../services/clinic/clinicStore';
@@ -77,6 +79,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [user, notice, login, logout],
   );
 
-  if (loading) return <FullPageStatus text="Loading MediVault…" />;
+  if (loading) {
+    const role = roleOfPath(window.location.pathname);
+    return role ? <DashboardSkeleton role={role} /> : <FullPageStatus text="Loading MediVault…" />;
+  }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

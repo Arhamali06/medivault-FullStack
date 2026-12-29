@@ -132,6 +132,8 @@ export interface DoctorDetails {
   qualifications: string;
   /** Years of experience. */
   experience: number;
+  /** Consultation fee in rupees; null = not listed. */
+  fee: number | null;
   about: string;
   hospital: string;
   licenseNumber: string;
@@ -144,7 +146,6 @@ export interface DoctorDetails {
 
 export interface ClinicDoctor extends DoctorDetails {
   id: string;
-  fee: number | null;
   rating: number;
   reviews: number;
   /** Sample portrait; 'none' shows the initials. */

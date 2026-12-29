@@ -37,6 +37,8 @@ const doctorProfile = z.object({
   specialty: rules.requiredText('Specialty', 100).optional(),
   qualifications: rules.requiredText('Qualifications', 300).optional(),
   experience: z.number().int().min(0).max(70).optional(),
+  /** In rupees; null = not listed. */
+  fee: z.number().int().min(1).max(100_000).nullable().optional(),
   about: rules.text('About', 2000).optional(),
   hospital: rules.text('Hospital', 200).optional(),
 });

@@ -11,7 +11,7 @@ import { useDoctor } from '../../../context/DoctorStore';
 import { DOCTOR_ROUTES } from '../../../routes/paths';
 import type { DoctorPatient } from '../../../types/doctor';
 import { requestStatusOf } from '../../../utils/careStatus';
-import { ageOf, byTime, formatDay, statusOf } from '../../../utils/schedule';
+import { ageOf, byTime, formatDay, nextVisitOf, statusOf } from '../../../utils/schedule';
 
 type Tab = 'profile' | 'history' | 'records';
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
@@ -30,6 +30,8 @@ export function PatientPanel({ patient }: { patient: DoctorPatient }) {
   const past = visits
     .filter((visit) => visit.patientId === patient.id && statusOf(visit) === 'Completed')
     .sort((a, b) => byTime(b, a));
+
+  const next = nextVisitOf(patient.id, visits);
 
   const waiting = requests.some(
     (item) => item.patientId === patient.id && requestStatusOf(item, visits) === 'Pending',
@@ -140,13 +142,21 @@ export function PatientPanel({ patient }: { patient: DoctorPatient }) {
         </>
       )}
 
+      {next && (
+        <p className="d-next-visit">
+          <Icon name="cal" />
+          <span>
+            Next visit: <b>{`${formatDay(next.date)}, ${next.time}`}</b>
+          </span>
+        </p>
+      )}
       <div className="d-panel-actions">
         <button
           type="button"
           className="d-outline"
           onClick={() => openModal({ kind: 'book', patientId: patient.id })}
         >
-          <Icon name="cal" /> Book Appointment
+          <Icon name="cal" /> Book Next Visit
         </button>
         {tab !== 'records' && (
           <button type="button" className="d-outline d-ask" onClick={askForRecords}>

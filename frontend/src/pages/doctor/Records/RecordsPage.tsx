@@ -52,7 +52,7 @@ export default function RecordsPage() {
   const [params, setParams] = useSearchParams();
   const { patients, records } = useDoctor();
   const [filter, setFilter] = useState(FILTERS[0]);
-  const [period, setPeriod] = useState('183');
+  const [period, setPeriod] = useState('0');
   const [query, setQuery] = useState('');
   const requested = params.get('patient') ?? '';
   // Only My Patients: an id of anybody else in the address is ignored.

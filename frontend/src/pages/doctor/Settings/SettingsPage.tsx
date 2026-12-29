@@ -6,7 +6,12 @@ import type { IconName } from '../../../components/patient/icons/iconNames';
 import { Dropdown } from '../../../components/patient/ui/Dropdown';
 import { VerificationBadge } from '../../../components/patient/ui/VerificationBadge';
 import { useDoctor } from '../../../context/DoctorStore';
-import { SPECIALIZATION_OPTIONS, experienceProblem, toOptions } from '../../../data/doctorOptions';
+import {
+  SPECIALIZATION_OPTIONS,
+  experienceProblem,
+  feeProblem,
+  toOptions,
+} from '../../../data/doctorOptions';
 import { useDoctorLogout } from '../../../hooks/useDoctorLogout';
 import type { DoctorPreferences } from '../../../types/doctor';
 import { downloadRecordList } from '../../../utils/downloadText';
@@ -52,6 +57,10 @@ export default function SettingsPage() {
   useEffect(() => setQualifications(profile.qualifications), [profile.qualifications]);
   useEffect(() => setExperience(String(profile.experience)), [profile.experience]);
 
+  const savedFee = profile.fee === null ? '' : String(profile.fee);
+  const [fee, setFee] = useState(savedFee);
+  useEffect(() => setFee(savedFee), [savedFee]);
+
   const saveDisplayName = async (event: FormEvent) => {
     event.preventDefault();
     const problem = rule.fullName(displayName)?.replace('Full name', 'Display name');
@@ -84,6 +93,23 @@ export default function SettingsPage() {
       notify((await saveProfile({ experience: Number(experience) })) ?? 'Experience updated.');
     }
   };
+  const saveFee = async () => {
+    const clean = fee.trim();
+    const problem = feeProblem(clean);
+    if (problem) {
+      setFee(savedFee);
+      notify(`${problem}.`);
+      return;
+    }
+    const next = clean ? Number(clean) : null;
+    if (next === profile.fee) setFee(savedFee);
+    else {
+      notify(
+        (await saveProfile({ fee: next })) ??
+          (next === null ? 'Consultation fee removed.' : 'Consultation fee updated.'),
+      );
+    }
+  };
   const changePhoto = async (file: File | undefined) => {
     if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
@@ -95,9 +121,7 @@ export default function SettingsPage() {
       return;
     }
     try {
-      notify(
-        (await saveProfile({ photo: await resizePhoto(file) })) ?? 'Profile photo updated.',
-      );
+      notify((await saveProfile({ photo: await resizePhoto(file) })) ?? 'Profile photo updated.');
     } catch {
       notify('This photo could not be read. Try another file.');
     }
@@ -310,6 +334,22 @@ export default function SettingsPage() {
                   value={hospital}
                   onChange={(event) => setHospital(event.target.value)}
                   onBlur={saveHospital}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') event.currentTarget.blur();
+                  }}
+                />
+              </span>
+            </label>
+            <label className="d-label">
+              Consultation fee (Rs.)
+              <span className="d-input">
+                <Icon name="file" />
+                <input
+                  inputMode="numeric"
+                  placeholder="Not listed"
+                  value={fee}
+                  onChange={(event) => setFee(event.target.value)}
+                  onBlur={saveFee}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter') event.currentTarget.blur();
                   }}

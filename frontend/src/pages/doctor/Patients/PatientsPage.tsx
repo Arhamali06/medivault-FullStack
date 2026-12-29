@@ -65,7 +65,7 @@ export default function PatientsPage() {
         onSelect: () => navigate(`${DOCTOR_ROUTES.records}?patient=${patient.id}`),
       },
       {
-        label: 'Book appointment',
+        label: 'Book next visit',
         icon: 'cal',
         onSelect: () => openModal({ kind: 'book', patientId: patient.id }),
       },

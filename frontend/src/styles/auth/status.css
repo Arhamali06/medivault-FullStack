@@ -21,3 +21,6 @@
 .crash p { max-width: 460px; line-height: 1.5; color: var(--mv-ink-soft); }
 .crash div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; }
 .crash button { font: inherit; }
+/* A short wait shows nothing, so the message does not flash. */
+.crash[role='status'] p { animation: status-in .3s .7s ease backwards; }
+@keyframes status-in { from { opacity: 0; } }

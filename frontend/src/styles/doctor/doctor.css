@@ -1329,6 +1329,17 @@
   font-size: 20px;
   overflow-wrap: anywhere;
 }
+.d-next-visit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--tint);
+  color: var(--text2);
+  font-size: 13px;
+}
 .d-panel-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

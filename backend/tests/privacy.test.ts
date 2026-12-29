@@ -305,6 +305,31 @@ describe('appointments', () => {
     await people.ayesha.post(`/api/patient/appointments/${visit.id}/cancel`).expect(200);
   });
 
+  it('show the fee the doctor chose, and keep it when the doctor changes it later', async () => {
+    const setFee = (person: Visitor, fee: unknown) => person.patch('/api/account/profile', { fee });
+    const shownFee = async () =>
+      (await dashboard(people.ayesha)).doctors.find((item: { id: string }) => item.id === 'doc-7')
+        .fee;
+    await setFee(people.ahmed, 2750).expect(200);
+    expect(await shownFee()).toBe(2750);
+
+    await request(people.ayesha, '05:00 PM', 'doc-7', comingDay(0, 3)).expect(201);
+    await setFee(people.ahmed, 9000).expect(200);
+    const visit = await clinic.database.appointment.findFirstOrThrow({
+      where: { patientId: 'pat-124', doctorId: 'doc-7', status: 'REQUESTED', reason: 'Checkup' },
+    });
+    expect(visit.fee).toBe(2750);
+
+    for (const wrong of [0, -5, 10.5, 100_001, '2000']) {
+      await setFee(people.ahmed, wrong).expect(400);
+    }
+    expect(await shownFee()).toBe(9000);
+    await people.ahmed.patch('/api/account/profile', { about: 'Same fee' }).expect(200);
+    expect(await shownFee()).toBe(9000); // not sent, so not changed
+    await setFee(people.ahmed, null).expect(200);
+    expect(await shownFee()).toBeNull();
+  });
+
   it('can be booked by a doctor for their own patients only', async () => {
     const booking = { date: comingDay(1), time: '09:00 AM', type: 'Follow-up', reason: 'Review' };
     await people.ahmed
