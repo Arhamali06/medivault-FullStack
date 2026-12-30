@@ -21,6 +21,10 @@ const schema = z
     SMTP_USER: optional(z.email()),
     // Google shows an app password in groups of four letters; the spaces do not belong to it.
     SMTP_PASSWORD: optional(z.string().transform((value) => value.replace(/\s/g, ''))),
+    GOOGLE_CLIENT_ID: optional(
+      z.string().trim().endsWith('.apps.googleusercontent.com', 'is not a Google client ID'),
+    ),
+    GOOGLE_CLIENT_SECRET: optional(z.string().trim().min(10)),
     RESEND_API_KEY: optional(z.string().min(10)),
     EMAIL_FROM: optional(z.string().min(3)),
   })
@@ -39,6 +43,10 @@ const schema = z
   .refine((env) => Boolean(env.SMTP_USER) === Boolean(env.SMTP_PASSWORD), {
     path: ['SMTP_PASSWORD'],
     message: 'set it together with SMTP_USER',
+  })
+  .refine((env) => Boolean(env.GOOGLE_CLIENT_ID) === Boolean(env.GOOGLE_CLIENT_SECRET), {
+    path: ['GOOGLE_CLIENT_SECRET'],
+    message: 'set it together with GOOGLE_CLIENT_ID',
   })
   .transform((env) => ({ ...env, API_URL: env.API_URL ?? `http://localhost:${env.PORT}` }));
 

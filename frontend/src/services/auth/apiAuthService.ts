@@ -102,6 +102,21 @@ export const apiAuthService: AuthService = {
     return user;
   },
 
+  async hasGoogle() {
+    const { google } = await request<{ google: boolean }>('/sign-in-options');
+    return google;
+  },
+
+  async signInWithGoogle(path) {
+    const { origin } = window.location;
+    const { url } = await post<{ url: string }>('/auth/sign-in/social', {
+      provider: 'google',
+      callbackURL: `${origin}${path}`,
+      errorCallbackURL: `${origin}/login`,
+    });
+    window.location.assign(url);
+  },
+
   async signOut() {
     await post('/auth/sign-out');
   },

@@ -67,7 +67,7 @@ function VisitModal({ id }: { id: string }) {
           ['Date', formatDay(visit.date)],
           ['Time', `${visit.time} (30 minutes)`],
           ['Patient', visit.patientName],
-          ['Contact', patient && `${patient.email}, ${patient.phone}`],
+          ['Contact', patient && [patient.email, patient.phone].filter(Boolean).join(', ')],
           ['Doctor', visit.doctorName],
           ['Specialization', visit.specialty],
           ['Hospital', doctor?.role === 'Doctor' && doctor.hospital],

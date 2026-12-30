@@ -54,6 +54,7 @@ export async function startClinic({ limitRequests = false } = {}) {
   const auth = createAuth({
     database,
     mailer,
+    google: { clientId: 'test.apps.googleusercontent.com', clientSecret: 'only-in-tests' },
     logger,
     secret: 'a-secret-that-is-only-used-in-tests',
     apiUrl: 'http://localhost:4000',
@@ -66,6 +67,7 @@ export async function startClinic({ limitRequests = false } = {}) {
     database,
     storage,
     mailer,
+    hasGoogle: true,
     logger,
     frontendUrl: FRONTEND,
     limitRequests,

@@ -42,6 +42,8 @@ export interface AppOptions {
   database: Database;
   storage: FileStorage;
   mailer: Mailer | null;
+  /** Tells the website whether to show "Continue with Google". */
+  hasGoogle: boolean;
   frontendUrl: string;
   logger: Logger;
   limitRequests: boolean;
@@ -98,6 +100,9 @@ export function createApp(options: AppOptions): Express {
   app.all('/api/auth/*splat', toNodeHandler(auth)); // reads the request itself, so before json()
   app.use(express.json({ limit: '300kb' }));
 
+  app.get('/api/sign-in-options', (_req, res) => {
+    res.json({ google: options.hasGoogle });
+  });
   app.use('/api/register/code', limit(15, 40), signupCode(context));
   app.use('/api/register', limit(60, 10), registration(context));
   app.use('/api/me', access.signedIn, me());

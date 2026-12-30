@@ -12,6 +12,8 @@ import { ApiError, isSessionOver, request, setApiUser, type RequestOptions } fro
 interface Session {
   clinic: ClinicState;
   preferences: Record<string, unknown>;
+  /** False for somebody who only signs in with Google. */
+  hasPassword: boolean;
   /** Name, contact details and photo of the account itself. */
   profile: AdminProfile;
 }

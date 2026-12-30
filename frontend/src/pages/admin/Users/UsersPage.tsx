@@ -27,7 +27,10 @@ type Tab = 'all' | 'Patient' | 'Doctor';
 
 const COLUMNS: Column<AdminUser>[] = [
   { label: 'User', render: (user) => <UserCell user={user} /> },
-  { label: 'Phone', render: (user) => <span className="a-nowrap">{user.phone}</span> },
+  {
+    label: 'Phone',
+    render: (user) => <span className="a-nowrap">{user.phone || 'Not added'}</span>,
+  },
   { label: 'Role', render: (user) => <RoleTag role={user.role} /> },
   { label: 'Status', render: (user) => <AccountTag status={user.status} /> },
   { label: 'Registered', render: (user) => formatDay(dayOf(user.registeredAt)) },

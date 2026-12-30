@@ -1,6 +1,7 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import AuthLayout from '../../layouts/AuthLayout';
 import CardHeader from '../../components/auth/CardHeader';
+import GoogleSignIn from '../../components/auth/GoogleSignIn';
 import { LockLabel, MailLabel } from '../../components/auth/LabelBadges';
 import Alert from '../../components/auth/ui/Alert';
 import Button from '../../components/auth/ui/Button';
@@ -12,8 +13,9 @@ import { useAuth } from '../../hooks/useAuth';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useForm } from '../../hooks/useForm';
 import { AuthError } from '../../services/auth/authError';
-import { AUTH_ROUTES, pathAfterLogin } from '../../routes/paths';
+import { AUTH_ROUTES, PATIENT_ROUTES, pathAfterLogin } from '../../routes/paths';
 import type { LoginValues } from '../../types/auth';
+import { googleProblem } from '../../utils/googleProblem';
 import { validateLogin } from '../../utils/validation/authValidation';
 
 export default function LoginPage() {
@@ -21,6 +23,8 @@ export default function LoginPage() {
   const { login, notice, getRememberedEmail, getWaitingSignup } = useAuth();
   const navigate = useNavigate();
   const { state } = useLocation();
+  const [search] = useSearchParams();
+  const problem = notice || googleProblem(search.get('error'));
   const remembered = getRememberedEmail();
   const waiting = getWaitingSignup();
 
@@ -46,7 +50,7 @@ export default function LoginPage() {
       <CardHeader large title="Sign In to MediVault" subtitle="Your health. Our priority." />
 
       <form className="form form--stack" onSubmit={form.handleSubmit} noValidate ref={form.formRef}>
-        {form.formError ? <Alert tone="error">{form.formError}</Alert> : notice && <Alert tone="error">{notice}</Alert>}
+        {form.formError ? <Alert tone="error">{form.formError}</Alert> : problem && <Alert tone="error">{problem}</Alert>}
         {waiting && (
           <Alert tone="info">
             The sign-up of <strong>{waiting.email}</strong> is not finished. <Link to={AUTH_ROUTES.verifyEmail} className="link">Enter the code</Link>
@@ -71,6 +75,7 @@ export default function LoginPage() {
       </form>
 
       <div className="divider"><span>or</span></div>
+      <GoogleSignIn path={pathAfterLogin('patient', state) ?? PATIENT_ROUTES.home} note="For patients only. Doctors sign in with their email and password." />
       <p className="mv-card__foot">Don’t have an account? <Link to={AUTH_ROUTES.signup} className="link">Sign Up</Link></p>
     </AuthLayout>
   );

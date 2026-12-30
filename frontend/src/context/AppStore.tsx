@@ -159,6 +159,8 @@ interface AppStore {
   declineRequest: (id: string, message: string) => Answer;
   /** Ends a whole share, or the access to one record of it. */
   revokeShare: (id: string, recordId?: string) => Answer;
+  /** False for somebody who only signs in with Google. */
+  hasPassword: boolean;
   profile: PatientProfile;
   /** Returns why the profile was not saved, or null. */
   saveProfile: (profile: PatientProfile) => Answer;
@@ -197,7 +199,7 @@ let nextId = 100;
 
 /** Everything the signed-in patient sees and does. The data itself lives in services/clinic. */
 export function AppProvider({ patientId, children }: { patientId: string; children: ReactNode }) {
-  const { clinic, preferences: saved } = useSession();
+  const { clinic, preferences: saved, hasPassword } = useSession();
   const [filter, setFilter] = useState('All Records');
   const [modal, setModal] = useState<ModalState | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -383,6 +385,7 @@ export function AppProvider({ patientId, children }: { patientId: string; childr
       savedDoctorIds,
       toggleSavedDoctor,
       profile,
+      hasPassword,
       preferences,
       setPreferences,
       notifications,
@@ -408,6 +411,7 @@ export function AppProvider({ patientId, children }: { patientId: string; childr
       savedDoctorIds,
       toggleSavedDoctor,
       profile,
+      hasPassword,
       preferences,
       setPreferences,
       notifications,

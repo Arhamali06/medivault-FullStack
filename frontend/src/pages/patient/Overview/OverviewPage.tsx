@@ -23,6 +23,7 @@ import {
 import { dayOf, trend } from '../../../utils/analytics';
 import { dateKeyFromToday, showDay, todayKey, untilDay } from '../../../utils/dates';
 import { doctorPhoto } from '../../../utils/doctorPhoto';
+import { listOf, profileCompletion } from '../../../utils/profileCompletion';
 
 const SUMMARY: { kind: HistoryKind; label: string; icon: IconName; tone: string }[] = [
   { kind: 'allergy', label: 'Allergies', icon: 'warn', tone: 'o' },
@@ -57,20 +58,11 @@ export default function OverviewPage() {
   const onDay = planned.filter((item) => item.date === day);
   const openVisit = (id: string) =>
     navigate(`${PATIENT_ROUTES.appointments}?appointment=${encodeURIComponent(id)}`);
-  const completedProfileFields = [
-    profile.fullName,
-    profile.email,
-    profile.phone,
-    profile.dateOfBirth,
-    profile.gender,
-    profile.bloodGroup,
-    profile.address,
-  ].filter(Boolean).length;
-  const profileCompletion = Math.round((completedProfileFields / 7) * 100);
+  const { percent, missing } = profileCompletion(profile);
   return (
     <>
       <section className="hero">
-        <div className="ava" title={`Profile ${profileCompletion}% complete`}>
+        <div className="ava" title={`Profile ${percent}% complete`}>
           <svg
             className="ring"
             viewBox="0 0 100 100"
@@ -79,36 +71,28 @@ export default function OverviewPage() {
             aria-hidden="true"
           >
             <circle cx="50" cy="50" r="48" />
-            <circle
-              cx="50"
-              cy="50"
-              r="48"
-              pathLength="99.9"
-              strokeDasharray={`${profileCompletion} 100`}
-            />
+            <circle cx="50" cy="50" r="48" pathLength="99.9" strokeDasharray={`${percent} 100`} />
           </svg>
           <Icon name="person" />
-          {profileCompletion === 100 && (
-            <s>
-              <Icon name="check" />
-            </s>
-          )}
+          <s className={missing.length ? 'todo' : undefined}>
+            <Icon name={missing.length ? 'warn' : 'check'} />
+          </s>
         </div>
         <div>
           <h2>
             Welcome, {profile.displayName || profile.fullName} <span className="wave">👋</span>
           </h2>
-          {profileCompletion === 100 ? (
+          {!missing.length ? (
             <p>Welcome back! Here's your health summary at a glance.</p>
           ) : (
             <p>
-              Your profile is {profileCompletion}% complete.{' '}
+              Your profile is not completed yet ({percent}%). Please add your {listOf(missing)}.{' '}
               <button
                 className="fill-in"
                 type="button"
                 onClick={() => navigate(PATIENT_ROUTES.settings)}
               >
-                Add the missing details
+                Complete profile
               </button>
             </p>
           )}

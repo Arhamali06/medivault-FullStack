@@ -67,6 +67,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       notice,
       login,
       logout,
+      hasGoogle: authService.hasGoogle,
+      signInWithGoogle: authService.signInWithGoogle,
       changePassword: authService.changePassword,
       registerPatient: authService.registerPatient,
       registerDoctor: authService.registerDoctor,

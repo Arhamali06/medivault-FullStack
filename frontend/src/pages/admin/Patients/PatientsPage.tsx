@@ -28,7 +28,10 @@ const PERIODS = [
 const COLUMNS: Column<AdminPatient>[] = [
   { label: 'Patient', render: (patient) => <UserCell user={patient} /> },
   { label: 'Patient ID', render: (patient) => patient.pid },
-  { label: 'Phone', render: (patient) => <span className="a-nowrap">{patient.phone}</span> },
+  {
+    label: 'Phone',
+    render: (patient) => <span className="a-nowrap">{patient.phone || 'Not added'}</span>,
+  },
   { label: 'Registered', render: (patient) => formatDay(dayOf(patient.registeredAt)) },
   { label: 'Status', render: (patient) => <AccountTag status={patient.status} /> },
   {

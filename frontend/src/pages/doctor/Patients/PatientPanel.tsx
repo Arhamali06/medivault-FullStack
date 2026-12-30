@@ -79,7 +79,11 @@ export function PatientPanel({ patient }: { patient: DoctorPatient }) {
             <h3>Contact Information</h3>
             <p>
               <Icon name="phone" />{' '}
-              <a href={`tel:${patient.phone.replace(/\s/g, '')}`}>{patient.phone}</a>
+              {patient.phone ? (
+                <a href={`tel:${patient.phone.replace(/\s/g, '')}`}>{patient.phone}</a>
+              ) : (
+                'No phone number yet'
+              )}
             </p>
             <p>
               <Icon name="mail" /> <a href={`mailto:${patient.email}`}>{patient.email}</a>

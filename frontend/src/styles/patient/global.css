@@ -412,6 +412,9 @@ svg.i {
 .ava .ring circle + circle {
   stroke: var(--pri);
 }
+.ava s.todo {
+  background: #b45309;
+}
 .hero .fill-in {
   padding: 0;
   border: 0;

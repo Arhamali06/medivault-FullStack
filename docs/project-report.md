@@ -80,6 +80,10 @@ The database itself also refuses mistakes, even if the backend had a bug:
   so an address that does not exist or belongs to somebody else cannot be used. The code is stored as a hash, works for 10
   minutes and allows five tries; a new one can be sent after a minute.
 - **Email:** sent through a Gmail account with an app password (`nodemailer`), or through Resend on a public server.
+- **Google:** patients can use "Continue with Google" instead of the form. Google has already checked the address, so no
+  code is needed; the dashboard then reminds them to add their phone number and other missing details. Only the name, the
+  address and the Google account number are kept, no access to the Google account. Doctors and administrators are refused,
+  because a doctor has to hand in documents. An existing patient is only connected when the address was checked before.
 - **Accounts:** a patient can sign in after the code. A doctor then waits for approval. The administrator is created by us with a
   script; there is no sign-up for that role.
 
@@ -136,7 +140,7 @@ storage key in `backend/.env` works with the private folder `backend/.files` ins
 
 ## 8. What was tested
 
-- **67 automated tests** pass on a temporary database: sign-up codes, sign-in, roles, files, sharing, expiry, booking and settings.
+- **78 automated tests** pass on a temporary database: sign-up codes, sign-in, Google sign-in (with a pretend Google), roles, files, sharing, expiry, booking and settings.
 - **In the browser**, on a throw-away copy: sign-up of a patient and a doctor, approval with a correction in between,
   upload, sharing, revoking, booking, history, profile, password change and reset, clearing data and suspension.
 - **Against Supabase:** health check, sign-in, loading a dashboard and signing out. A test file was uploaded, opened by the patient,

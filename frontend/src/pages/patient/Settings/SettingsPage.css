@@ -377,3 +377,8 @@
 .page-settings .dn + .sv {
   margin-top: 12px;
 }
+.page-settings .google-note {
+  color: var(--text2);
+  font-size: 14px;
+  line-height: 1.6;
+}

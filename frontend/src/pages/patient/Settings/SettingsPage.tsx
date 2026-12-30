@@ -7,6 +7,7 @@ import { Icon } from '../../../components/patient/icons/Icon';
 import { images } from '../../../assets';
 import { downloadCsv } from '../../../utils/downloadCsv';
 import { getInitials } from '../../../utils/initials';
+import { listOf, profileCompletion } from '../../../utils/profileCompletion';
 import * as rule from '../../../utils/validation/rules';
 import './SettingsPage.css';
 
@@ -19,6 +20,7 @@ const TOGGLES = [
 export default function SettingsPage() {
   const {
     profile,
+    hasPassword,
     saveProfile,
     preferences,
     setPreferences,
@@ -29,6 +31,7 @@ export default function SettingsPage() {
     clearAllData,
     records,
   } = useApp();
+  const { missing } = profileCompletion(profile);
   const [displayName, setDisplayName] = useState(profile.displayName);
   // Edited as a draft; only "Save Emergency Contact" stores it.
   const [emergency, setEmergency] = useState({
@@ -132,7 +135,11 @@ export default function SettingsPage() {
               </div>
               <div>
                 <h3>Personal Information</h3>
-                <small>Update your personal details and contact information.</small>
+                <small>
+                  {missing.length
+                    ? `Still missing: ${listOf(missing)}.`
+                    : 'Update your personal details and contact information.'}
+                </small>
               </div>
             </div>
             <ProfileForm />
@@ -200,46 +207,55 @@ export default function SettingsPage() {
               </div>
               <div>
                 <h3>Security</h3>
-                <small>Use at least 8 characters.</small>
+                <small>
+                  {hasPassword ? 'Use at least 8 characters.' : 'You sign in with Google.'}
+                </small>
               </div>
             </div>
-            <form className="password-form" onSubmit={password.submit} noValidate>
-              <label className="m-field">
-                Current password
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  value={password.form.current}
-                  onChange={(event) => password.set('current', event.target.value)}
-                />
-              </label>
-              <label className="m-field">
-                New password
-                <input
-                  type="password"
-                  autoComplete="new-password"
-                  value={password.form.next}
-                  onChange={(event) => password.set('next', event.target.value)}
-                />
-              </label>
-              <label className="m-field">
-                Confirm new password
-                <input
-                  type="password"
-                  autoComplete="new-password"
-                  value={password.form.confirm}
-                  onChange={(event) => password.set('confirm', event.target.value)}
-                />
-              </label>
-              {password.error && (
-                <p className="form-error" role="alert">
-                  {password.error}
-                </p>
-              )}
-              <button className="sv" type="submit" disabled={password.saving}>
-                {password.saving ? 'Changing...' : 'Change Password'}
-              </button>
-            </form>
+            {!hasPassword ? (
+              <p className="google-note">
+                Your account has no MediVault password, because Google signs you in. If you want one
+                too, log out and choose “Forgot Password?” on the sign-in page.
+              </p>
+            ) : (
+              <form className="password-form" onSubmit={password.submit} noValidate>
+                <label className="m-field">
+                  Current password
+                  <input
+                    type="password"
+                    autoComplete="current-password"
+                    value={password.form.current}
+                    onChange={(event) => password.set('current', event.target.value)}
+                  />
+                </label>
+                <label className="m-field">
+                  New password
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={password.form.next}
+                    onChange={(event) => password.set('next', event.target.value)}
+                  />
+                </label>
+                <label className="m-field">
+                  Confirm new password
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={password.form.confirm}
+                    onChange={(event) => password.set('confirm', event.target.value)}
+                  />
+                </label>
+                {password.error && (
+                  <p className="form-error" role="alert">
+                    {password.error}
+                  </p>
+                )}
+                <button className="sv" type="submit" disabled={password.saving}>
+                  {password.saving ? 'Changing...' : 'Change Password'}
+                </button>
+              </form>
+            )}
           </div>
         </div>
         <div className="col2">

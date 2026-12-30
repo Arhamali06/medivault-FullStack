@@ -63,6 +63,8 @@ export function ProfileForm({ autoFocus, onDone, onCancel }: ProfileFormProps) {
     onDone?.();
   };
   const genderOptions: DropdownOption[] = [
+    // Only while it is missing, such as after signing in with Google.
+    ...(form.gender ? [] : [{ label: 'Not provided', value: '' }]),
     { label: 'Prefer not to say', value: 'Prefer not to say' },
     { label: 'Female', value: 'Female' },
     { label: 'Male', value: 'Male' },

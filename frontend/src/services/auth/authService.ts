@@ -14,6 +14,10 @@ export interface AuthService {
   /** The person behind the session cookie, or null. Rejects when the server cannot be reached. */
   getCurrentUser(): Promise<User | null>;
   signIn(values: LoginValues): Promise<User>;
+  /** Whether the server lets patients continue with Google. */
+  hasGoogle(): Promise<boolean>;
+  /** Leaves this page for Google, which sends a patient back to `path`, or to Login with ?error=. */
+  signInWithGoogle(path: string): Promise<void>;
   signOut(): Promise<void>;
   /** Also signs this person out on other devices. Rejects when `current` is wrong. */
   changePassword(current: string, next: string): Promise<void>;

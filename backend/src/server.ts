@@ -6,6 +6,7 @@ import { createLogger } from './lib/logger.ts';
 import { folderStorage, supabaseStorage } from './lib/storage.ts';
 import { removeOldSignups } from './modules/applications/signup.service.ts';
 import { createAuth } from './modules/auth/auth.ts';
+import { googleKeysFrom } from './modules/auth/google.ts';
 
 const env = readEnv();
 const logger = createLogger();
@@ -22,9 +23,11 @@ if (!useSupabase) {
   logger.warn('Files are kept in backend/.files, because SUPABASE_SECRET_KEY is not set.');
 }
 
+const google = googleKeysFrom(env);
 const auth = createAuth({
   database,
   mailer,
+  google,
   logger,
   secret: env.BETTER_AUTH_SECRET,
   apiUrl: env.API_URL,
@@ -37,6 +40,7 @@ const app = createApp({
   database,
   storage,
   mailer,
+  hasGoogle: Boolean(google),
   logger,
   frontendUrl: env.FRONTEND_URL,
   limitRequests: true,

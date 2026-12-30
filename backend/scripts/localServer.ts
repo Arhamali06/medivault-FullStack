@@ -53,6 +53,7 @@ const mailer: Mailer = {
 const auth = createAuth({
   database,
   mailer,
+  google: null,
   logger,
   secret: 'only-for-the-local-throw-away-copy',
   apiUrl: `http://localhost:${PORT}`,
@@ -66,6 +67,7 @@ const app = createApp({
   logger,
   storage: folderStorage(join(folder, 'files')),
   mailer,
+  hasGoogle: false,
   frontendUrl: FRONTEND,
   limitRequests: false,
 });

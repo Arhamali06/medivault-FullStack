@@ -402,10 +402,15 @@ export const clinicFor = (database: Database, { id, role }: CurrentUser) =>
 export async function settingsOf(database: Database, userId: string) {
   const user = await database.user.findUniqueOrThrow({
     where: { id: userId },
-    include: { patient: { select: { emergencyName: true, emergencyPhone: true } } },
+    include: {
+      patient: { select: { emergencyName: true, emergencyPhone: true } },
+      accounts: { where: { providerId: 'credential' }, select: { id: true } },
+    },
   });
   return {
     preferences: { ...(user.preferences as object), ...user.patient },
+    /** False for somebody who only signs in with Google. */
+    hasPassword: user.accounts.length > 0,
     profile: {
       name: user.name,
       email: user.email,

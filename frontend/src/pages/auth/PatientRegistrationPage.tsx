@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../../layouts/AuthLayout';
+import GoogleSignIn from '../../components/auth/GoogleSignIn';
 import LegalLink from '../../components/auth/LegalLink';
 import SteppedForm, { type FormStep } from '../../components/auth/SteppedForm';
 import Checkbox from '../../components/auth/ui/Checkbox';
@@ -13,7 +14,7 @@ import { BLOOD_GROUPS, GENDERS } from '../../config/formOptions';
 import { useAuth } from '../../hooks/useAuth';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useForm } from '../../hooks/useForm';
-import { AUTH_ROUTES } from '../../routes/paths';
+import { AUTH_ROUTES, PATIENT_ROUTES } from '../../routes/paths';
 import { todayKey } from '../../utils/dates';
 import type { PatientValues } from '../../types/auth';
 import { validatePatient } from '../../utils/validation/authValidation';
@@ -93,7 +94,8 @@ export default function PatientRegistrationPage() {
         form={form} steps={steps} badge={<Icon name="user" size={34} />} title="Patient Registration"
         submitLabel="Create Account" submittingLabel="Sending the code…"
       />
-      <div className="rule-line" />
+      <div className="divider"><span>or</span></div>
+      <GoogleSignIn path={PATIENT_ROUTES.home} note="No form and no code. You can add your details later." />
       <p className="mv-card__foot">Already have an account? <Link to={AUTH_ROUTES.login} className="link">Sign In</Link></p>
     </AuthLayout>
   );

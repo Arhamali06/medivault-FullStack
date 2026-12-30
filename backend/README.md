@@ -24,7 +24,8 @@ How it works is explained in the [project report](../docs/project-report.md).
    **app password** at <https://myaccount.google.com/apppasswords>. Put the Gmail address into `SMTP_USER` and the app
    password into `SMTP_PASSWORD`. Then run `npm run setup:email`, which sends a test email to that address. Without this
    step nobody can sign up.
-10. Start the API with `npm run dev` and open <http://localhost:4000/api/health>.
+10. Optional, for "Continue with Google": see [Google sign-in](#google-sign-in).
+11. Start the API with `npm run dev` and open <http://localhost:4000/api/health>.
 
 `.env` holds secrets. It is ignored by Git and must never be shared.
 
@@ -54,6 +55,20 @@ How it works is explained in the [project report](../docs/project-report.md).
 | `src/modules/`    | One folder for each part of the API                  |
 | `tests/`          | Tests; they never use Supabase                       |
 
+## Google sign-in
+
+Only patients can use it. They get an account at once, without a code, and add their phone number and other details in
+the Settings. Without the two keys the website does not show the button.
+
+1. Open <https://console.cloud.google.com/auth/clients> with the Google account of MediVault and make a project.
+2. Fill in the app name and email address when Google asks for them, and choose the audience **External**.
+3. **Create client**, type **Web application**. Add this **Authorized redirect URI**, exactly:
+   `http://localhost:4000/api/auth/callback/google`
+4. Copy the client ID into `GOOGLE_CLIENT_ID` and the client secret into `GOOGLE_CLIENT_SECRET` in `.env`, and restart
+   the API.
+5. While the app is in **Testing** (page **Audience**), only the test users listed there can sign in. **Publish app**
+   opens it for everybody.
+
 ## Rules the database enforces
 
 - Two visits of one doctor, or of one patient, can never overlap.
@@ -68,6 +83,7 @@ How it works is explained in the [project report](../docs/project-report.md).
 - The website and the API must share one address, because browsers do not send the cookie to another site: let Vercel
   forward `/api/*` to Railway, build the website with an empty `VITE_API_URL`, and set both `API_URL` and
   `FRONTEND_URL` to the address of the website.
+- For Google, add `<address of the website>/api/auth/callback/google` to the redirect URIs of the client.
 - If the server blocks email ports, set `RESEND_API_KEY` and `EMAIL_FROM` instead of `SMTP_USER` and `SMTP_PASSWORD`.
 
 The sample clinic is in `prisma/sample`. Never add real patient data or CNIC numbers.
