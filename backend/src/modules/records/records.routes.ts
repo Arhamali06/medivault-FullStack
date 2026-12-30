@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { z } from 'zod';
+import { AiProblem } from '../../lib/aiService.ts';
 import { discardFiles, type Context } from '../../lib/context.ts';
 import { Events } from '../../lib/events.ts';
 import { checkFile, recordUpload, sendFile } from '../../lib/files.ts';
@@ -111,6 +112,43 @@ export function patientRecords(context: Context): Router {
     sendFile(res, { content, key, name, download: req.query.download === '1' });
   });
 
+  return router;
+}
+
+/** What went wrong with the file itself. For anything else the reason only goes to the log. */
+const FILE_PROBLEMS: Record<string, string> = {
+  PASSWORD: 'This PDF is protected with a password, so its details could not be read.',
+  DAMAGED: 'This file could not be opened. Check that it is not damaged.',
+  TOO_LARGE: 'This picture is too large to read.',
+};
+
+/**
+ * Suggests the details of a file before it is uploaded. Nothing is saved here: the patient checks the
+ * suggestion and then sends the file with the details that are right.
+ */
+export function recordSuggestions({ ai, logger }: Context): Router {
+  const router = Router();
+  router.post('/', recordUpload.single('file'), async (req, res) => {
+    if (!req.file) throw invalid('Choose a file.');
+    const file = checkFile(req.file);
+    if (!ai) throw new HttpError(503, 'AI_OFF', 'Reading documents is not set up.');
+    try {
+      const found = await ai.suggest(file.content);
+      const date = found.record_date ?? '';
+      res.json({
+        title: found.title ?? '',
+        category: found.category ? CATEGORY[found.category] : '',
+        recordDate: date <= todayKey() ? date : '',
+        provider: found.provider ?? '',
+      });
+    } catch (error) {
+      if (!(error instanceof AiProblem)) throw error;
+      const problem = FILE_PROBLEMS[error.code];
+      if (problem) throw new HttpError(422, 'UNREADABLE', problem);
+      logger.warn({ code: error.code }, 'The AI service did not answer');
+      throw new HttpError(503, 'AI_UNAVAILABLE', 'The document could not be read just now.');
+    }
+  });
   return router;
 }
 

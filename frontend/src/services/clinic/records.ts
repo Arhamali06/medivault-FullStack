@@ -1,5 +1,6 @@
 import type { MedicalRecord, SharePermission } from '../../types/clinic';
 import { todayKey } from '../../utils/dates';
+import { ApiError, request } from '../api';
 import { act, change } from './clinicStore';
 
 /** A patient's own records and the permissions they give. */
@@ -18,8 +19,38 @@ export function detailsProblem(details: Omit<RecordDetails, 'provider'>): string
   return null;
 }
 
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+export function fileProblem(file: File): string | null {
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  if (!['pdf', 'jpg', 'jpeg', 'png'].includes(ext)) return 'use PDF, JPG, or PNG files.';
+  if (file.size === 0) return 'this file is empty.';
+  return file.size > MAX_FILE_SIZE ? 'the maximum file size is 10 MB.' : null;
+}
+
+/** What the server found on a document. Empty where it is not sure. */
+export type SuggestedDetails = Omit<RecordDetails, 'description'>;
+
+/**
+ * Asks what a file is about, without saving it. Returns text when it could not be read, and null when
+ * the server does not offer this.
+ */
+export async function suggestDetails(file: File): Promise<SuggestedDetails | string | null> {
+  const form = new FormData();
+  form.append('file', file);
+  try {
+    return await request<SuggestedDetails>('/patient/records/suggestions', {
+      method: 'POST',
+      body: form,
+    });
+  } catch (error) {
+    if (!(error instanceof ApiError)) return 'The document could not be read.';
+    return error.code === 'AI_OFF' ? null : error.message;
+  }
+}
+
 /** Sends one file with its details. The caller loads the data after the last one. */
-export function uploadRecord(file: File, details: Omit<RecordDetails, 'provider'>) {
+export function uploadRecord(file: File, details: RecordDetails) {
   const form = new FormData();
   Object.entries(details).forEach(([key, value]) => form.append(key, value));
   form.append('file', file);

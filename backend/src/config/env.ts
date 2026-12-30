@@ -25,6 +25,8 @@ const schema = z
       z.string().trim().endsWith('.apps.googleusercontent.com', 'is not a Google client ID'),
     ),
     GOOGLE_CLIENT_SECRET: optional(z.string().trim().min(10)),
+    AI_SERVICE_URL: optional(z.url({ protocol: /^https?$/ })),
+    AI_SERVICE_KEY: optional(z.string().min(32, 'must have at least 32 characters')),
     RESEND_API_KEY: optional(z.string().min(10)),
     EMAIL_FROM: optional(z.string().min(3)),
   })
@@ -47,6 +49,10 @@ const schema = z
   .refine((env) => Boolean(env.GOOGLE_CLIENT_ID) === Boolean(env.GOOGLE_CLIENT_SECRET), {
     path: ['GOOGLE_CLIENT_SECRET'],
     message: 'set it together with GOOGLE_CLIENT_ID',
+  })
+  .refine((env) => Boolean(env.AI_SERVICE_URL) === Boolean(env.AI_SERVICE_KEY), {
+    path: ['AI_SERVICE_KEY'],
+    message: 'set it together with AI_SERVICE_URL',
   })
   .transform((env) => ({ ...env, API_URL: env.API_URL ?? `http://localhost:${env.PORT}` }));
 

@@ -5,6 +5,7 @@ import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
+import type { AiService } from './lib/aiService.ts';
 import type { Context } from './lib/context.ts';
 import type { Database } from './lib/database.ts';
 import type { Mailer } from './lib/email.ts';
@@ -30,6 +31,7 @@ import {
   clearPatientData,
   doctorRecords,
   patientRecords,
+  recordSuggestions,
 } from './modules/records/records.routes.ts';
 import {
   doctorRequests,
@@ -42,6 +44,7 @@ export interface AppOptions {
   database: Database;
   storage: FileStorage;
   mailer: Mailer | null;
+  ai: AiService | null;
   /** Tells the website whether to show "Continue with Google". */
   hasGoogle: boolean;
   frontendUrl: string;
@@ -51,9 +54,9 @@ export interface AppOptions {
 
 /** Builds the API without starting it, so tests can use it with their own database. */
 export function createApp(options: AppOptions): Express {
-  const { auth, database, storage, mailer, frontendUrl, logger, limitRequests } = options;
+  const { auth, database, storage, mailer, ai, frontendUrl, logger, limitRequests } = options;
   const access = createAccess(auth, database);
-  const context: Context = { database, storage, access, logger, mailer };
+  const context: Context = { database, storage, access, logger, mailer, ai };
   const limit = (minutes: number, max: number) =>
     rateLimit({
       windowMs: minutes * 60_000,
@@ -114,6 +117,7 @@ export function createApp(options: AppOptions): Express {
 
   const patient = express.Router();
   patient.use('/appointments', patientAppointments(context));
+  patient.use('/records/suggestions', limit(15, 60), recordSuggestions(context));
   patient.use('/records', patientRecords(context));
   patient.use('/shares', patientShares(context));
   patient.use('/record-requests', patientRequests(context));

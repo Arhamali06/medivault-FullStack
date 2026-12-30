@@ -118,7 +118,7 @@ const recordView = (record: RecordRow) => ({
   status: label.RECORD_STATUS[record.status],
   summary:
     record.summary ||
-    'The file is stored privately. MediVault does not read the contents of documents yet.',
+    'The file is stored privately. A summary of this document is not available yet.',
   findings: record.findings,
   uploaded: record.storageKey !== null,
 });

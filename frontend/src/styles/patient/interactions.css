@@ -309,6 +309,47 @@
   color: var(--mute);
   font-weight: 400;
 }
+.read-note {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.read-note.waiting {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--soft);
+}
+.read-note.found {
+  background: var(--mint);
+}
+.read-note.missing {
+  background: var(--wa-soft);
+}
+.read-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--teal);
+  animation: read-pulse 1.2s ease-in-out infinite;
+}
+@keyframes read-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .read-dot {
+    animation: none;
+  }
+}
+.upload-item .m-field .read-hint {
+  color: var(--pri2);
+  font-weight: 600;
+}
 .upload-remove {
   position: absolute;
   top: -10px;

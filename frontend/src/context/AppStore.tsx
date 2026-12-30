@@ -84,6 +84,8 @@ export interface UploadDraft {
   title: string;
   category: string;
   recordDate: string;
+  /** Hospital or lab; may be empty. */
+  provider: string;
   description: string;
 }
 
@@ -186,7 +188,6 @@ interface AppStore {
 }
 
 const AppContext = createContext<AppStore | null>(null);
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 /** Which preference switches a kind of notification off. */
 const TOPIC_PREFERENCE: Partial<Record<NoticeTopic, 'appointmentReminders' | 'accessActivity'>> = {
@@ -308,14 +309,7 @@ export function AppProvider({ patientId, children }: { patientId: string; childr
   const addRecords = useCallback(async (drafts: UploadDraft[]): Promise<UploadResult> => {
     const errors: string[] = [];
     const valid = drafts.filter(({ file, ...details }) => {
-      const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-      const problem = !['pdf', 'jpg', 'jpeg', 'png'].includes(ext)
-        ? 'use PDF, JPG, or PNG files.'
-        : file.size === 0
-          ? 'this file is empty.'
-          : file.size > MAX_FILE_SIZE
-            ? 'the maximum file size is 10 MB.'
-            : recordService.detailsProblem(details);
+      const problem = recordService.fileProblem(file) ?? recordService.detailsProblem(details);
       if (problem) errors.push(`${file.name}: ${problem}`);
       return !problem;
     });

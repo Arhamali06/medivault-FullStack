@@ -1,7 +1,7 @@
 # MediVault project report
 
-State of 29 December 2026. The website, backend, database and file handling are finished and connected.
-Of the AI part, the service that reads text from PDFs and photos (OCR) works on its own; it is not connected yet.
+State of 31 December 2026. The website, backend, database and file handling are finished and connected.
+Of the AI part, reading uploaded files (OCR) and suggesting their details works; summaries and the assistant do not yet.
 
 ## 1. How the parts fit together
 
@@ -12,7 +12,7 @@ Browser (React website)
 Backend (Node.js, Express, TypeScript)   ← the only door; checks every request
       ├──► Supabase PostgreSQL   accounts, appointments, record details, permissions, audit log
       ├──► Private file storage  uploaded reports and doctors' documents
-      └──► Later: AI service (FastAPI, OCR, RAG)
+      └──► AI service (FastAPI)     reads a file (OCR) and suggests its details; later RAG
 ```
 
 The website never talks to the database or the storage directly. It only shows what the backend sends. Changing the
@@ -125,6 +125,17 @@ This is checked again for every file. When a patient revokes access, the next at
 - There are no public links. The backend checks permission and then sends the file itself; the browser may not keep a copy.
 - Deleting a record deletes its file and all access to it.
 
+### Suggested details
+
+1. The patient chooses a file. The backend checks it and sends it to the [AI service](../ai-service/README.md).
+2. The service reads the first page: letters from the PDF, or OCR for a scan or photo. Our own rules then suggest the
+   title, category, date and hospital or lab. No language model is used.
+3. The website fills these in, marks them "Found on the document" and asks "Are they correct?". What the patient has
+   already typed is never replaced.
+4. Only "Confirm and upload" saves the file. The AI service keeps nothing, and the text is not written to a log.
+
+When the service is off, busy or not sure, the patient types the details.
+
 Both buckets are in the same Supabase project as the database (Singapore) and are private. A developer who has no
 storage key in `backend/.env` works with the private folder `backend/.files` instead.
 
@@ -140,7 +151,8 @@ storage key in `backend/.env` works with the private folder `backend/.files` ins
 
 ## 8. What was tested
 
-- **78 automated tests** pass on a temporary database: sign-up codes, sign-in, Google sign-in (with a pretend Google), roles, files, sharing, expiry, booking and settings.
+- **86 automated tests** pass on a temporary database: sign-up codes, sign-in, Google sign-in (with a pretend Google), roles, files, suggested details, sharing, expiry, booking and settings.
+- **59 automated tests** of the AI service pass: reading PDFs, scans and photos, and the rules for the details.
 - **In the browser**, on a throw-away copy: sign-up of a patient and a doctor, approval with a correction in between,
   upload, sharing, revoking, booking, history, profile, password change and reset, clearing data and suspension.
 - **Against Supabase:** health check, sign-in, loading a dashboard and signing out. A test file was uploaded, opened by the patient,
@@ -161,7 +173,7 @@ test now guards it.
 | Virus scan | Files are checked for type, not for viruses |
 | Specialization | A verified doctor can change it without a new check |
 | Speed | A dashboard needs about 1.5 seconds from Pakistan. On the slow connection of the test, a file of 0.7 MB took 15 seconds to upload and about 10 to open. Hosting the backend in Singapore removes one of the two long trips |
-| AI | The [AI service](../ai-service/README.md) reads files, but the backend does not use it yet. The assistant screens show prepared answers |
+| AI | The [AI service](../ai-service/README.md) suggests details, but there are no summaries yet and the assistant screens show prepared answers. The rules were tried on made-up papers and two sample reports only |
 
 "View Only" removes the download, but nothing can stop a doctor from taking a photo of the screen.
 

@@ -12,7 +12,7 @@ appointments and read only what a patient shared. An administrator checks doctor
 | ------------------------------------- | ----------------------------------------------- | --------------------------------- |
 | [`frontend/`](frontend/README.md)     | React app: Patient, Doctor and Admin dashboards | Working, connected to the backend |
 | [`backend/`](backend/README.md)       | REST API, database and permission checks        | Working                           |
-| [`ai-service/`](ai-service/README.md) | OCR; later RAG search and AI answers            | Reads text; not connected yet     |
+| [`ai-service/`](ai-service/README.md) | OCR; later RAG search and AI answers            | Reads files and suggests details  |
 | [`docs/`](docs/README.md)             | Project report; later proposal, SRS, diagrams   | [Report](docs/project-report.md)  |
 
 Each part has its own packages and its own private `.env` file. Never commit a `.env` file.
@@ -33,6 +33,9 @@ cd frontend
 npm install
 npm run dev        # http://localhost:5173
 ```
+
+To see the details of an uploaded file being filled in, also start the AI service in a third terminal: see
+[`ai-service/README.md`](ai-service/README.md). Without it, patients type the details.
 
 To use Supabase instead, follow [`backend/README.md`](backend/README.md) and start it with `npm run dev`.
 

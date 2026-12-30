@@ -1,5 +1,6 @@
 import { createApp } from './app.ts';
 import { readEnv } from './config/env.ts';
+import { aiServiceFrom } from './lib/aiService.ts';
 import { createDatabase } from './lib/database.ts';
 import { mailerFrom } from './lib/email.ts';
 import { createLogger } from './lib/logger.ts';
@@ -15,6 +16,8 @@ const mailer = mailerFrom(env);
 if (!mailer) {
   logger.warn('Email is not set up in .env, so nobody can sign up or reset a password.');
 }
+const ai = aiServiceFrom(env);
+if (!ai) logger.warn('The AI service is not set up in .env, so no details are suggested.');
 const useSupabase = env.SUPABASE_URL && env.SUPABASE_SECRET_KEY;
 const storage = useSupabase
   ? supabaseStorage(env.SUPABASE_URL!, env.SUPABASE_SECRET_KEY!)
@@ -40,6 +43,7 @@ const app = createApp({
   database,
   storage,
   mailer,
+  ai,
   hasGoogle: Boolean(google),
   logger,
   frontendUrl: env.FRONTEND_URL,

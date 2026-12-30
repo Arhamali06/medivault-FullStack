@@ -1,5 +1,6 @@
 import type { Logger } from 'pino';
 import type { Access } from '../middleware/access.ts';
+import type { AiService } from './aiService.ts';
 import type { Database } from './database.ts';
 import type { Mailer } from './email.ts';
 import type { Bucket, FileStorage } from './storage.ts';
@@ -12,6 +13,8 @@ export interface Context {
   logger: Logger;
   /** Null = email is not set up, so nobody can sign up. */
   mailer: Mailer | null;
+  /** Null = not set up, so nothing is suggested. */
+  ai: AiService | null;
 }
 
 /**

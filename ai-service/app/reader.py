@@ -42,15 +42,15 @@ class Page:
 @dataclass
 class Document:
     page_count: int
-    """All pages of the file; only the first MAX_PAGES are read."""
+    """All pages of the file, also the ones that were not read."""
     pages: list[Page]
 
 
-def read_file(content: bytes) -> Document:
-    """Looks at the first bytes, because a name or type can say anything."""
+def read_file(content: bytes, max_pages: int = MAX_PAGES) -> Document:
+    """Reads the first pages. Looks at the first bytes, because a name or type can say anything."""
     with _one_at_a_time:
         if content.startswith(b"%PDF-"):
-            return _read_pdf(content)
+            return _read_pdf(content, max_pages)
         if content.startswith((b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n")):
             return Document(1, [_ocr_page(1, _open_picture(content))])
     raise UnreadableFile("WRONG_TYPE", "Use a PDF, JPG or PNG file.")
@@ -80,7 +80,7 @@ def _open_picture(content: bytes) -> Image.Image:
         raise UnreadableFile("DAMAGED", "This picture cannot be opened.") from error
 
 
-def _read_pdf(content: bytes) -> Document:
+def _read_pdf(content: bytes, max_pages: int) -> Document:
     try:
         pdf = pdfium.PdfDocument(content)
     except pdfium.PdfiumError as error:
@@ -89,7 +89,7 @@ def _read_pdf(content: bytes) -> Document:
         raise UnreadableFile("DAMAGED", "This PDF cannot be opened.") from error
     try:
         count = len(pdf)
-        return Document(count, [_read_pdf_page(pdf, index) for index in range(min(count, MAX_PAGES))])
+        return Document(count, [_read_pdf_page(pdf, index) for index in range(min(count, max_pages))])
     except pdfium.PdfiumError as error:
         raise UnreadableFile("DAMAGED", "This PDF cannot be opened.") from error
     finally:

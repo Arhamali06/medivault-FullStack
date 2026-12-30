@@ -1,9 +1,11 @@
-import { rmSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { parse } from 'dotenv';
 import EmbeddedPostgres from 'embedded-postgres';
 import { createApp } from '../src/app.ts';
+import { aiServiceAt } from '../src/lib/aiService.ts';
 import { createDatabase } from '../src/lib/database.ts';
 import type { Mailer } from '../src/lib/email.ts';
 import { createLogger } from '../src/lib/logger.ts';
@@ -50,6 +52,9 @@ const logger = createLogger();
 const mailer: Mailer = {
   send: async ({ to, subject, text }) => console.log(`\nEmail to ${to}: ${subject}\n${text}\n`),
 };
+/** Used when it is set up and running in another terminal. */
+const AI_SETTINGS = '../ai-service/.env';
+const aiKey = existsSync(AI_SETTINGS) && parse(readFileSync(AI_SETTINGS)).AI_SERVICE_KEY;
 const auth = createAuth({
   database,
   mailer,
@@ -67,6 +72,7 @@ const app = createApp({
   logger,
   storage: folderStorage(join(folder, 'files')),
   mailer,
+  ai: aiKey ? aiServiceAt('http://127.0.0.1:8000', aiKey) : null,
   hasGoogle: false,
   frontendUrl: FRONTEND,
   limitRequests: false,

@@ -25,7 +25,9 @@ How it works is explained in the [project report](../docs/project-report.md).
    password into `SMTP_PASSWORD`. Then run `npm run setup:email`, which sends a test email to that address. Without this
    step nobody can sign up.
 10. Optional, for "Continue with Google": see [Google sign-in](#google-sign-in).
-11. Start the API with `npm run dev` and open <http://localhost:4000/api/health>.
+11. Optional, for suggested details of uploaded files: set up the [AI service](../ai-service/README.md), then run
+    `npm run setup:ai` here. It copies the key of the AI service into `.env`.
+12. Start the API with `npm run dev` and open <http://localhost:4000/api/health>.
 
 `.env` holds secrets. It is ignored by Git and must never be shared.
 
@@ -37,6 +39,7 @@ How it works is explained in the [project report](../docs/project-report.md).
 | `npm run dev:local`     | Starts the API with a temporary database, without `.env`           |
 | `npm run setup:storage` | Makes and tests the private buckets                                |
 | `npm run setup:email`   | Sends a test email                                                 |
+| `npm run setup:ai`      | Copies the key of the AI service into `.env`                       |
 | `npm test`              | Runs the tests on a temporary database on this computer            |
 | `npm run typecheck`     | Checks the types                                                   |
 | `npm run build`         | Builds the API into `dist/`; `npm start` runs it                   |

@@ -8,6 +8,7 @@ import request, { type Test } from 'supertest';
 import { inject } from 'vitest';
 import { addSampleData } from '../prisma/sampleData.ts';
 import { createApp } from '../src/app.ts';
+import type { AiService } from '../src/lib/aiService.ts';
 import { createDatabase, type Database } from '../src/lib/database.ts';
 import type { Mailer, Message } from '../src/lib/email.ts';
 import { folderStorage } from '../src/lib/storage.ts';
@@ -31,7 +32,10 @@ export async function freshDatabase(): Promise<Database> {
 }
 
 /** The whole API with the sample clinic, a storage folder of its own and a mailbox. */
-export async function startClinic({ limitRequests = false } = {}) {
+export async function startClinic({
+  limitRequests = false,
+  ai = null,
+}: { limitRequests?: boolean; ai?: AiService | null } = {}) {
   const database = await freshDatabase();
   await addSampleData(database, ADMIN_PASSWORD);
   const folder = mkdtempSync(join(tmpdir(), 'medivault-files-'));
@@ -67,6 +71,7 @@ export async function startClinic({ limitRequests = false } = {}) {
     database,
     storage,
     mailer,
+    ai,
     hasGoogle: true,
     logger,
     frontendUrl: FRONTEND,

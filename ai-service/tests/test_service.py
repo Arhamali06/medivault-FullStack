@@ -41,6 +41,21 @@ def test_reads_a_pdf_and_a_picture(client):
     assert answer["pages"][0]["confidence"] > 0.9
 
 
+def test_suggests_the_details_from_the_first_page(client):
+    answer = client.post("/suggest", content=text_pdf(LAB_REPORT, "Date: 01-01-2026"))
+    assert answer.json() == {
+        "title": "Complete Blood Count (CBC)",
+        "category": "BLOOD_TESTS",
+        "record_date": "2026-11-14",
+        "provider": "City Care Laboratory",
+    }
+    nothing = client.post("/suggest", content=text_pdf("Hello, this is only a letter to a friend of mine."))
+    assert set(nothing.json().values()) == {None}
+    assert code(client.post("/suggest", content=b"MZ a program")) == (415, "WRONG_TYPE")
+    refused = client.post("/suggest", content=text_pdf("x"), headers={"X-Service-Key": "wrong"})
+    assert code(refused) == (401, "WRONG_KEY")
+
+
 @pytest.mark.parametrize("key", ["", "wrong", KEY + "x", "é"])
 def test_needs_the_right_key(client, key):
     answer = client.post("/read", content=text_pdf("x"), headers={"X-Service-Key": key.encode()})

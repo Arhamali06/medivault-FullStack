@@ -1,22 +1,89 @@
-import { useCallback, useRef, useState, type DragEvent, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react';
 import { useApp, type UploadDraft } from '../../../context/AppStore';
 import { CATEGORIES } from '../../../data/patientData';
+import {
+  fileProblem,
+  suggestDetails,
+  type SuggestedDetails,
+} from '../../../services/clinic/records';
 import { showDay, todayKey } from '../../../utils/dates';
 import { Icon } from '../icons/Icon';
 import { Dropdown } from '../ui/Dropdown';
 import { Modal } from '../ui/Modal';
 
-type Draft = UploadDraft & { key: number };
+type Field = keyof SuggestedDetails;
+const FIELDS: Record<Field, string> = {
+  title: 'title',
+  category: 'category',
+  recordDate: 'date',
+  provider: 'hospital or lab',
+};
+
+interface Draft extends UploadDraft {
+  key: number;
+  /** 'off' = this file is not read, so the patient types everything. */
+  reading: 'waiting' | 'done' | 'failed' | 'off';
+  /** Why the file could not be read. */
+  problem: string;
+  /** Fields the patient typed or chose; a suggestion never replaces them. */
+  own: Field[];
+  /** Fields that still show what was found on the document. */
+  suggested: Field[];
+}
 let nextKey = 1;
 
-const toDraft = (file: File, category = CATEGORIES[0]): Draft => ({
+const toDraft = (file: File, asked?: string): Draft => ({
   key: nextKey++,
   file,
   title: file.name.replace(/\.[^.]+$/, ''),
-  category,
+  category: asked ?? CATEGORIES[0],
   recordDate: '',
+  provider: '',
   description: '',
+  reading: fileProblem(file) ? 'off' : 'waiting',
+  problem: '',
+  own: asked ? ['category'] : [], // the doctor asked for this kind of record
+  suggested: [],
 });
+
+function withSuggestion(draft: Draft, found: SuggestedDetails): Draft {
+  const suggested = (Object.keys(FIELDS) as Field[]).filter(
+    (field) => found[field] && !draft.own.includes(field),
+  );
+  const values = Object.fromEntries(suggested.map((field) => [field, found[field]]));
+  return { ...draft, ...values, suggested, reading: 'done' };
+}
+
+/** Says what the patient has to do now: wait, check or type. */
+function ReadingNote({ draft }: { draft: Draft }) {
+  if (draft.reading === 'off') return null;
+  if (draft.reading === 'waiting') {
+    return (
+      <p className="read-note waiting">
+        <span className="read-dot" aria-hidden="true" />
+        Reading the document to fill in the details. This can take up to a minute.
+      </p>
+    );
+  }
+  if (draft.reading === 'failed' || !draft.suggested.length) {
+    return (
+      <p className="read-note missing">
+        {draft.problem || 'No details were found on the document.'} Please enter the details
+        yourself.
+      </p>
+    );
+  }
+  const missing = (Object.keys(FIELDS) as Field[]).filter(
+    (field) => !draft.suggested.includes(field) && !draft.own.includes(field),
+  );
+  return (
+    <p className="read-note found">
+      <b>We filled in details from the document. Are they correct?</b> Compare them with your
+      document and change anything that is wrong.
+      {missing.length > 0 && ` Not found: ${missing.map((field) => FIELDS[field]).join(', ')}.`}
+    </p>
+  );
+}
 
 /** Every file becomes one record with its own title, category, date and description. */
 export function UploadModal({
@@ -39,18 +106,58 @@ export function UploadModal({
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
 
+  // One file after the other, because the server reads one at a time. The files that were removed or
+  // the window that was closed in the meantime are skipped.
+  const started = useRef(new Set<number>());
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  const present = useRef<Draft[]>([]);
+  useEffect(() => {
+    present.current = drafts;
+    for (const { key, file, reading } of drafts) {
+      if (reading !== 'waiting' || started.current.has(key)) continue;
+      started.current.add(key);
+      queue.current = queue.current.then(async () => {
+        if (!present.current.some((draft) => draft.key === key)) return;
+        const found = await suggestDetails(file);
+        setDrafts((current) =>
+          current.map((draft) => {
+            if (draft.key !== key) return draft;
+            if (found === null) return { ...draft, reading: 'off' };
+            return typeof found === 'string'
+              ? { ...draft, reading: 'failed', problem: found }
+              : withSuggestion(draft, found);
+          }),
+        );
+      });
+    }
+    return () => {
+      present.current = [];
+    };
+  }, [drafts]);
+
   const add = (list: FileList | null) => {
     if (!list) return;
     const added = Array.from(list).map((file) => toDraft(file, request?.categories[0]));
     setDrafts((current) => [...current, ...added]);
     setErrors([]);
   };
-  const change = (key: number, changes: Partial<UploadDraft>) => {
+  const change = (key: number, field: Field | 'description', value: string) => {
     setErrors([]);
     setDrafts((current) =>
-      current.map((draft) => (draft.key === key ? { ...draft, ...changes } : draft)),
+      current.map((draft) => {
+        if (draft.key !== key) return draft;
+        if (field === 'description') return { ...draft, description: value };
+        return {
+          ...draft,
+          [field]: value,
+          own: [...draft.own.filter((item) => item !== field), field],
+          suggested: draft.suggested.filter((item) => item !== field),
+        };
+      }),
     );
   };
+  const hint = (draft: Draft, field: Field) =>
+    draft.suggested.includes(field) && <small className="read-hint">Found on the document</small>;
   const onDrop = (event: DragEvent) => {
     event.preventDefault();
     setDragging(false);
@@ -60,7 +167,16 @@ export function UploadModal({
     event.preventDefault();
     if (busy || !drafts.length) return;
     setBusy(true);
-    const result = await addRecords(drafts);
+    const result = await addRecords(
+      drafts.map(({ file, title, category, recordDate, provider, description }) => ({
+        file,
+        title,
+        category,
+        recordDate,
+        provider,
+        description,
+      })),
+    );
     setBusy(false);
     setErrors(result.errors);
     if (!result.added) return;
@@ -122,12 +238,14 @@ export function UploadModal({
             >
               <Icon name="close" />
             </button>
+            <ReadingNote draft={draft} />
             <label className="m-field">
               Title (required)
               <input
                 value={draft.title}
-                onChange={(event) => change(draft.key, { title: event.target.value })}
+                onChange={(event) => change(draft.key, 'title', event.target.value)}
               />
+              {hint(draft, 'title')}
             </label>
             <div className="m-field">
               <span>Category (required)</span>
@@ -136,8 +254,9 @@ export function UploadModal({
                 ariaLabel={`Category of ${draft.file.name}`}
                 value={draft.category}
                 options={CATEGORIES.map((item) => ({ label: item, value: item }))}
-                onChange={(category) => change(draft.key, { category })}
+                onChange={(category) => change(draft.key, 'category', category)}
               />
+              {hint(draft, 'category')}
             </div>
             <label className="m-field">
               Record date (required)
@@ -145,9 +264,19 @@ export function UploadModal({
                 type="date"
                 max={todayKey()}
                 value={draft.recordDate}
-                onChange={(event) => change(draft.key, { recordDate: event.target.value })}
+                onChange={(event) => change(draft.key, 'recordDate', event.target.value)}
               />
+              {hint(draft, 'recordDate')}
               <small>The date on the document, not the day you upload it.</small>
+            </label>
+            <label className="m-field">
+              Hospital or lab (optional)
+              <input
+                maxLength={200}
+                value={draft.provider}
+                onChange={(event) => change(draft.key, 'provider', event.target.value)}
+              />
+              {hint(draft, 'provider')}
             </label>
             <label className="m-field">
               Description (optional)
@@ -155,7 +284,7 @@ export function UploadModal({
                 rows={2}
                 maxLength={500}
                 value={draft.description}
-                onChange={(event) => change(draft.key, { description: event.target.value })}
+                onChange={(event) => change(draft.key, 'description', event.target.value)}
               />
             </label>
           </fieldset>
@@ -175,7 +304,11 @@ export function UploadModal({
             Cancel
           </button>
           <button type="submit" className="m-btn primary" disabled={!drafts.length || busy}>
-            {busy ? 'Adding...' : 'Upload'}
+            {busy
+              ? 'Adding...'
+              : drafts.some((draft) => draft.suggested.length)
+                ? 'Confirm and upload'
+                : 'Upload'}
           </button>
         </div>
       </form>

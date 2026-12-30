@@ -19,7 +19,8 @@
     "dev:local": "tsx scripts/localServer.ts",
     "setup:secret": "tsx scripts/setupSecret.ts",
     "setup:storage": "tsx scripts/setupStorage.ts",
-    "setup:email": "tsx scripts/setupEmail.ts"
+    "setup:email": "tsx scripts/setupEmail.ts",
+    "setup:ai": "tsx scripts/setupAi.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

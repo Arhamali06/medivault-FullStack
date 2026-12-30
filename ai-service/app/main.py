@@ -2,6 +2,7 @@
 
 import secrets
 from contextlib import asynccontextmanager
+from datetime import date
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Request
@@ -11,7 +12,8 @@ from fastapi.security import APIKeyHeader
 from pydantic import BaseModel
 
 from app.config import MAX_FILE_SIZE, MAX_WAITING, get_settings
-from app.reader import Document, UnreadableFile, read_file
+from app.reader import MAX_PAGES, Document, UnreadableFile, read_file
+from app.suggest import Category, suggest
 
 
 class Problem(Exception):
@@ -32,6 +34,15 @@ class FileText(BaseModel):
     text: str
     """All pages that were read. Empty when there is no text, such as on an X-ray."""
     pages: list[PageText]
+
+
+class Details(BaseModel):
+    """Each one is null when the rules are not sure."""
+
+    title: str | None
+    category: Category | None
+    record_date: date | None
+    provider: str | None
 
 
 @asynccontextmanager
@@ -74,28 +85,38 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@app.post(
-    "/read",
-    dependencies=[Depends(check_key)],
-    openapi_extra={
-        "requestBody": {
-            "required": True,
-            "content": {"application/octet-stream": {"schema": {"type": "string", "format": "binary"}}},
-        }
-    },
-)
-async def read(request: Request) -> FileText:
-    """Gives the text of a PDF, JPG or PNG. The file itself is the body of the request."""
+FILE_AS_BODY = {
+    "requestBody": {
+        "required": True,
+        "content": {"application/octet-stream": {"schema": {"type": "string", "format": "binary"}}},
+    }
+}
+
+
+async def _read(request: Request, max_pages: int = MAX_PAGES) -> Document:
     content = await _body(request)
     if app.state.waiting > MAX_WAITING:
         raise Problem(503, "BUSY", "Too many files are being read. Try again in a minute.")
     app.state.waiting += 1
     try:
-        document: Document = await run_in_threadpool(read_file, content)
+        return await run_in_threadpool(read_file, content, max_pages)
     except UnreadableFile as error:
         raise Problem(415 if error.code == "WRONG_TYPE" else 422, error.code, error.message) from error
     finally:
         app.state.waiting -= 1
+
+
+@app.post("/read", dependencies=[Depends(check_key)], openapi_extra=FILE_AS_BODY)
+async def read(request: Request) -> FileText:
+    """Gives the text of a PDF, JPG or PNG. The file itself is the body of the request."""
+    document = await _read(request)
     pages = [PageText(**vars(page)) for page in document.pages]
     text = "\n\n".join(page.text for page in pages if page.text)
     return FileText(page_count=document.page_count, text=text, pages=pages)
+
+
+@app.post("/suggest", dependencies=[Depends(check_key)], openapi_extra=FILE_AS_BODY)
+async def suggest_details(request: Request) -> Details:
+    """Suggests the details of a record. Only the first page is read: they stand there, and it is quicker."""
+    document = await _read(request, max_pages=1)
+    return Details(**vars(suggest(document.pages[0].text if document.pages else "")))

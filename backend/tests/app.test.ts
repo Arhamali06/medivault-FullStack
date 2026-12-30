@@ -27,6 +27,7 @@ const appWith = (databaseUrl: string, limitRequests = false, logger: Logger = si
     database,
     storage,
     mailer: null,
+    ai: null,
     hasGoogle: false,
     frontendUrl,
     logger,

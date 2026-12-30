@@ -1,10 +1,11 @@
-"""python -m app.try_file report.pdf: shows what the service reads in a file, without starting it."""
+"""python -m app.try_file report.pdf: shows what the service reads and suggests, without starting it."""
 
 import sys
 import time
 from pathlib import Path
 
 from app.reader import UnreadableFile, read_file
+from app.suggest import suggest
 
 if __name__ == "__main__":
     if len(sys.argv) != 2 or not Path(sys.argv[1]).is_file():
@@ -20,4 +21,8 @@ if __name__ == "__main__":
         print(
             f"\n--- Page {page.number} of {document.page_count} ({how}) ---\n{page.text or '(no text found)'}"
         )
+    details = suggest(document.pages[0].text if document.pages else "")
+    print("\n--- Suggested details ---")
+    for name, value in vars(details).items():
+        print(f"{name.replace('_', ' '):12} {value or '(not sure)'}")
     print(f"\nRead in {time.perf_counter() - start:.1f} seconds.")
