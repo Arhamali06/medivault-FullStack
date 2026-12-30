@@ -1,5 +1,6 @@
 import { readEnv } from '../src/config/env.ts';
 import { mailerFrom } from '../src/lib/email.ts';
+import { codeEmail } from '../src/lib/emailTemplates.ts';
 
 /**
  * npm run setup:email sends a test email to your own address (SMTP_USER), or to another one:
@@ -12,11 +13,8 @@ if (!mailer) throw new Error('Set SMTP_USER and SMTP_PASSWORD in backend/.env fi
 if (!to) throw new Error('Say where to send it: npm run setup:email -- you@example.com');
 
 try {
-  await mailer.send({
-    to,
-    subject: 'MediVault can send emails',
-    text: 'This is a test. Sign-up codes and password links will arrive like this.',
-  });
+  // Looks exactly like a real one; the code opens nothing.
+  await mailer.send({ to, ...codeEmail('123456'), subject: 'Test: MediVault can send emails' });
   console.log(`Sent to ${to}. Look in the inbox, and in Spam.`);
 } catch (error) {
   const { code, message } = error as { code?: string; message: string };

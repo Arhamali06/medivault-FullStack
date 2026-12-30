@@ -9,7 +9,7 @@ import { inject } from 'vitest';
 import { addSampleData } from '../prisma/sampleData.ts';
 import { createApp } from '../src/app.ts';
 import { createDatabase, type Database } from '../src/lib/database.ts';
-import type { Mailer } from '../src/lib/email.ts';
+import type { Mailer, Message } from '../src/lib/email.ts';
 import { folderStorage } from '../src/lib/storage.ts';
 import { createAuth } from '../src/modules/auth/auth.ts';
 
@@ -28,12 +28,6 @@ export async function freshDatabase(): Promise<Database> {
   await client.end();
   url.pathname = `/${name}`;
   return createDatabase({ DATABASE_URL: url.toString() });
-}
-
-export interface Message {
-  to: string;
-  subject: string;
-  text: string;
 }
 
 /** The whole API with the sample clinic, a storage folder of its own and a mailbox. */

@@ -3,6 +3,7 @@ import { hashPassword, verifyPassword } from 'better-auth/crypto';
 import type { Prisma } from '../../generated/prisma/client.ts';
 import type { Signup } from '../../generated/prisma/client.ts';
 import { discardFiles, type Context } from '../../lib/context.ts';
+import { codeEmail } from '../../lib/emailTemplates.ts';
 import { HttpError, invalid } from '../../lib/httpError.ts';
 import { BUCKETS } from '../../lib/storage.ts';
 import { inTransaction, type Transaction } from '../../lib/transaction.ts';
@@ -45,11 +46,7 @@ export function requireMailer({ mailer }: Pick<Context, 'mailer'>) {
 
 async function sendCode(context: Context, email: string, code: string): Promise<void> {
   try {
-    await requireMailer(context).send({
-      to: email,
-      subject: 'Your MediVault verification code',
-      text: `Your MediVault verification code is:\n\n${code}\n\nType it on the MediVault page to finish your sign-up. It works for 10 minutes.\n\nNever share this code. If you did not sign up, ignore this email and no account will be made.`,
-    });
+    await requireMailer(context).send({ to: email, ...codeEmail(code) });
   } catch (error) {
     if (error instanceof HttpError) throw error;
     context.logger.error({ err: error }, 'A verification code was not sent');

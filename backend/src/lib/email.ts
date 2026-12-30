@@ -1,8 +1,16 @@
 import { createTransport } from 'nodemailer';
 import type { Env } from '../config/env.ts';
 
+export interface Message {
+  to: string;
+  subject: string;
+  text: string;
+  /** The same message with a design. */
+  html: string;
+}
+
 export interface Mailer {
-  send(message: { to: string; subject: string; text: string }): Promise<void>;
+  send(message: Message): Promise<void>;
 }
 
 /** Sends email through a normal mailbox, such as a Gmail account with an app password. */
@@ -26,11 +34,11 @@ export function smtpMailer(host: string, port: number, user: string, password: s
 
 /** Sends email over HTTPS with Resend, for hosting services that block the usual email ports. */
 export const resendMailer = (apiKey: string, from: string): Mailer => ({
-  async send({ to, subject, text }) {
+  async send({ to, subject, text, html }) {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from, to: [to], subject, text }),
+      body: JSON.stringify({ from, to: [to], subject, text, html }),
       signal: AbortSignal.timeout(15_000),
     });
     if (!response.ok) throw new Error(`Resend answered with status ${response.status}.`);

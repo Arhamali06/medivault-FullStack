@@ -148,6 +148,8 @@ describe('codes sent by email', () => {
     const code = codeFor(clinic, 'hash@example.com');
     const saved = await clinic.database.signup.findUniqueOrThrow({ where: { id } });
     expect(saved.codeHash).not.toContain(code);
+    const mail = clinic.mailbox.findLast(({ to }) => to === 'hash@example.com')!;
+    expect(mail.html).toContain(`<strong>${code}</strong>`);
     expect(JSON.stringify(saved.details)).not.toContain(newPatient.password);
   });
 
@@ -296,6 +298,7 @@ describe('passwords', () => {
     const mails = clinic.mailbox.filter(({ subject }) => subject.includes('password'));
     expect(mails.map(({ to }) => to)).toEqual(['hina@example.com']);
     const token = /reset-password\/([^?\s]+)/.exec(mails[0]!.text)![1];
+    expect(mails[0]!.html).toContain(`/reset-password/${token}`);
     const reset = () =>
       visitor(clinic.app).post('/api/auth/reset-password', { token, newPassword: 'Hina-pass-3' });
     await reset().expect(200);

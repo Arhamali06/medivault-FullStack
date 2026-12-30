@@ -5,6 +5,7 @@ import { prismaAdapter } from 'better-auth/adapters/prisma';
 import type { Logger } from 'pino';
 import type { Database } from '../../lib/database.ts';
 import type { Mailer } from '../../lib/email.ts';
+import { resetEmail } from '../../lib/emailTemplates.ts';
 import { Events } from '../../lib/events.ts';
 import * as rules from '../../lib/rules.ts';
 import { inTransaction } from '../../lib/transaction.ts';
@@ -49,11 +50,7 @@ export function createAuth(options: AuthOptions) {
         // Not awaited: the time it takes would tell whether an account exists.
         sendResetPassword: async ({ user, url }: { user: { email: string }; url: string }) => {
           mailer
-            .send({
-              to: user.email,
-              subject: 'Reset your MediVault password',
-              text: `Open this link within one hour to choose a new password:\n\n${url}\n\nIf you did not ask for it, ignore this email.`,
-            })
+            .send({ to: user.email, ...resetEmail(url) })
             .catch((error: unknown) => logger.error({ err: error }, 'An email was not sent'));
         },
       }),

@@ -115,7 +115,9 @@ export default function VerifyEmailPage() {
               {left > 0 ? `Send a new code in ${left}s` : 'Send a new code'}
             </Button>
           </form>
-          <p className="code-hint">The code works for 10 minutes. Don’t see it? Check your spam folder.</p>
+          <p className="code-hint">
+            The code works for 10 minutes. Don’t see the email? <strong>Look in your Spam folder</strong> and mark it as “Not spam”.
+          </p>
           <div className="rule-line" />
           <p className="mv-card__foot">
             Wrong email address? <Link to={signup.role === 'doctor' ? AUTH_ROUTES.signupDoctor : AUTH_ROUTES.signupPatient} className="link">Sign up again</Link>
