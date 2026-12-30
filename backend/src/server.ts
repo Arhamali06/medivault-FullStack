@@ -1,16 +1,19 @@
 import { createApp } from './app.ts';
 import { readEnv } from './config/env.ts';
 import { createDatabase } from './lib/database.ts';
-import { resendMailer } from './lib/email.ts';
+import { mailerFrom } from './lib/email.ts';
 import { createLogger } from './lib/logger.ts';
 import { folderStorage, supabaseStorage } from './lib/storage.ts';
+import { removeOldSignups } from './modules/applications/signup.service.ts';
 import { createAuth } from './modules/auth/auth.ts';
 
 const env = readEnv();
 const logger = createLogger();
 const database = createDatabase(env);
-const mailer =
-  env.RESEND_API_KEY && env.EMAIL_FROM ? resendMailer(env.RESEND_API_KEY, env.EMAIL_FROM) : null;
+const mailer = mailerFrom(env);
+if (!mailer) {
+  logger.warn('Email is not set up in .env, so nobody can sign up or reset a password.');
+}
 const useSupabase = env.SUPABASE_URL && env.SUPABASE_SECRET_KEY;
 const storage = useSupabase
   ? supabaseStorage(env.SUPABASE_URL!, env.SUPABASE_SECRET_KEY!)
@@ -33,6 +36,7 @@ const app = createApp({
   auth,
   database,
   storage,
+  mailer,
   logger,
   frontendUrl: env.FRONTEND_URL,
   limitRequests: true,
@@ -42,6 +46,15 @@ const server = app.listen(env.PORT, (error) => {
   if (error) throw error;
   logger.info(`MediVault API is running on http://localhost:${env.PORT}`);
 });
+
+/** Sign-ups whose code was never typed do not stay. */
+const cleanUp = (): void => {
+  removeOldSignups({ database, storage, logger }).catch((error: unknown) =>
+    logger.error({ err: error }, 'Old sign-ups were not deleted'),
+  );
+};
+cleanUp();
+setInterval(cleanUp, 3_600_000).unref();
 
 /** Lets running requests finish before the process ends. */
 function shutDown(): void {

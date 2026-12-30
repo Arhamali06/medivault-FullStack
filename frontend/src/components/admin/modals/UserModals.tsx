@@ -156,11 +156,12 @@ function ContactModal(props: {
       {label}
       <input
         type={type}
-        value={form[key] ?? ''}
+        value={key === 'phone' ? rule.formatPhone(form.phone) : (form[key] ?? '')}
         maxLength={120}
         disabled={key === 'email' && props.fixedEmail}
         onChange={(event) => {
-          setForm({ ...form, [key]: event.target.value });
+          const { value } = event.target;
+          setForm({ ...form, [key]: key === 'phone' ? rule.formatPhone(value) : value });
           setError('');
         }}
       />
@@ -224,7 +225,7 @@ export function AdminProfileModal() {
         const problem =
           rule.fullName(name) ??
           rule.phone(phone) ??
-          (await saveProfile({ name: name.trim(), phone: phone.trim() }));
+          (await saveProfile({ name: name.trim(), phone: rule.cleanPhone(phone) }));
         if (!problem) notify('Profile updated.');
         return problem;
       }}

@@ -25,7 +25,7 @@ Two terminals. This uses a temporary database with sample data, which is deleted
 cd backend
 npm install
 npm run db:generate
-npm run dev:local  # prints the password of the test administrator
+npm run dev:local  # prints the password of the test administrator, and every email instead of sending it
 ```
 
 ```bash

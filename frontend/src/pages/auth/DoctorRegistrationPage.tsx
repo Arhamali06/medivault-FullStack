@@ -18,9 +18,9 @@ import { useAuth } from '../../hooks/useAuth';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useForm } from '../../hooks/useForm';
 import { AUTH_ROUTES } from '../../routes/paths';
-import type { DoctorPendingState, DoctorValues } from '../../types/auth';
+import type { DoctorValues } from '../../types/auth';
 import { validateDoctor } from '../../utils/validation/authValidation';
-import { formatCnic } from '../../utils/validation/rules';
+import { formatCnic, formatPhone } from '../../utils/validation/rules';
 
 const INITIAL: DoctorValues = {
   fullName: '', cnic: '', dateOfBirth: '', gender: '', phone: '', city: '', photo: null,
@@ -38,9 +38,8 @@ export default function DoctorRegistrationPage() {
     initialValues: INITIAL,
     validate: validateDoctor,
     onSubmit: async (values) => {
-      const result = await registerDoctor(values);
-      const state: DoctorPendingState = { email: result.email, notice: result.message };
-      navigate(AUTH_ROUTES.doctorPending, { replace: true, state });
+      await registerDoctor(values);
+      navigate(AUTH_ROUTES.verifyEmail, { replace: true });
     },
   });
 
@@ -55,7 +54,7 @@ export default function DoctorRegistrationPage() {
           <TextField {...form.field('cnic')} onChange={(e) => form.setValue('cnic', formatCnic(e.target.value))} label="CNIC Number" icon="idCard" required placeholder="34201-1234567-1" inputMode="numeric" autoComplete="off" />
           <TextField {...form.field('dateOfBirth')} type="date" label="Date of Birth" icon="calendar" required autoComplete="bday" />
           <SelectField {...form.field('gender')} label="Gender" icon="gender" required placeholder="Select gender" options={GENDERS} />
-          <TextField {...form.field('phone')} type="tel" label="Phone Number" icon="phone" required placeholder="+92 300 1234567" autoComplete="tel" />
+          <TextField {...form.field('phone')} value={formatPhone(form.values.phone)} onChange={(e) => form.setValue('phone', formatPhone(e.target.value))} type="tel" label="Phone Number" icon="phone" required placeholder="+92 300 1234567" autoComplete="tel" />
           <TextField {...form.field('city')} label="City" icon="pin" required placeholder="e.g. Gujrat" autoComplete="address-level2" />
           <div className="span-2">
             <FileField {...form.file('photo')} label="Profile Photo" hint="Optional, shown to patients" icon="camera" accept="image/jpeg,image/png" />
@@ -107,8 +106,8 @@ export default function DoctorRegistrationPage() {
             I agree to the <LegalLink kind="terms">Terms and Conditions</LegalLink> and <LegalLink kind="privacy">Privacy Policy</LegalLink>
           </Checkbox>
           <Alert tone="info">
-            Our administration team checks your details and documents. You can open the Doctor Dashboard after your
-            account is approved.
+            We email you a code to verify your address. Then our administration team checks your details and documents.
+            You can open the Doctor Dashboard after your account is approved.
           </Alert>
         </>
       ),

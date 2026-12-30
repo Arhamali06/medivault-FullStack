@@ -65,6 +65,7 @@ const app = createApp({
   database,
   logger,
   storage: folderStorage(join(folder, 'files')),
+  mailer,
   frontendUrl: FRONTEND,
   limitRequests: false,
 });

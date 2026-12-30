@@ -48,7 +48,7 @@ export function ProfileModal() {
       experience: Number(form.experience),
       about: form.about.trim(),
       email: form.email.trim(),
-      phone: form.phone.trim(),
+      phone: rule.cleanPhone(form.phone),
       address: form.address.trim(),
       hospital: form.hospital.trim(),
     });
@@ -65,9 +65,11 @@ export function ProfileModal() {
       {label}
       <input
         type={type}
-        value={form[key]}
+        value={key === 'phone' ? rule.formatPhone(form.phone) : form[key]}
         disabled={key === 'email'}
-        onChange={(event) => set({ [key]: event.target.value })}
+        onChange={({ target: { value } }) =>
+          set({ [key]: key === 'phone' ? rule.formatPhone(value) : value })
+        }
       />
     </label>
   );

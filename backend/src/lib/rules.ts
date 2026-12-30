@@ -16,12 +16,15 @@ export const email = requiredText('Email address')
 export const fullName = requiredText('Full name', 100)
   .min(2, 'Full name must be at least 2 characters')
   .regex(/^[\p{L}][\p{L}\s.'-]*$/u, 'Full name can only contain letters and spaces');
+/** A Pakistani mobile number, always saved as +92 315 1234567 however it was typed. */
 export const phone = requiredText('Phone number', 30)
-  .regex(/^\+?[\d\s()-]+$/, 'Phone number can only contain digits, spaces and +')
-  .refine((value) => {
-    const digits = value.replace(/\D/g, '').length;
-    return digits >= 10 && digits <= 15;
-  }, 'Enter a valid phone number (10–15 digits)');
+  .transform((value) =>
+    value.replace(/[\s()-]/g, '').replace(/^(?:\+92|0092|92|0)?(3\d{2})(\d{7})$/, '+92 $1 $2'),
+  )
+  .refine(
+    (value) => /^\+92 3\d{2} \d{7}$/.test(value),
+    'Enter a mobile number such as +92 315 1234567',
+  );
 export const password = z
   .string('Password is required')
   .min(8, 'Password must be at least 8 characters')

@@ -18,7 +18,8 @@
     "db:seed": "tsx prisma/seed.ts",
     "dev:local": "tsx scripts/localServer.ts",
     "setup:secret": "tsx scripts/setupSecret.ts",
-    "setup:storage": "tsx scripts/setupStorage.ts"
+    "setup:storage": "tsx scripts/setupStorage.ts",
+    "setup:email": "tsx scripts/setupEmail.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
@@ -31,6 +32,7 @@
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
     "multer": "^2.5.0",
+    "nodemailer": "^11.4.1",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",

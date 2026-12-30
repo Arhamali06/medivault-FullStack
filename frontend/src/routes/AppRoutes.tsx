@@ -19,6 +19,7 @@ import LoginPage from '../pages/auth/LoginPage';
 import PatientRegistrationPage from '../pages/auth/PatientRegistrationPage';
 import ResetPasswordPage from '../pages/auth/ResetPasswordPage';
 import RoleSelectionPage from '../pages/auth/RoleSelectionPage';
+import VerifyEmailPage from '../pages/auth/VerifyEmailPage';
 import DoctorAppointmentsPage from '../pages/doctor/Appointments/AppointmentsPage';
 import DoctorAssistantPage from '../pages/doctor/AiAssistant/AiAssistantPage';
 import DoctorOverviewPage from '../pages/doctor/Overview/OverviewPage';
@@ -55,6 +56,7 @@ export default function AppRoutes() {
         <Route path={AUTH_ROUTES.signup} element={<RoleSelectionPage />} />
         <Route path={AUTH_ROUTES.signupPatient} element={<PatientRegistrationPage />} />
         <Route path={AUTH_ROUTES.signupDoctor} element={<DoctorRegistrationPage />} />
+        <Route path={AUTH_ROUTES.verifyEmail} element={<VerifyEmailPage />} />
         <Route path={AUTH_ROUTES.forgotPassword} element={<ForgotPasswordPage />} />
         <Route path={AUTH_ROUTES.resetPassword} element={<ResetPasswordPage />} />
         <Route path={AUTH_ROUTES.doctorPending} element={<DoctorPendingPage />} />

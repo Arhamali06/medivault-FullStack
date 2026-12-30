@@ -1,10 +1,7 @@
-import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../../layouts/AuthLayout';
 import LegalLink from '../../components/auth/LegalLink';
-import StatusPanel from '../../components/auth/StatusPanel';
 import SteppedForm, { type FormStep } from '../../components/auth/SteppedForm';
-import Button from '../../components/auth/ui/Button';
 import Checkbox from '../../components/auth/ui/Checkbox';
 import Icon from '../../components/auth/ui/Icon';
 import PasswordField from '../../components/auth/ui/PasswordField';
@@ -18,8 +15,9 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useForm } from '../../hooks/useForm';
 import { AUTH_ROUTES } from '../../routes/paths';
 import { todayKey } from '../../utils/dates';
-import type { PatientValues, RegistrationResult } from '../../types/auth';
+import type { PatientValues } from '../../types/auth';
 import { validatePatient } from '../../utils/validation/authValidation';
+import { formatPhone } from '../../utils/validation/rules';
 
 const INITIAL: PatientValues = {
   fullName: '', email: '', phone: '', dateOfBirth: '', gender: '', bloodGroup: '',
@@ -30,14 +28,14 @@ export default function PatientRegistrationPage() {
   useDocumentTitle('Patient Registration');
   const { registerPatient } = useAuth();
   const navigate = useNavigate();
-  const [result, setResult] = useState<RegistrationResult | null>(null);
   const today = todayKey();
 
   const form = useForm<PatientValues>({
     initialValues: INITIAL,
     validate: validatePatient,
     onSubmit: async (values) => {
-      setResult(await registerPatient(values));
+      await registerPatient(values);
+      navigate(AUTH_ROUTES.verifyEmail, { replace: true });
     },
   });
 
@@ -60,7 +58,7 @@ export default function PatientRegistrationPage() {
       fields: ['phone', 'bloodGroup', 'address'],
       content: (
         <div className="form__grid">
-          <TextField {...form.field('phone')} type="tel" label="Phone Number" icon="phone" required placeholder="+92 300 1234567" autoComplete="tel" />
+          <TextField {...form.field('phone')} value={formatPhone(form.values.phone)} onChange={(e) => form.setValue('phone', formatPhone(e.target.value))} type="tel" label="Phone Number" icon="phone" required placeholder="+92 300 1234567" autoComplete="tel" />
           <SelectField {...form.field('bloodGroup')} label="Blood Group" icon="drop" placeholder="Select blood group" options={BLOOD_GROUPS} />
           <TextField {...form.field('address')} className="span-2" label="Address" icon="pin" placeholder="Enter your address (optional)" autoComplete="street-address" />
         </div>
@@ -91,27 +89,12 @@ export default function PatientRegistrationPage() {
       wide showBack title="Create Your" accent="Patient Account" art={illustrations.clipboard} artWidth={470}
       lead="Take control of your healthcare journey with MediVault."
     >
-      {result ? (
-        <StatusPanel
-          icon="check" title="Your account is ready"
-          actions={
-            <Button type="button" onClick={() => navigate(AUTH_ROUTES.login)}>
-              Continue to Sign In
-            </Button>
-          }
-        >
-          Welcome to MediVault! Your account <strong>{result.email}</strong> was created. {result.message}
-        </StatusPanel>
-      ) : (
-        <>
-          <SteppedForm
-            form={form} steps={steps} badge={<Icon name="user" size={34} />} title="Patient Registration"
-            submitLabel="Create Account" submittingLabel="Creating account…"
-          />
-          <div className="rule-line" />
-          <p className="mv-card__foot">Already have an account? <Link to={AUTH_ROUTES.login} className="link">Sign In</Link></p>
-        </>
-      )}
+      <SteppedForm
+        form={form} steps={steps} badge={<Icon name="user" size={34} />} title="Patient Registration"
+        submitLabel="Create Account" submittingLabel="Sending the code…"
+      />
+      <div className="rule-line" />
+      <p className="mv-card__foot">Already have an account? <Link to={AUTH_ROUTES.login} className="link">Sign In</Link></p>
     </AuthLayout>
   );
 }

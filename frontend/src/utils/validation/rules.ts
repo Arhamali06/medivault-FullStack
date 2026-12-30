@@ -21,11 +21,27 @@ export function fullName(value: string): Rule {
   return /^[\p{L}][\p{L}\s.'-]*$/u.test(v) ? undefined : 'Full name can only contain letters and spaces';
 }
 
+/** The part after +92, however the number was typed or pasted: 0315…, 92315…, 0092315… or +92 315…. */
+function mobileDigits(value: string): string {
+  // Deleting into the fixed "+92" must not turn its rest into part of the number.
+  const rest = value.includes('+92') ? value.replace('+92', '') : value.replace(/^\s*\+9?2?/, '');
+  return rest.replace(/\D/g, '').replace(/^(0|92)+/, '').slice(0, 10);
+}
+
+/** Writes a Pakistani mobile number while it is typed: +92 315 4912310. The "+92 " is always there. */
+export function formatPhone(value: string): string {
+  const digits = mobileDigits(value);
+  return `+92 ${[digits.slice(0, 3), digits.slice(3)].filter(Boolean).join(' ')}`;
+}
+
+/** The number to save; empty when nothing was typed after +92. */
+export const cleanPhone = (value: string): string => (mobileDigits(value) ? formatPhone(value) : '');
+
 export function phone(value: string): Rule {
-  if (!value.trim()) return 'Phone number is required';
-  if (!/^\+?[\d\s()-]+$/.test(value.trim())) return 'Phone number can only contain digits, spaces and +';
-  const digits = value.replace(/\D/g, '').length;
-  return digits >= 10 && digits <= 15 ? undefined : 'Enter a valid phone number (10–15 digits)';
+  const digits = mobileDigits(value);
+  if (!digits) return 'Phone number is required';
+  if (!digits.startsWith('3')) return 'A mobile number starts with 3 after +92, such as +92 315 1234567';
+  return digits.length === 10 ? undefined : 'Enter all 10 digits after +92, such as +92 315 1234567';
 }
 
 export function password(value: string): Rule {

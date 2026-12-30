@@ -21,7 +21,15 @@ const appWith = (databaseUrl: string, limitRequests = false, logger: Logger = si
     isProduction: false,
   });
   const storage = folderStorage('.unused');
-  const app = createApp({ auth, database, storage, frontendUrl, logger, limitRequests });
+  const app = createApp({
+    auth,
+    database,
+    storage,
+    mailer: null,
+    frontendUrl,
+    logger,
+    limitRequests,
+  });
   return { app, database };
 };
 const { app, database } = appWith(inject('databaseUrl'));

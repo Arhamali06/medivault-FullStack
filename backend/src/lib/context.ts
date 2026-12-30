@@ -1,6 +1,7 @@
 import type { Logger } from 'pino';
 import type { Access } from '../middleware/access.ts';
 import type { Database } from './database.ts';
+import type { Mailer } from './email.ts';
 import type { Bucket, FileStorage } from './storage.ts';
 
 /** What the modules need to do their work. */
@@ -9,6 +10,8 @@ export interface Context {
   storage: FileStorage;
   access: Access;
   logger: Logger;
+  /** Null = email is not set up, so nobody can sign up. */
+  mailer: Mailer | null;
 }
 
 /**

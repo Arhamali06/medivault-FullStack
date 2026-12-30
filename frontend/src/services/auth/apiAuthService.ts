@@ -1,10 +1,11 @@
 import { DOCUMENTS } from '../../config/doctorDocuments';
-import type { DoctorCorrection, DocumentValues, User } from '../../types/auth';
+import type { DoctorCorrection, DocumentValues, SignupRole, User } from '../../types/auth';
 import { resizePhoto } from '../../utils/resizePhoto';
 import { ApiError, request, type RequestOptions } from '../api';
 import { AuthError, type AuthErrorCode } from './authError';
 import type { AuthService } from './authService';
 import { getRememberedEmail, setRememberedEmail } from './rememberedEmail';
+import { getWaitingSignup, setWaitingSignup } from './waitingSignup';
 
 interface Me {
   user: User;
@@ -27,6 +28,7 @@ const KNOWN: Record<string, { code: AuthErrorCode; message?: string }> = {
     message: 'This link has expired or was already used. Ask for a new one.',
   },
   ACCOUNT_BLOCKED: { code: 'ACCOUNT_BLOCKED' },
+  SIGNUP_GONE: { code: 'SIGNUP_GONE' },
 };
 
 /** Asks the server; what goes wrong becomes an AuthError, which the forms understand. */
@@ -37,7 +39,7 @@ async function ask<T = unknown>(path: string, options?: RequestOptions): Promise
     if (!(error instanceof ApiError)) throw error;
     const known = KNOWN[error.code];
     const message =
-      error.status === 429
+      error.status === 429 && error.code === 'UNKNOWN'
         ? 'Too many attempts. Wait a few minutes and try again.'
         : (known?.message ?? error.message);
     throw new AuthError(known?.code ?? 'UNKNOWN', message, error.fields);
@@ -51,6 +53,21 @@ function addDocuments(form: FormData, values: DocumentValues): void {
     const file = values[field];
     if (file) form.append(field, file);
   });
+}
+
+async function startSignup(role: SignupRole, body: object): Promise<void> {
+  const { id, email } = await post<{ id: string; email: string }>(`/register/${role}`, body);
+  setWaitingSignup({ id, email, role, sentAt: Date.now() });
+}
+
+/** Asks something about the waiting sign-up, and forgets it when the server does not know it any more. */
+async function askAboutSignup(path: string, body: object = {}): Promise<void> {
+  try {
+    await post(path, { id: getWaitingSignup()?.id ?? '-', ...body });
+  } catch (error) {
+    if (error instanceof AuthError && error.code === 'SIGNUP_GONE') setWaitingSignup(null);
+    throw error;
+  }
 }
 
 /** What a doctor has to send again. Known after they signed in; forgotten on a reload. */
@@ -98,12 +115,7 @@ export const apiAuthService: AuthService = {
   },
 
   async registerPatient({ confirmPassword: _, ...values }) {
-    await post('/register/patient', values);
-    return {
-      accountCreated: true,
-      email: values.email.trim(),
-      message: 'You can now sign in with your email and password.',
-    };
+    await startSignup('patient', values);
   },
 
   async registerDoctor(values) {
@@ -121,13 +133,26 @@ export const apiAuthService: AuthService = {
     });
     form.append('photo', photo);
     addDocuments(form, values);
-    await post('/register/doctor', form);
-    return {
-      accountCreated: true,
-      email: values.email.trim(),
-      message:
-        'Your application and documents were sent to the administrator. You can sign in once it is approved.',
-    };
+    await startSignup('doctor', form);
+  },
+
+  getWaitingSignup,
+
+  async verifyEmail(code) {
+    try {
+      await askAboutSignup('/register/code', { code });
+    } catch (error) {
+      // A field of the sign-up form, such as an email that got an account meanwhile, is not on this page.
+      if (!(error instanceof AuthError) || error.fieldErrors.code) throw error;
+      throw new AuthError(error.code, error.message);
+    }
+    setWaitingSignup(null);
+  },
+
+  async resendCode() {
+    await askAboutSignup('/register/code/resend');
+    const waiting = getWaitingSignup();
+    if (waiting) setWaitingSignup({ ...waiting, sentAt: Date.now() });
   },
 
   async requestPasswordReset(email) {

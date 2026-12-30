@@ -16,6 +16,11 @@ const schema = z
     BETTER_AUTH_SECRET: z.string().min(32, 'must have at least 32 characters'),
     SUPABASE_URL: optional(z.url()),
     SUPABASE_SECRET_KEY: optional(z.string().min(20)),
+    SMTP_HOST: z.preprocess((value) => value || undefined, z.string().default('smtp.gmail.com')),
+    SMTP_PORT: z.preprocess((value) => value || undefined, z.coerce.number().int().default(465)),
+    SMTP_USER: optional(z.email()),
+    // Google shows an app password in groups of four letters; the spaces do not belong to it.
+    SMTP_PASSWORD: optional(z.string().transform((value) => value.replace(/\s/g, ''))),
     RESEND_API_KEY: optional(z.string().min(10)),
     EMAIL_FROM: optional(z.string().min(3)),
   })
@@ -30,6 +35,10 @@ const schema = z
   .refine((env) => Boolean(env.RESEND_API_KEY) === Boolean(env.EMAIL_FROM), {
     path: ['EMAIL_FROM'],
     message: 'set it together with RESEND_API_KEY',
+  })
+  .refine((env) => Boolean(env.SMTP_USER) === Boolean(env.SMTP_PASSWORD), {
+    path: ['SMTP_PASSWORD'],
+    message: 'set it together with SMTP_USER',
   })
   .transform((env) => ({ ...env, API_URL: env.API_URL ?? `http://localhost:${env.PORT}` }));
 

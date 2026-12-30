@@ -7,12 +7,17 @@ import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import type { Context } from './lib/context.ts';
 import type { Database } from './lib/database.ts';
+import type { Mailer } from './lib/email.ts';
 import { HttpError } from './lib/httpError.ts';
 import type { FileStorage } from './lib/storage.ts';
 import { createAccess, sameOrigin } from './middleware/access.ts';
 import { errorHandler, notFound } from './middleware/errors.ts';
 import { accountRoutes, applicationRoutes } from './modules/admin/admin.routes.ts';
-import { ownApplication, registration } from './modules/applications/applications.routes.ts';
+import {
+  ownApplication,
+  registration,
+  signupCode,
+} from './modules/applications/applications.routes.ts';
 import {
   doctorAppointments,
   patientAppointments,
@@ -36,6 +41,7 @@ export interface AppOptions {
   auth: Auth;
   database: Database;
   storage: FileStorage;
+  mailer: Mailer | null;
   frontendUrl: string;
   logger: Logger;
   limitRequests: boolean;
@@ -43,9 +49,9 @@ export interface AppOptions {
 
 /** Builds the API without starting it, so tests can use it with their own database. */
 export function createApp(options: AppOptions): Express {
-  const { auth, database, storage, frontendUrl, logger, limitRequests } = options;
+  const { auth, database, storage, mailer, frontendUrl, logger, limitRequests } = options;
   const access = createAccess(auth, database);
-  const context: Context = { database, storage, access, logger };
+  const context: Context = { database, storage, access, logger, mailer };
   const limit = (minutes: number, max: number) =>
     rateLimit({
       windowMs: minutes * 60_000,
@@ -92,6 +98,7 @@ export function createApp(options: AppOptions): Express {
   app.all('/api/auth/*splat', toNodeHandler(auth)); // reads the request itself, so before json()
   app.use(express.json({ limit: '300kb' }));
 
+  app.use('/api/register/code', limit(15, 40), signupCode(context));
   app.use('/api/register', limit(60, 10), registration(context));
   app.use('/api/me', access.signedIn, me());
   app.use('/api/application', access.signedIn, ownApplication(context));

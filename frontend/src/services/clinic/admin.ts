@@ -43,7 +43,8 @@ export interface UserDetails {
 export async function editUser(id: string, details: UserDetails): Promise<string | null> {
   const problem =
     rule.fullName(details.name) ?? rule.email(details.email) ?? rule.phone(details.phone);
-  return problem ?? act(`/admin/accounts/${id}`, { method: 'PATCH', body: details });
+  const body = { ...details, phone: rule.cleanPhone(details.phone) };
+  return problem ?? act(`/admin/accounts/${id}`, { method: 'PATCH', body });
 }
 
 /* ---- Doctor verification ---- */

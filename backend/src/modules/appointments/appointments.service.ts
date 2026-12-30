@@ -5,7 +5,13 @@ import { Events } from '../../lib/events.ts';
 import { missing, refuse } from '../../lib/httpError.ts';
 import { VISIT_STATUS } from '../../lib/labels.ts';
 import { dateKeyFromToday, dateKeyOf, formatMoment, todayKey, visitTimes } from '../../lib/time.ts';
-import { inTransaction, lockPatient, violates, type Transaction } from '../../lib/transaction.ts';
+import {
+  inTransaction,
+  lockDoctor,
+  lockPatient,
+  violates,
+  type Transaction,
+} from '../../lib/transaction.ts';
 import type { CurrentUser } from '../../middleware/access.ts';
 import {
   HOLDS_SLOT,
@@ -83,6 +89,7 @@ export function requestAppointment(
   return explained(TAKEN, BUSY, () =>
     inTransaction(database, async (tx) => {
       await lockPatient(tx, patient.id);
+      await lockDoctor(tx, doctorId); // two patients who choose the same time wait for each other
       const doctor = await doctorWithHours(tx, doctorId);
       if (!doctor || doctor.verification !== 'VERIFIED' || doctor.user.banned) {
         throw refuse('This doctor cannot be booked.');
@@ -298,6 +305,7 @@ async function freeTime(
   time: string,
   exceptId?: string,
 ) {
+  await lockDoctor(tx, doctorId);
   const doctor = await doctorWithHours(tx, doctorId);
   if (!doctor) throw missing('This account no longer exists.');
   const closed = closedReason(doctor, date);

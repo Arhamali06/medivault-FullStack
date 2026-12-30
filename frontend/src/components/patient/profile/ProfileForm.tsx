@@ -40,7 +40,7 @@ export function ProfileForm({ autoFocus, onDone, onCancel }: ProfileFormProps) {
     // Same rules as sign-up, except that phone and date of birth may be left empty here.
     const problem =
       rule.fullName(fullName) ??
-      (form.phone.trim() ? rule.phone(form.phone) : undefined) ??
+      (rule.cleanPhone(form.phone) ? rule.phone(form.phone) : undefined) ??
       (form.dateOfBirth ? rule.dateOfBirth(form.dateOfBirth) : undefined);
     if (problem) {
       setError(problem);
@@ -50,7 +50,7 @@ export function ProfileForm({ autoFocus, onDone, onCancel }: ProfileFormProps) {
       ...form,
       fullName,
       displayName: form.displayName.trim() === profile.fullName ? '' : form.displayName.trim(),
-      phone: form.phone.trim(),
+      phone: rule.cleanPhone(form.phone),
       address: form.address.trim(),
     };
     const refused = await saveProfile(saved);
@@ -109,8 +109,8 @@ export function ProfileForm({ autoFocus, onDone, onCancel }: ProfileFormProps) {
             <small>Phone Number</small>
             <input
               type="tel"
-              value={form.phone}
-              onChange={(event) => update('phone', event.target.value)}
+              value={rule.formatPhone(form.phone)}
+              onChange={(event) => update('phone', rule.formatPhone(event.target.value))}
             />
           </span>
         </label>

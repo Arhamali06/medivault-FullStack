@@ -51,7 +51,7 @@ export default function SettingsPage() {
       setEmergencyError(problem);
       return;
     }
-    const refused = await storeEmergency(emergency.name.trim(), emergency.phone.trim());
+    const refused = await storeEmergency(emergency.name.trim(), rule.cleanPhone(emergency.phone));
     if (!refused) notify('Emergency contact saved.');
   };
   const password = usePasswordChange(() =>
@@ -164,8 +164,10 @@ export default function SettingsPage() {
                   <small>Contact Phone</small>
                   <input
                     type="tel"
-                    value={emergency.phone}
-                    onChange={(event) => editEmergency({ phone: event.target.value })}
+                    value={rule.formatPhone(emergency.phone)}
+                    onChange={(event) =>
+                      editEmergency({ phone: rule.formatPhone(event.target.value) })
+                    }
                   />
                 </span>
               </label>

@@ -24,3 +24,9 @@
 /* A short wait shows nothing, so the message does not flash. */
 .crash[role='status'] p { animation: status-in .3s .7s ease backwards; }
 @keyframes status-in { from { opacity: 0; } }
+
+/* The code from the email (pages/auth/VerifyEmailPage.tsx). */
+.code-email { display: block; color: var(--mv-ink); overflow-wrap: anywhere; }
+.code-field .field__input { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.4em; text-indent: 0.4em; text-align: center; }
+.code-field .field__input::placeholder { opacity: 0.35; }
+.code-hint { margin: 16px 0 0; font-size: 0.9rem; line-height: 1.5; text-align: center; color: var(--mv-ink-soft); }

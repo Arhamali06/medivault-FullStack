@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { hashPassword } from 'better-auth/crypto';
 import { z } from 'zod';
+import type { Signup } from '../../generated/prisma/client.ts';
 import type { DocumentKind } from '../../generated/prisma/enums.ts';
 import { discardFiles, type Context } from '../../lib/context.ts';
 import { Events } from '../../lib/events.ts';
@@ -12,6 +13,7 @@ import { BUCKETS } from '../../lib/storage.ts';
 import { dateKeyFromToday, toDay, todayKey } from '../../lib/time.ts';
 import { inTransaction, lockDoctor, violates, type Transaction } from '../../lib/transaction.ts';
 import type { CurrentUser } from '../../middleware/access.ts';
+import { confirmSignup, requireMailer, startSignup } from './signup.service.ts';
 
 /** Signing up, and the documents a doctor hands in to be verified. */
 
@@ -106,21 +108,43 @@ export const doctorBody = z.object({
   hospital: rules.text('Hospital', 200),
 });
 
+const TAKEN = {
+  email: 'An account with this email already exists',
+  cnic: 'A doctor with this CNIC is already registered',
+  licenseNumber: 'A doctor with this PMDC number is already registered',
+};
+const taken = (field: keyof typeof TAKEN) => refuse(`${TAKEN[field]}.`, { [field]: TAKEN[field] });
+
 /** Which column another account already uses, as a message for that field of the form. */
 function explainDuplicate(error: unknown): never {
-  if (violates(error, 'User_email') || violates(error, '"email"')) {
-    const message = 'An account with this email already exists';
-    throw refuse(`${message}.`, { email: message });
-  }
-  if (violates(error, 'DoctorApplication_cnic') || violates(error, '"cnic"')) {
-    const message = 'A doctor with this CNIC is already registered';
-    throw refuse(message, { cnic: message });
-  }
-  if (violates(error, 'Doctor_licenseNumber')) {
-    const message = 'A doctor with this PMDC number is already registered';
-    throw refuse(message, { licenseNumber: message });
-  }
+  if (violates(error, 'User_email') || violates(error, '"email"')) throw taken('email');
+  if (violates(error, 'DoctorApplication_cnic') || violates(error, '"cnic"')) throw taken('cnic');
+  if (violates(error, 'Doctor_licenseNumber')) throw taken('licenseNumber');
   throw error;
+}
+
+/** Tells it before a code is sent. The unique columns decide again when the account is made. */
+async function refuseTaken(
+  { database }: Context,
+  input: { email: string; cnic?: string; licenseNumber?: string },
+): Promise<void> {
+  const { email, cnic = '', licenseNumber = '' } = input;
+  const [found] = await database.$queryRaw<[Record<keyof typeof TAKEN, boolean>]>`
+    SELECT
+      EXISTS (SELECT 1 FROM "User" WHERE lower("email") = lower(${email})) AS "email",
+      EXISTS (
+        SELECT 1 FROM "DoctorApplication"
+        WHERE regexp_replace("cnic", '[^0-9]', '', 'g') = ${cnic.replace(/\D/g, '')}
+      ) AS "cnic",
+      EXISTS (
+        SELECT 1 FROM "Doctor"
+        WHERE lower(regexp_replace("licenseNumber", '[^A-Za-z0-9]', '', 'g'))
+          = ${licenseNumber.replace(/[^A-Za-z0-9]/g, '').toLowerCase()}
+      ) AS "licenseNumber"`;
+  const field = (['email', 'cnic', 'licenseNumber'] as const).find(
+    (name) => found[name] && input[name],
+  );
+  if (field) throw taken(field);
 }
 
 /** The account and its password. Only the hash of the password is stored. */
@@ -137,7 +161,8 @@ async function createUser(
   },
   passwordHash: string,
 ): Promise<void> {
-  await tx.user.create({ data: user });
+  // The person typed the code that was sent to this address.
+  await tx.user.create({ data: { ...user, emailVerified: true } });
   await tx.account.create({
     data: {
       userId: user.id,
@@ -148,23 +173,43 @@ async function createUser(
   });
 }
 
+type PatientDetails = Omit<z.infer<typeof patientBody>, 'password' | 'acceptTerms'>;
+type DoctorDetails = Omit<z.infer<typeof doctorBody>, 'password' | 'acceptTerms'>;
+
+/** What the browser needs to send the code. The id is only known to the person who signed up. */
+export interface Waiting {
+  id: string;
+  email: string;
+}
+
 export async function registerPatient(
-  { database }: Context,
+  context: Context,
   input: z.infer<typeof patientBody>,
-): Promise<void> {
+): Promise<Waiting> {
+  requireMailer(context);
+  await refuseTaken(context, input);
+  const { password, acceptTerms: _, ...details } = input;
   const id = randomUUID();
-  const passwordHash = await hashPassword(input.password);
+  const { email } = details;
+  const passwordHash = await hashPassword(password);
+  await startSignup(context, { id, role: 'patient', email, passwordHash, details, documents: [] });
+  return { id, email };
+}
+
+async function createPatient(
+  tx: Transaction,
+  { id, passwordHash, details }: Signup,
+): Promise<void> {
+  const input = details as unknown as PatientDetails;
   const { fullName: name, email, phone, address, gender, bloodGroup, dateOfBirth } = input;
-  await inTransaction(database, async (tx) => {
-    await createUser(tx, { id, role: 'patient', name, email, phone, address }, passwordHash);
-    await tx.patient.create({
-      data: { id, gender, bloodGroup, dateOfBirth: toDay(dateOfBirth) },
-    });
-    await new Events()
-      .audit('PATIENT_REGISTERED', `${name} joined MediVault.`, id)
-      .adminNotice('USER', 'New patient registration', `${name} created a patient account.`, id)
-      .save(tx);
-  }).catch(explainDuplicate);
+  await createUser(tx, { id, role: 'patient', name, email, phone, address }, passwordHash);
+  await tx.patient.create({
+    data: { id, gender, bloodGroup, dateOfBirth: toDay(dateOfBirth) },
+  });
+  await new Events()
+    .audit('PATIENT_REGISTERED', `${name} joined MediVault.`, id)
+    .adminNotice('USER', 'New patient registration', `${name} created a patient account.`, id)
+    .save(tx);
 }
 
 type Uploads = Record<string, Express.Multer.File[] | undefined>;
@@ -196,8 +241,7 @@ function readDocuments(doctorId: string, uploads: Uploads, needed: DocumentKind[
   return documents;
 }
 
-const documentRow = (applicationId: string, { kind, file, storageKey }: Document) => ({
-  applicationId,
+const documentRow = ({ kind, file, storageKey }: Document) => ({
   kind,
   storageKey,
   fileName: file.name,
@@ -232,66 +276,100 @@ const defaultHours = (doctorId: string) =>
     { doctorId, weekday, fromMinute: 840, toMinute: 1020 },
   ]);
 
-/** The doctor starts as pending: hidden from patients until an administrator decides. */
 export async function registerDoctor(
   context: Context,
   input: z.infer<typeof doctorBody>,
   uploads: Uploads,
-): Promise<void> {
-  const { database } = context;
+): Promise<Waiting> {
+  requireMailer(context);
   const id = randomUUID();
   const specialty = SPECIALTY_OF[input.specialization]!;
   const documents = readDocuments(id, uploads, requiredDocuments(specialty));
+  await refuseTaken(context, input);
+  const { password, acceptTerms: _, ...details } = input;
+  const { email } = details;
+  const passwordHash = await hashPassword(password);
+  await withStoredDocuments(context, documents, () =>
+    startSignup(context, {
+      id,
+      role: 'doctor',
+      email,
+      passwordHash,
+      details,
+      documents: documents.map(documentRow),
+    }),
+  );
+  return { id, email };
+}
+
+/** The doctor starts as pending: hidden from patients until an administrator decides. */
+async function createDoctor(tx: Transaction, signup: Signup): Promise<void> {
+  const { id, passwordHash } = signup;
+  const input = signup.details as unknown as DoctorDetails;
+  const documents = signup.documents as unknown as ReturnType<typeof documentRow>[];
   const name = /^dr\b/i.test(input.fullName) ? input.fullName : `Dr. ${input.fullName}`;
-  const passwordHash = await hashPassword(input.password);
-  const save = () =>
-    inTransaction(database, async (tx) => {
-      const { email, phone, photo } = input;
-      const address = `${input.city}, Pakistan`;
-      await createUser(
-        tx,
-        { id, role: 'doctor', name, email, phone, address, image: photo || null },
-        passwordHash,
-      );
-      await tx.doctor.create({
-        data: {
-          id,
-          displayName: name,
-          specialty,
-          qualifications: input.qualifications,
-          experienceYears: input.experience,
-          hospital: input.hospital || 'Not provided',
-          licenseNumber: input.licenseNumber,
-          unavailableMessage:
-            'I am unavailable today due to an emergency. Please select another available date. Sorry for the inconvenience.',
-        },
-      });
-      await tx.workingHours.createMany({ data: defaultHours(id) });
-      await tx.doctorApplication.create({
-        data: {
-          doctorId: id,
-          cnic: input.cnic,
-          dateOfBirth: toDay(input.dateOfBirth),
-          gender: input.gender,
-          college: input.college,
-          graduationYear: input.graduationYear,
-          licenseExpiry: toDay(input.licenseExpiry),
-        },
-      });
-      await tx.doctorDocument.createMany({
-        data: documents.map((item) => documentRow(id, item)),
-      });
-      await new Events()
-        .audit('DOCTOR_REGISTERED', `${name} registered and applied for verification.`, id)
-        .adminNotice(
-          'VERIFICATION',
-          'New doctor application',
-          `${name} is waiting for verification.`,
-          id,
-        )
-        .save(tx);
-    });
-  await withStoredDocuments(context, documents, save).catch(explainDuplicate);
+  const { email, phone, photo } = input;
+  const address = `${input.city}, Pakistan`;
+  await createUser(
+    tx,
+    { id, role: 'doctor', name, email, phone, address, image: photo || null },
+    passwordHash,
+  );
+  await tx.doctor.create({
+    data: {
+      id,
+      displayName: name,
+      specialty: SPECIALTY_OF[input.specialization]!,
+      qualifications: input.qualifications,
+      experienceYears: input.experience,
+      hospital: input.hospital || 'Not provided',
+      licenseNumber: input.licenseNumber,
+      unavailableMessage:
+        'I am unavailable today due to an emergency. Please select another available date. Sorry for the inconvenience.',
+    },
+  });
+  await tx.workingHours.createMany({ data: defaultHours(id) });
+  await tx.doctorApplication.create({
+    data: {
+      doctorId: id,
+      cnic: input.cnic,
+      dateOfBirth: toDay(input.dateOfBirth),
+      gender: input.gender,
+      college: input.college,
+      graduationYear: input.graduationYear,
+      licenseExpiry: toDay(input.licenseExpiry),
+    },
+  });
+  await tx.doctorDocument.createMany({
+    data: documents.map((item) => ({ applicationId: id, ...item })),
+  });
+  await new Events()
+    .audit('DOCTOR_REGISTERED', `${name} registered and applied for verification.`, id)
+    .adminNotice(
+      'VERIFICATION',
+      'New doctor application',
+      `${name} is waiting for verification.`,
+      id,
+    )
+    .save(tx);
+}
+
+export const codeBody = z.object({
+  id: rules.id,
+  code: z
+    .string('Enter the code from the email')
+    .trim()
+    .regex(/^\d{6}$/, 'Enter the 6 numbers from the email'),
+});
+
+/** The last step of signing up: the right code makes the account. */
+export async function finishSignup(
+  context: Context,
+  { id, code }: z.infer<typeof codeBody>,
+): Promise<void> {
+  await confirmSignup(context, id, code, (tx, signup) =>
+    signup.role === 'doctor' ? createDoctor(tx, signup) : createPatient(tx, signup),
+  ).catch(explainDuplicate);
 }
 
 const NOT_OPEN = 'This request is no longer open. Sign in again to see your application.';
@@ -366,7 +444,7 @@ export async function correctApplication(
       const before = await tx.doctorDocument.findMany({ where: old });
       await tx.doctorDocument.deleteMany({ where: old });
       await tx.doctorDocument.createMany({
-        data: documents.map((item) => documentRow(doctor.id, item)),
+        data: documents.map((item) => ({ applicationId: doctor.id, ...documentRow(item) })),
       });
       await new Events()
         .audit('DOCUMENTS_UPDATED', `${doctor.name} sent the requested documents.`, doctor.id)

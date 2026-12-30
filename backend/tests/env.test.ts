@@ -19,6 +19,21 @@ describe('settings', () => {
     expect(() => readEnv(env)).toThrow('SUPABASE_SECRET_KEY');
   });
 
+  it('reads an app password with or without the spaces Google shows', () => {
+    const env = {
+      DATABASE_URL: 'postgresql://a:b@localhost:5432/x',
+      BETTER_AUTH_SECRET: 'x'.repeat(32),
+      SMTP_USER: 'clinic@example.com',
+      SMTP_HOST: '',
+    };
+    expect(() => readEnv(env)).toThrow('SMTP_PASSWORD');
+    expect(readEnv({ ...env, SMTP_PASSWORD: 'abcd efgh ijkl mnop' })).toMatchObject({
+      SMTP_PASSWORD: 'abcdefghijklmnop',
+      SMTP_HOST: 'smtp.gmail.com',
+      SMTP_PORT: 465,
+    });
+  });
+
   it('always uses SSL for a database on another computer', () => {
     const remote = 'postgresql://a:b@db.example.com:5432/postgres?sslmode=disable';
     expect(parseDatabaseUrl(remote)).toEqual({

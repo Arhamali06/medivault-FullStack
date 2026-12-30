@@ -18,10 +18,11 @@ import { validateLogin } from '../../utils/validation/authValidation';
 
 export default function LoginPage() {
   useDocumentTitle('Sign In');
-  const { login, notice, getRememberedEmail } = useAuth();
+  const { login, notice, getRememberedEmail, getWaitingSignup } = useAuth();
   const navigate = useNavigate();
   const { state } = useLocation();
   const remembered = getRememberedEmail();
+  const waiting = getWaitingSignup();
 
   const form = useForm<LoginValues>({
     initialValues: { email: remembered, password: '', rememberMe: Boolean(remembered) },
@@ -46,6 +47,11 @@ export default function LoginPage() {
 
       <form className="form form--stack" onSubmit={form.handleSubmit} noValidate ref={form.formRef}>
         {form.formError ? <Alert tone="error">{form.formError}</Alert> : notice && <Alert tone="error">{notice}</Alert>}
+        {waiting && (
+          <Alert tone="info">
+            The sign-up of <strong>{waiting.email}</strong> is not finished. <Link to={AUTH_ROUTES.verifyEmail} className="link">Enter the code</Link>
+          </Alert>
+        )}
 
         <TextField
           {...form.field('email')} type="email" label={<MailLabel>Email Address</MailLabel>} aria-required="true"

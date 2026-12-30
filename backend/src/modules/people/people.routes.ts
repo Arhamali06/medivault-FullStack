@@ -114,10 +114,17 @@ export function ownProfile({ database }: Context): Router {
   router.put('/preferences', async (req, res) => {
     const { id, role } = currentUser(res);
     if (role === 'patient') {
-      const { emergencyName, emergencyPhone, ...switches } = rules.parse(
-        patientPreferences,
-        req.body,
-      );
+      const input = rules.parse(patientPreferences, req.body);
+      const { emergencyName, emergencyPhone: typed, ...switches } = input;
+      const saved = await database.patient.findUniqueOrThrow({
+        where: { id },
+        select: { emergencyPhone: true },
+      });
+      // The switches send the number along, so an older one may stay until somebody changes it.
+      const emergencyPhone =
+        typed && typed !== saved.emergencyPhone
+          ? rules.parse(z.object({ emergencyPhone: rules.phone }), input).emergencyPhone
+          : typed;
       await database.patient.update({
         where: { id },
         data: { emergencyName, emergencyPhone, user: { update: { preferences: switches } } },

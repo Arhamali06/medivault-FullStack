@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-interface CardHeaderProps { title: string; subtitle: string; badge?: ReactNode; large?: boolean }
+interface CardHeaderProps { title: string; subtitle: ReactNode; badge?: ReactNode; large?: boolean }
 
 export default function CardHeader({ title, subtitle, badge, large }: CardHeaderProps) {
   return (

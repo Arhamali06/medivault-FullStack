@@ -20,7 +20,11 @@ How it works is explained in the [project report](../docs/project-report.md).
 8. For files: in Supabase, open **Project Settings > API Keys**, copy a **secret key** into `SUPABASE_SECRET_KEY` and the
    project address into `SUPABASE_URL`. Then run `npm run setup:storage`, which makes two private buckets and tests them.
    Without this step, files are kept in the folder `.files`.
-9. Start the API with `npm run dev` and open <http://localhost:4000/api/health>.
+9. For emails (sign-up codes and "Forgot password"): in a Google account, turn on **2-Step Verification** and make an
+   **app password** at <https://myaccount.google.com/apppasswords>. Put the Gmail address into `SMTP_USER` and the app
+   password into `SMTP_PASSWORD`. Then run `npm run setup:email`, which sends a test email to that address. Without this
+   step nobody can sign up.
+10. Start the API with `npm run dev` and open <http://localhost:4000/api/health>.
 
 `.env` holds secrets. It is ignored by Git and must never be shared.
 
@@ -31,6 +35,7 @@ How it works is explained in the [project report](../docs/project-report.md).
 | `npm run dev`           | Starts the API and restarts it after a change                      |
 | `npm run dev:local`     | Starts the API with a temporary database, without `.env`           |
 | `npm run setup:storage` | Makes and tests the private buckets                                |
+| `npm run setup:email`   | Sends a test email                                                 |
 | `npm test`              | Runs the tests on a temporary database on this computer            |
 | `npm run typecheck`     | Checks the types                                                   |
 | `npm run build`         | Builds the API into `dist/`; `npm start` runs it                   |
@@ -63,6 +68,6 @@ How it works is explained in the [project report](../docs/project-report.md).
 - The website and the API must share one address, because browsers do not send the cookie to another site: let Vercel
   forward `/api/*` to Railway, build the website with an empty `VITE_API_URL`, and set both `API_URL` and
   `FRONTEND_URL` to the address of the website.
-- Set `RESEND_API_KEY` and `EMAIL_FROM` for "Forgot password".
+- If the server blocks email ports, set `RESEND_API_KEY` and `EMAIL_FROM` instead of `SMTP_USER` and `SMTP_PASSWORD`.
 
 The sample clinic is in `prisma/sample`. Never add real patient data or CNIC numbers.

@@ -44,7 +44,19 @@ export async function startClinic({ limitRequests = false } = {}) {
   const storage = folderStorage(folder);
   const logger = pino({ level: 'silent' });
   const mailbox: Message[] = [];
-  const mailer: Mailer = { send: async (message) => void mailbox.push(message) };
+  let isBroken = false;
+  const mailer: Mailer = {
+    async send(message) {
+      if (isBroken) {
+        isBroken = false;
+        throw new Error('The email service is down.');
+      }
+      mailbox.push(message);
+    },
+  };
+  const failNextEmail = () => {
+    isBroken = true;
+  };
   const auth = createAuth({
     database,
     mailer,
@@ -59,13 +71,22 @@ export async function startClinic({ limitRequests = false } = {}) {
     auth,
     database,
     storage,
+    mailer,
     logger,
     frontendUrl: FRONTEND,
     limitRequests,
   });
-  return { app, database, storage, folder, mailbox };
+  return { app, database, storage, folder, mailbox, failNextEmail };
 }
 export type Clinic = Awaited<ReturnType<typeof startClinic>>;
+
+/** The code in the last email to this address. */
+export function codeFor({ mailbox }: Clinic, email: string): string {
+  const mail = mailbox.findLast((item) => item.to === email && item.subject.includes('code'));
+  const code = /^\d{6}$/m.exec(mail?.text ?? '')?.[0];
+  if (!code) throw new Error(`No code was sent to ${email}.`);
+  return code;
+}
 
 /** A browser: keeps the cookie and says which website it shows. */
 export function visitor(app: Clinic['app']) {

@@ -270,6 +270,7 @@ describe('appointments', () => {
       request(people.arham, '09:00 AM'),
       request(people.ayesha, '09:00 AM'),
     ]);
+    // Never 500: without a lock on the doctor the database sometimes stopped one as a deadlock.
     expect(results.map(({ status }) => status).sort()).toEqual([201, 409]);
   });
 
@@ -374,6 +375,11 @@ describe('own data', () => {
     };
     await people.arham.put('/api/account/preferences', preferences).expect(200);
     expect((await people.arham.get('/api/clinic')).body.preferences).toEqual(preferences);
+    const wrong = { ...preferences, emergencyPhone: '12345' };
+    await people.arham.put('/api/account/preferences', wrong).expect(400);
+    // A number from before this rule does not block the switches.
+    await clinic.database.patient.updateMany({ data: { emergencyPhone: '12345' } });
+    await people.arham.put('/api/account/preferences', wrong).expect(200);
 
     await people.ahmed.post('/api/account/notifications', { read: true }).expect(200);
     expect(

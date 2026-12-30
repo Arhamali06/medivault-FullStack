@@ -48,17 +48,19 @@ export interface DoctorCorrection {
   licenseExpiry: string;
 }
 
+export interface VerifyEmailValues { code: string }
 export interface ForgotPasswordValues { email: string }
 export interface ResetPasswordValues { password: string; confirmPassword: string }
 
 export type FormErrors<T> = Partial<Record<keyof T, string>>;
 
-/** What a registration call reports back. A failed one throws an AuthError. */
-export interface RegistrationResult {
-  accountCreated: boolean;
+/** A sign-up that becomes an account once the code from the email is typed. */
+export interface WaitingSignup {
+  id: string;
   email: string;
-  /** Human-readable status to show the person. */
-  message: string;
+  role: SignupRole;
+  /** When the last code was sent, in milliseconds. */
+  sentAt: number;
 }
 
 export interface PasswordResetResult {
@@ -66,7 +68,7 @@ export interface PasswordResetResult {
   message: string;
 }
 
-/** Router state passed from doctor registration to the Verification Pending screen. */
+/** Router state passed from the code screen to the Verification Pending screen. */
 export interface DoctorPendingState {
   email?: string;
   notice?: string;

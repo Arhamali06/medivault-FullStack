@@ -98,6 +98,28 @@ model Verification {
   @@index([identifier])
 }
 
+/// Somebody who signed up but has not typed the emailed code yet. Becomes a User with the same id.
+model Signup {
+  id            String   @id @default(uuid())
+  role          Role
+  email         String
+  passwordHash  String
+  /// The checked form without the password.
+  details       Json
+  /// Files a doctor handed in: kind, storageKey, fileName, mimeType and sizeBytes.
+  documents     Json
+  codeHash      String
+  codeSentAt    DateTime @default(now()) @db.Timestamptz(3)
+  codeExpiresAt DateTime @db.Timestamptz(3)
+  codesSent     Int      @default(1)
+  /// Codes typed since the last email.
+  tries         Int      @default(0)
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([email])
+  @@index([createdAt])
+}
+
 // ---- People ----
 
 model Patient {

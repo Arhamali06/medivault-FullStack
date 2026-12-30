@@ -6,6 +6,7 @@ export const AUTH_ROUTES = {
   signup: '/signup',
   signupPatient: '/signup/patient',
   signupDoctor: '/signup/doctor',
+  verifyEmail: '/verify-email',
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',
   doctorPending: '/doctor/pending',

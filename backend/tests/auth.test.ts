@@ -1,5 +1,10 @@
+import { readdir } from 'node:fs/promises';
+import { pino } from 'pino';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import * as rules from '../src/lib/rules.ts';
+import { removeOldSignups } from '../src/modules/applications/signup.service.ts';
 import {
+  codeFor,
   FRONTEND,
   PDF,
   png,
@@ -30,6 +35,7 @@ const newPatient = {
   acceptTerms: true,
 };
 
+const OMAR_CNIC = '34201-7654321-9';
 const doctorForm = (person: Visitor, changes: Record<string, string> = {}, skip: string[] = []) => {
   const values: Record<string, string> = {
     fullName: 'Omar Sheikh',
@@ -37,7 +43,7 @@ const doctorForm = (person: Visitor, changes: Record<string, string> = {}, skip:
     phone: '+92 300 4445556',
     password: 'Omar-pass-1',
     acceptTerms: 'true',
-    cnic: '34201-7654321-9',
+    cnic: OMAR_CNIC,
     dateOfBirth: '1985-01-01',
     gender: 'Male',
     city: 'Lahore',
@@ -65,10 +71,19 @@ const doctorForm = (person: Visitor, changes: Record<string, string> = {}, skip:
   return call;
 };
 
+/** Types the code from the email, like somebody who just signed up. */
+const confirm = (id: string, code: string) =>
+  visitor(clinic.app).post('/api/register/code', { id, code });
+
 describe('patients', () => {
   it('sign up, sign in and get their own empty dashboard', async () => {
     const person = visitor(clinic.app);
-    await person.post('/api/register/patient', newPatient).expect(201);
+    const waiting = await person.post('/api/register/patient', newPatient).expect(202);
+    expect(waiting.body).toEqual({ id: expect.any(String), email: 'hina@example.com' });
+    // No account, and nothing for the administrator to see, before the code is typed.
+    expect((await person.signIn('hina@example.com', newPatient.password)).status).toBe(401);
+    expect(await clinic.database.user.count({ where: { email: 'hina@example.com' } })).toBe(0);
+    await confirm(waiting.body.id, codeFor(clinic, 'hina@example.com')).expect(201);
     expect((await person.signIn('hina@example.com', newPatient.password)).status).toBe(200);
     const { body } = await person.get('/api/clinic').expect(200);
     expect(body.clinic.patients).toHaveLength(1);
@@ -80,9 +95,10 @@ describe('patients', () => {
     const again = await visitor(clinic.app).post('/api/register/patient', newPatient).expect(409);
     expect(again.body.error.fields.email).toContain('already exists');
     const body = { ...newPatient, email: 'sneaky@example.com', role: 'admin', banned: false };
-    await visitor(clinic.app).post('/api/register/patient', body).expect(201);
+    const waiting = await visitor(clinic.app).post('/api/register/patient', body).expect(202);
+    await confirm(waiting.body.id, codeFor(clinic, body.email)).expect(201);
     const saved = await clinic.database.user.findUnique({ where: { email: body.email } });
-    expect(saved?.role).toBe('patient');
+    expect(saved).toMatchObject({ role: 'patient', emailVerified: true });
   });
 
   it('never get a password back, and it is stored as a hash', async () => {
@@ -90,6 +106,18 @@ describe('patients', () => {
     expect(JSON.stringify(response.body)).not.toContain('password');
     const accounts = await clinic.database.account.findMany();
     expect(accounts.every(({ password }) => password && password.length > 100)).toBe(true);
+  });
+
+  it('need a Pakistani mobile number, which is always saved the same way', async () => {
+    const spellings = ['03154912310', '+923154912310', '92 315-4912310', '0092 315 4912310'];
+    expect(spellings.map((phone) => rules.phone.parse(phone))).toEqual(
+      spellings.map(() => '+92 315 4912310'),
+    );
+    for (const phone of ['+92 315 491231', '+92 315 49123100', '+44 7911 123456', '053 3512345']) {
+      const body = { ...newPatient, email: 'phone@example.com', phone };
+      const refused = await visitor(clinic.app).post('/api/register/patient', body).expect(400);
+      expect(refused.body.error.fields.phone).toContain('+92 315');
+    }
   });
 
   it('are refused with weak or wrong passwords', async () => {
@@ -100,6 +128,96 @@ describe('patients', () => {
     expect([wrong.status, unknown.status]).toEqual([401, 401]);
     // The same answer for both, so nobody can find out who has an account.
     expect(wrong.body).toEqual(unknown.body);
+  });
+});
+
+describe('codes sent by email', () => {
+  const signUp = async (email: string) => {
+    const { body } = await visitor(clinic.app)
+      .post('/api/register/patient', { ...newPatient, email })
+      .expect(202);
+    return body.id as string;
+  };
+  const resend = (id: string) => visitor(clinic.app).post('/api/register/code/resend', { id });
+  const change = (id: string, data: object) =>
+    clinic.database.signup.update({ where: { id }, data });
+  const wrongFor = (code: string) => (code === '000000' ? '111111' : '000000');
+
+  it('are stored as a hash and never part of an answer', async () => {
+    const id = await signUp('hash@example.com');
+    const code = codeFor(clinic, 'hash@example.com');
+    const saved = await clinic.database.signup.findUniqueOrThrow({ where: { id } });
+    expect(saved.codeHash).not.toContain(code);
+    expect(JSON.stringify(saved.details)).not.toContain(newPatient.password);
+  });
+
+  it('stop working after five wrong tries, also when all come at once', async () => {
+    const id = await signUp('guess@example.com');
+    const code = codeFor(clinic, 'guess@example.com');
+    const first = await confirm(id, wrongFor(code)).expect(400);
+    expect(first.body.error.fields.code).toContain('4 more times');
+    await Promise.all([1, 2, 3, 4, 5, 6].map(() => confirm(id, wrongFor(code)).expect(400)));
+    const { tries } = await clinic.database.signup.findUniqueOrThrow({ where: { id } });
+    expect(tries).toBe(5);
+    const right = await confirm(id, code).expect(400);
+    expect(right.body.error.fields.code).toContain('Too many wrong codes');
+    expect(await clinic.database.user.count({ where: { email: 'guess@example.com' } })).toBe(0);
+
+    // A new code starts again, and the old one is worthless.
+    expect((await resend(id).expect(429)).body.error.code).toBe('TOO_SOON');
+    await change(id, { codeSentAt: new Date(0) });
+    await resend(id).expect(200);
+    const next = codeFor(clinic, 'guess@example.com');
+    if (next !== code) await confirm(id, code).expect(400);
+    await confirm(id, next).expect(201);
+    await confirm(id, next).expect(404); // works once
+  });
+
+  it('expire, and are sent five times at most', async () => {
+    const id = await signUp('late@example.com');
+    await change(id, { codeExpiresAt: new Date(0) });
+    const late = await confirm(id, codeFor(clinic, 'late@example.com')).expect(400);
+    expect(late.body.error.fields.code).toContain('expired');
+    await change(id, { codeSentAt: new Date(0), codesSent: 5 });
+    expect((await resend(id).expect(429)).body.error.code).toBe('NO_MORE_CODES');
+    await confirm('not-a-sign-up', '123456').expect(404);
+    await confirm(id, 'abc').expect(400);
+  });
+
+  it('only finish the sign-up they were sent for', async () => {
+    // Somebody else signs up with the same address and hopes that the owner types the code.
+    const mine = await signUp('owner@example.com');
+    const code = codeFor(clinic, 'owner@example.com');
+    const theirs = await signUp('owner@example.com');
+    if (codeFor(clinic, 'owner@example.com') !== code) await confirm(theirs, code).expect(400);
+    await confirm(mine, code).expect(201);
+    expect(await clinic.database.signup.count({ where: { id: theirs } })).toBe(0);
+  });
+
+  it('do not fill the inbox of one address', async () => {
+    const id = await signUp('flood@example.com');
+    await change(id, { codesSent: 8 });
+    const body = { ...newPatient, email: 'flood@example.com' };
+    await visitor(clinic.app).post('/api/register/patient', body).expect(429);
+  });
+
+  it('leave nothing behind when the email cannot be sent or is never confirmed', async () => {
+    const files = async () =>
+      (await readdir(clinic.folder, { recursive: true })).filter((name) => /\.\w+$/.test(name));
+    const before = await files();
+    clinic.failNextEmail();
+    const failed = await doctorForm(visitor(clinic.app), { email: 'none@example.com' });
+    expect(failed.status).toBe(502);
+    expect(failed.body.error.fields.email).toContain('could not send');
+    expect(await files()).toEqual(before);
+    expect(await clinic.database.signup.count({ where: { email: 'none@example.com' } })).toBe(0);
+
+    const { body } = await doctorForm(visitor(clinic.app), { email: 'never@example.com' });
+    expect(await files()).toHaveLength(before.length + 5);
+    await change(body.id, { createdAt: new Date(Date.now() - 25 * 3_600_000) });
+    await removeOldSignups({ ...clinic, logger: pino({ level: 'silent' }) });
+    expect(await files()).toEqual(before);
+    await confirm(body.id, codeFor(clinic, 'never@example.com')).expect(404);
   });
 });
 
@@ -175,8 +293,9 @@ describe('passwords', () => {
     const known = await ask('hina@example.com').expect(200);
     const unknown = await ask('nobody@example.com').expect(200);
     expect(known.body).toEqual(unknown.body);
-    expect(clinic.mailbox).toHaveLength(1);
-    const token = /reset-password\/([^?\s]+)/.exec(clinic.mailbox[0]!.text)![1];
+    const mails = clinic.mailbox.filter(({ subject }) => subject.includes('password'));
+    expect(mails.map(({ to }) => to)).toEqual(['hina@example.com']);
+    const token = /reset-password\/([^?\s]+)/.exec(mails[0]!.text)![1];
     const reset = () =>
       visitor(clinic.app).post('/api/auth/reset-password', { token, newPassword: 'Hina-pass-3' });
     await reset().expect(200);
@@ -201,7 +320,10 @@ describe('doctors', () => {
 
   it('wait for approval, correct documents when asked, and only then get in', async () => {
     const doctor = visitor(clinic.app);
-    await doctorForm(doctor).expect(201);
+    const waiting = await doctorForm(doctor).expect(202);
+    // The administrator hears nothing before the address is confirmed.
+    expect(await clinic.database.doctorApplication.count({ where: { cnic: OMAR_CNIC } })).toBe(0);
+    await confirm(waiting.body.id, codeFor(clinic, 'omar@example.com')).expect(201);
     const { id } = (await clinic.database.user.findUnique({
       where: { email: 'omar@example.com' },
     }))!;

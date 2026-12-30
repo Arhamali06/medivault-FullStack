@@ -7,6 +7,7 @@ import * as rules from '../../lib/rules.ts';
 import { dayKey } from '../../lib/time.ts';
 import { currentUser } from '../../middleware/access.ts';
 import * as service from './applications.service.ts';
+import { resendCode } from './signup.service.ts';
 
 type Uploads = Record<string, Express.Multer.File[]>;
 
@@ -14,13 +15,27 @@ type Uploads = Record<string, Express.Multer.File[]>;
 export function registration(context: Context): Router {
   const router = Router();
   router.post('/patient', async (req, res) => {
-    await service.registerPatient(context, rules.parse(service.patientBody, req.body));
-    res.status(201).json({ ok: true });
+    const input = rules.parse(service.patientBody, req.body);
+    res.status(202).json(await service.registerPatient(context, input));
   });
   router.post('/doctor', documentUpload.fields(service.UPLOAD_FIELDS), async (req, res) => {
     const input = rules.parse(service.doctorBody, req.body);
-    await service.registerDoctor(context, input, (req.files ?? {}) as Uploads);
+    const uploads = (req.files ?? {}) as Uploads;
+    res.status(202).json(await service.registerDoctor(context, input, uploads));
+  });
+  return router;
+}
+
+/** The code that was emailed after signing up. There is no account before it is right. */
+export function signupCode(context: Context): Router {
+  const router = Router();
+  router.post('/', async (req, res) => {
+    await service.finishSignup(context, rules.parse(service.codeBody, req.body));
     res.status(201).json({ ok: true });
+  });
+  router.post('/resend', async (req, res) => {
+    await resendCode(context, rules.parse(service.codeBody.pick({ id: true }), req.body).id);
+    res.json({ ok: true });
   });
   return router;
 }

@@ -44,11 +44,12 @@ Code is in `backend/src/modules`, one folder per topic: `auth`, `applications`, 
 
 ## 3. Database
 
-Supabase PostgreSQL 17 in Singapore. It has **20 tables** (plus one that Prisma uses to remember migrations).
+Supabase PostgreSQL 17 in Singapore. It has **21 tables** (plus one that Prisma uses to remember migrations).
 
 | Topic | Tables | Contents |
 | --- | --- | --- |
 | Sign-in | `User`, `Account`, `Session`, `Verification` | Person and role; password hash; who is signed in; reset links |
+| Sign-up | `Signup` | Sign-ups that wait for the emailed code; deleted when finished or after a day |
 | People | `Patient`, `Doctor`, `WorkingHours`, `SavedDoctor` | Profiles, working hours, favourite doctors |
 | Doctor checks | `DoctorApplication`, `DoctorDocument` | CNIC, PMDC number, decision, list of documents |
 | Visits | `Appointment` | Time, status, reason |
@@ -75,10 +76,15 @@ The database itself also refuses mistakes, even if the backend had a bug:
 - **Ending it:** logging out deletes the session. Changing the password signs out all other devices; a reset by email or a
   suspension signs out everywhere.
 - **Guessing:** eight sign-in attempts per minute from one address.
-- **Accounts:** a patient can sign in at once. A doctor waits for approval. The administrator is created by us with a
+- **Signing up:** the form is kept in `Signup` and a random 6-digit code is emailed. Only the right code makes the account,
+  so an address that does not exist or belongs to somebody else cannot be used. The code is stored as a hash, works for 10
+  minutes and allows five tries; a new one can be sent after a minute.
+- **Email:** sent through a Gmail account with an app password (`nodemailer`), or through Resend on a public server.
+- **Accounts:** a patient can sign in after the code. A doctor then waits for approval. The administrator is created by us with a
   script; there is no sign-up for that role.
 
-The browser keeps only the chosen theme and, with "Remember me", the email address.
+The browser keeps only the chosen theme, the email address with "Remember me", and the email address of a sign-up that
+still waits for its code.
 
 ## 5. Authorization: what may you do?
 
@@ -130,7 +136,7 @@ storage key in `backend/.env` works with the private folder `backend/.files` ins
 
 ## 8. What was tested
 
-- **57 automated tests** pass on a temporary database: sign-in, roles, files, sharing, expiry, booking and settings.
+- **67 automated tests** pass on a temporary database: sign-up codes, sign-in, roles, files, sharing, expiry, booking and settings.
 - **In the browser**, on a throw-away copy: sign-up of a patient and a doctor, approval with a correction in between,
   upload, sharing, revoking, booking, history, profile, password change and reset, clearing data and suspension.
 - **Against Supabase:** health check, sign-in, loading a dashboard and signing out. A test file was uploaded, opened by the patient,
@@ -143,8 +149,8 @@ test now guards it.
 
 | Open point | Effect |
 | --- | --- |
-| Email service (Resend) | No reset emails. The website says so honestly |
-| Email address is not verified | Somebody can register with an address that is not theirs |
+| Email on a public server | Railway can block the ports Gmail needs. Then Resend and an own domain are needed |
+| Accounts from before the email codes | Their addresses were never checked |
 | Hosting | Runs only on a developer's computer |
 | Backups | The free Supabase plan has none |
 | Deleting an account | Not possible in the website; "Clear All Data" is |
