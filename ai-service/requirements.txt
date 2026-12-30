@@ -1,0 +1,8 @@
+fastapi==0.170.7
+uvicorn==0.58.0
+pydantic-settings==2.16.4
+pypdfium2==5.16.1
+pillow==13.0.0
+numpy==2.6.0
+rapidocr==3.10.1
+onnxruntime==1.32.0

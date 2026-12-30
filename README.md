@@ -12,7 +12,7 @@ appointments and read only what a patient shared. An administrator checks doctor
 | ------------------------------------- | ----------------------------------------------- | --------------------------------- |
 | [`frontend/`](frontend/README.md)     | React app: Patient, Doctor and Admin dashboards | Working, connected to the backend |
 | [`backend/`](backend/README.md)       | REST API, database and permission checks        | Working                           |
-| [`ai-service/`](ai-service/README.md) | OCR, RAG search and AI answers                  | Not started                       |
+| [`ai-service/`](ai-service/README.md) | OCR; later RAG search and AI answers            | Reads text; not connected yet     |
 | [`docs/`](docs/README.md)             | Project report; later proposal, SRS, diagrams   | [Report](docs/project-report.md)  |
 
 Each part has its own packages and its own private `.env` file. Never commit a `.env` file.
@@ -45,7 +45,7 @@ The demo accounts and all features are described in [`frontend/README.md`](front
 | Front end            | React, TypeScript, Vite                                                           |
 | Backend              | Node.js, Express, TypeScript, Prisma 7, Better Auth                               |
 | Data                 | Supabase PostgreSQL, private file storage; pgvector later                         |
-| AI service (planned) | Python, FastAPI, Tesseract OCR, OpenCV, open-source embedding and language models |
+| AI service           | Python, FastAPI, RapidOCR (PP-OCRv6); later embedding and language models         |
 | Hosting (planned)    | Vercel (front end), Railway (backend and AI service)                              |
 
 The front end never talks to the database, the storage or the AI service directly. Every request goes through the backend,

@@ -1,7 +1,7 @@
 # MediVault project report
 
 State of 29 December 2026. The website, backend, database and file handling are finished and connected.
-The AI part (OCR, RAG, assistant) has not been started.
+Of the AI part, the service that reads text from PDFs and photos (OCR) works on its own; it is not connected yet.
 
 ## 1. How the parts fit together
 
@@ -161,7 +161,7 @@ test now guards it.
 | Virus scan | Files are checked for type, not for viruses |
 | Specialization | A verified doctor can change it without a new check |
 | Speed | A dashboard needs about 1.5 seconds from Pakistan. On the slow connection of the test, a file of 0.7 MB took 15 seconds to upload and about 10 to open. Hosting the backend in Singapore removes one of the two long trips |
-| AI | The assistant screens show prepared answers |
+| AI | The [AI service](../ai-service/README.md) reads files, but the backend does not use it yet. The assistant screens show prepared answers |
 
 "View Only" removes the download, but nothing can stop a doctor from taking a photo of the screen.
 
