@@ -115,7 +115,7 @@ export function ReportSummarizer() {
           </div>
           {!preferences.assistantUsesRecords && (
             <p className="booking-hint">
-              Turn on "Allow assistant to use record metadata" in Account Settings to use this.
+              Turn on "Let the assistant use shared records" in Account Settings to use this.
             </p>
           )}
           {reports.length > 0 && (
@@ -155,7 +155,7 @@ export function ReportSummarizer() {
       <div aria-live="polite">
         {shown && (
           <div className="d-report-summary">
-            <span className="d-tag wa">Simulated sample output</span>
+            <span className="d-tag wa">Saved AI summaries</span>
             <h3>Summary for {shown.patientName}</h3>
             {shown.sections.map((section) => (
               <div key={section.recordId}>

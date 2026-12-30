@@ -13,6 +13,9 @@ __pycache__
 *.pyc
 .pytest_cache
 
+# The search model, downloaded by "python -m app.setup"
+ai-service/models
+
 # Local files
 *.local
 *.log

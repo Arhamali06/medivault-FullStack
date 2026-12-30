@@ -1,7 +1,8 @@
 import type { Logger } from 'pino';
-import { AiProblem, type AiService } from '../../lib/aiService.ts';
+import { AiProblem, type AiService, type Passage } from '../../lib/aiService.ts';
 import type { Database } from '../../lib/database.ts';
 import { BUCKETS, type FileStorage } from '../../lib/storage.ts';
+import { inTransaction, type Transaction } from '../../lib/transaction.ts';
 
 /**
  * Writes the summaries of uploaded records after the upload, one after the other, because reading a
@@ -41,24 +42,42 @@ const REASONS: Record<string, string> = {
 const UNKNOWN = 'The summary could not be written. Try again later.';
 const ONLY_A_PART = 'This document is long, so only its first part was summarized.';
 
+/** Removed from every text before a language model sees it. */
+export const privateWordsOf = (user: { name: string; email: string; phone: string }): string[] =>
+  [user.name, user.email, user.phone].filter(Boolean);
+
+const savePassages = (tx: Transaction, recordId: string, passages: Passage[]) =>
+  tx.recordPassage.createMany({
+    data: passages.map(({ text, embedding }, position) => ({
+      recordId,
+      position,
+      text,
+      embedding: Buffer.from(embedding, 'base64'),
+    })),
+  });
+
 export function createSummaries(options: Options): Summaries {
   const { database, storage, logger, ai, pauses = [20_000, 60_000] } = options;
 
-  async function write(recordId: string) {
+  /** The file and the words to remove from its text. Null = the record is gone or already done. */
+  async function load(recordId: string, status: 'PROCESSING' | 'PROCESSED') {
     const record = await database.medicalRecord.findFirst({
-      where: { id: recordId, status: 'PROCESSING' },
+      where: { id: recordId, status },
       select: {
         storageKey: true,
         patient: { select: { user: { select: { name: true, email: true, phone: true } } } },
       },
     });
-    if (!record) return null; // deleted in the meantime
+    if (!record) return null;
     const file = record.storageKey && (await storage.read(BUCKETS.records, record.storageKey));
     if (!file) throw new AiProblem('NO_FILE');
-    const { name, email, phone } = record.patient.user;
+    return { file, words: privateWordsOf(record.patient.user) };
+  }
+
+  async function patiently<T>(ask: () => Promise<T>): Promise<T> {
     for (let attempt = 0; ; attempt += 1) {
       try {
-        return await ai.summarize(file, [name, email, phone].filter(Boolean));
+        return await ask();
       } catch (error) {
         const pause = pauses[attempt];
         const mayTryAgain = error instanceof AiProblem && WORTH_ANOTHER_TRY.includes(error.code);
@@ -72,17 +91,30 @@ export function createSummaries(options: Options): Summaries {
   const save = (
     id: string,
     data: { status: 'PROCESSED' | 'FAILED'; summary: string; findings: string[] },
-  ) => database.medicalRecord.updateMany({ where: { id, status: 'PROCESSING' }, data });
-
-  async function process(recordId: string): Promise<void> {
-    try {
-      const result = await write(recordId);
-      if (!result) return;
-      await save(recordId, {
-        status: 'PROCESSED',
-        summary: result.is_complete ? result.summary : `${result.summary} ${ONLY_A_PART}`,
-        findings: result.findings,
+    passages: Passage[] = [],
+  ) =>
+    inTransaction(database, async (tx) => {
+      const { count } = await tx.medicalRecord.updateMany({
+        where: { id, status: 'PROCESSING' },
+        data,
       });
+      if (count) await savePassages(tx, id, passages);
+    });
+
+  async function summarize(recordId: string): Promise<void> {
+    try {
+      const document = await load(recordId, 'PROCESSING');
+      if (!document) return; // deleted in the meantime
+      const result = await patiently(() => ai.summarize(document.file, document.words));
+      await save(
+        recordId,
+        {
+          status: 'PROCESSED',
+          summary: result.is_complete ? result.summary : `${result.summary} ${ONLY_A_PART}`,
+          findings: result.findings,
+        },
+        result.passages,
+      );
     } catch (error) {
       const code = error instanceof AiProblem ? error.code : 'UNEXPECTED';
       if (code === 'UNEXPECTED') logger.error({ err: error, recordId }, 'A summary failed');
@@ -91,19 +123,37 @@ export function createSummaries(options: Options): Summaries {
     }
   }
 
+  /** For a record that was summarized before the assistant existed. Tried again at the next start. */
+  async function addPassages(recordId: string): Promise<void> {
+    try {
+      const document = await load(recordId, 'PROCESSED');
+      if (!document) return;
+      const found = await patiently(() => ai.passages(document.file, document.words));
+      await inTransaction(database, async (tx) => {
+        const where = { id: recordId, status: 'PROCESSED' as const, passages: { none: {} } };
+        if (await tx.medicalRecord.count({ where })) await savePassages(tx, recordId, found);
+      });
+    } catch (error) {
+      if (!(error instanceof AiProblem)) throw error;
+      logger.warn({ code: error.code, recordId }, 'A record was not prepared for the assistant');
+    }
+  }
+
   const waiting = new Set<string>();
   let line: Promise<void> = Promise.resolve();
-  const start = (recordId: string): void => {
+  const add = (recordId: string, work: (id: string) => Promise<void>): void => {
     if (waiting.has(recordId)) return;
     waiting.add(recordId);
     line = line
       .then(() => {
         waiting.delete(recordId);
-        return process(recordId);
+        return work(recordId);
       })
       // The database could not be reached: the record stays "Processing" until the next start.
       .catch((error: unknown) => logger.error({ err: error, recordId }, 'A summary was not saved'));
   };
+
+  const start = (recordId: string): void => add(recordId, summarize);
 
   return {
     start,
@@ -114,6 +164,12 @@ export function createSummaries(options: Options): Summaries {
         orderBy: { uploadedAt: 'asc' },
       });
       unfinished.forEach(({ id }) => start(id));
+      const unprepared = await database.medicalRecord.findMany({
+        where: { status: 'PROCESSED', storageKey: { not: null }, passages: { none: {} } },
+        select: { id: true },
+        orderBy: { uploadedAt: 'desc' },
+      });
+      unprepared.forEach(({ id }) => add(id, addPassages));
     },
     idle: () => line,
   };

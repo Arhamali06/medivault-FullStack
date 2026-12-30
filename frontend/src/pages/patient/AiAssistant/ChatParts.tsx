@@ -1,31 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { images } from '../../../assets';
+import { AssistantAnswer } from '../../../components/common/AssistantAnswer';
 import { Icon } from '../../../components/patient/icons/Icon';
 import { useApp } from '../../../context/AppStore';
+import { useSession } from '../../../services/clinic/clinicStore';
 import { getInitials } from '../../../utils/initials';
 
-function PdfBadge() {
-  return (
-    <svg width="38" height="44" viewBox="0 0 38 44" aria-hidden="true">
-      <path
-        d="M6 2h18l10 10v28a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"
-        fill="#fdeceb"
-        stroke="#e5484d"
-        strokeOpacity=".4"
-      />
-      <rect x="1" y="22" width="26" height="14" rx="3" fill="#e5484d" />
-      <text x="14" y="32.5" fontSize="8.5" fontWeight="700" fill="#fff" textAnchor="middle">
-        PDF
-      </text>
-    </svg>
-  );
-}
-
 export function ChatMessages() {
-  const { messages, typing, records, profile } = useApp();
+  const { messages, typing, profile, openModal } = useApp();
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    end.current?.scrollIntoView({ block: 'end' });
+    if (messages.length) end.current?.scrollIntoView({ block: 'nearest' });
   }, [messages, typing]);
 
   const avatar = (
@@ -34,7 +19,7 @@ export function ChatMessages() {
     </div>
   );
   return (
-    <div className="msgs">
+    <div className="msgs" aria-live="polite">
       {messages.map((m) =>
         m.from === 'user' ? (
           <div className="um" key={m.id}>
@@ -45,41 +30,14 @@ export function ChatMessages() {
           <div className="bm2" key={m.id}>
             {avatar}
             <div className="bt">
-              {m.text}
-              {m.attachment && (
-                <div className="fc">
-                  <PdfBadge />
-                  <div>
-                    <b>{m.attachment.name}</b>
-                    <small>{m.attachment.meta}</small>
-                  </div>
-                  {(() => {
-                    const title = m.attachment?.name.replace(/\.[^.]+$/, '').toLowerCase();
-                    const record = records.find((item) => item.title.toLowerCase() === title);
-                    return record ? (
-                      <button
-                        className="vd action-button"
-                        type="button"
-                        data-action="view-record"
-                        data-record-id={record.id}
-                      >
-                        <Icon name="eye" />
-                        View Report
-                      </button>
-                    ) : (
-                      <small>Source record is not available.</small>
-                    );
-                  })()}
-                </div>
-              )}
-              {m.source && (
-                <>
-                  <br />
-                  <span className="srcc">
-                    <Icon name="okc" />
-                    Source: {m.source}
-                  </span>
-                </>
+              {m.answer ? (
+                <AssistantAnswer
+                  answer={m.answer}
+                  whose="your records"
+                  openRecord={(id) => openModal({ kind: 'record', id })}
+                />
+              ) : (
+                m.text
               )}
             </div>
           </div>
@@ -88,7 +46,7 @@ export function ChatMessages() {
       {typing && (
         <div className="bm2">
           {avatar}
-          <div className="dots3" aria-label="Assistant is typing">
+          <div className="dots3" role="status" aria-label="The assistant is reading your records">
             <i />
             <i />
             <i />
@@ -102,6 +60,7 @@ export function ChatMessages() {
 
 export function ChatInput() {
   const { sendMessage, typing } = useApp();
+  const { hasAi } = useSession();
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -109,7 +68,7 @@ export function ChatInput() {
   }, []);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    // Keeps the text when nothing was sent (for example while a reply is on its way).
+    // Keeps the text when nothing was sent (for example while an answer is on its way).
     if (sendMessage(value)) setValue('');
   };
   return (
@@ -119,11 +78,13 @@ export function ChatInput() {
           ref={inputRef}
           aria-label="Ask the assistant"
           value={value}
+          maxLength={500}
+          disabled={!hasAi}
           onChange={(e) => setValue(e.target.value)}
           placeholder="Ask a question about your records..."
         />
       </label>
-      <button type="submit" aria-label="Send" disabled={typing}>
+      <button type="submit" aria-label="Send" disabled={typing || !hasAi}>
         <Icon name="arr" />
       </button>
     </form>

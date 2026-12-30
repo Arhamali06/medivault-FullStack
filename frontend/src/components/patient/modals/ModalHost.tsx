@@ -31,7 +31,7 @@ const loadFile = (id: string) => previewFile(recordFilePath('patient', id));
 
 function RecordModal({ id }: { id: string }) {
   const { records, closeModal, notify, openModal, removeRecord, summarizeRecord } = useApp();
-  const { canSummarize } = useSession();
+  const { hasAi } = useSession();
   const [starting, setStarting] = useState(false);
   const record = records.find((item) => item.id === id);
   const { status: fileStatus, url: previewUrl } = useStoredFile(record, loadFile);
@@ -87,7 +87,7 @@ function RecordModal({ id }: { id: string }) {
         </p>
       )}
       <AiSummary record={record} />
-      {canSummarize &&
+      {hasAi &&
         record.uploaded &&
         (record.status === 'Not Processed' || record.status === 'Failed') && (
           <div className="summary-start">

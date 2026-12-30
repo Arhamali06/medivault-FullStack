@@ -11,13 +11,17 @@ from fastapi import Depends, FastAPI, Header, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from fastapi.security import APIKeyHeader
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from app.ask import MAX_QUESTION, Source, answer
 from app.config import MAX_FILE_SIZE, MAX_WAITING, get_settings
+from app.embed import SearchOff, embed, to_text
+from app.llm import ModelProblem
+from app.passages import split
 from app.reader import MAX_PAGES, Document, UnreadableFile, read_file
 from app.redact import medical_text
 from app.suggest import Category, suggest
-from app.summarize import ModelProblem, summarize
+from app.summarize import summarize
 
 
 class Problem(Exception):
@@ -49,7 +53,38 @@ class Details(BaseModel):
     provider: str | None
 
 
-class Summary(BaseModel):
+class Passage(BaseModel):
+    """A part of a document without private details, and its place in the search model."""
+
+    text: str
+    embedding: str
+
+
+class Passages(BaseModel):
+    passages: list[Passage]
+
+
+class Question(BaseModel):
+    question: str = Field(min_length=1, max_length=MAX_QUESTION)
+    previous: list[Annotated[str, Field(max_length=MAX_QUESTION)]] = Field(default=[], max_length=2)
+    """Earlier questions of this chat, so "and the platelets?" is understood."""
+    audience: Literal["patient", "doctor"]
+    private_words: list[str]
+    sources: list[Source] = Field(max_length=500)
+
+
+class Part(BaseModel):
+    text: str
+    sources: list[str]
+    """The ids of the records it comes from. Empty = general information, not from a record."""
+
+
+class Reply(BaseModel):
+    parts: list[Part]
+    """Empty when the answer is not in the records."""
+
+
+class Summary(Passages):
     summary: str
     findings: list[str]
     is_complete: bool
@@ -133,6 +168,24 @@ async def suggest_details(request: Request) -> Details:
     return Details(**vars(suggest(document.pages[0].text if document.pages else "")))
 
 
+async def _medical_text(request: Request, words: list[str]) -> tuple[str, Document]:
+    document = await _read(request)
+    if not any(page.text.strip() for page in document.pages):
+        raise Problem(422, "NO_TEXT", "There is no text on this document.")
+    text = medical_text([page.text for page in document.pages], words)
+    if not text:
+        raise Problem(422, "UNCLEAR", "No medical content was recognised on this document.")
+    return text, document
+
+
+def _passages(text: str) -> list[Passage]:
+    texts = split(text)
+    return [Passage(text=part, embedding=to_text(row)) for part, row in zip(texts, embed(texts), strict=True)]
+
+
+SEARCH_OFF = Problem(503, "SEARCH_OFF", "The search model is not installed.")
+
+
 def _private_words(header: str) -> list[str]:
     """Sent as base64 of a JSON list, because a header cannot hold every letter of a name."""
     try:
@@ -152,18 +205,50 @@ async def summarize_file(request: Request, x_private_words: Annotated[str, Heade
     words = _private_words(x_private_words)
     if not settings.can_summarize:
         raise Problem(503, "LLM_OFF", "No language model is set up.")
-    document = await _read(request)
-    if not any(page.text.strip() for page in document.pages):
-        raise Problem(422, "NO_TEXT", "There is no text on this document.")
-    text = medical_text([page.text for page in document.pages], words)
-    if not text:
-        raise Problem(422, "UNCLEAR", "No medical content was recognised on this document.")
+    text, document = await _medical_text(request, words)
     try:
         summary, findings, is_complete = await summarize(text, settings)
     except ModelProblem as error:
         raise Problem(502, error.code, "The language model did not give a usable answer.") from None
+    try:
+        passages = await run_in_threadpool(_passages, text)
+    except SearchOff:
+        passages = []  # only the assistant needs them
     return Summary(
+        passages=passages,
         summary=summary,
         findings=findings,
         is_complete=is_complete and document.page_count <= len(document.pages),
     )
+
+
+@app.post("/passages", dependencies=[Depends(check_key)], openapi_extra=FILE_AS_BODY)
+async def read_passages(request: Request, x_private_words: Annotated[str, Header()]) -> Passages:
+    """The passages of a document that was summarized before the assistant existed. Asks no language model."""
+    text, _ = await _medical_text(request, _private_words(x_private_words))
+    try:
+        return Passages(passages=await run_in_threadpool(_passages, text))
+    except SearchOff:
+        raise SEARCH_OFF from None
+
+
+@app.post("/ask", dependencies=[Depends(check_key)])
+async def ask(question: Question) -> Reply:
+    """Answers a question from the given records only. The backend sends just what the person may see."""
+    settings = get_settings()
+    if not settings.can_summarize:
+        raise Problem(503, "LLM_OFF", "No language model is set up.")
+    try:
+        parts = await answer(
+            question.question,
+            question.previous,
+            question.sources,
+            question.private_words,
+            question.audience,
+            settings,
+        )
+    except SearchOff:
+        raise SEARCH_OFF from None
+    except ModelProblem as error:
+        raise Problem(502, error.code, "The language model did not give a usable answer.") from None
+    return Reply(parts=[Part(text=text, sources=ids) for text, ids in parts])

@@ -2012,45 +2012,6 @@ svg.i {
   font-size: 17px;
   max-width: 645px;
 }
-.fc {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
-  margin: 14px 0;
-}
-.fc b {
-  display: block;
-  font-size: 17px;
-  font-weight: 600;
-}
-.fc small {
-  font-size: 14px;
-  color: var(--mute);
-}
-.fc .vd {
-  margin-left: auto;
-  width: 150px;
-  height: 46px;
-}
-.srcc {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  background: var(--mint2);
-  border-radius: 14px;
-  padding: 8px 14px;
-  font-size: 14.5px;
-  margin-top: 12px;
-}
-.srcc .i {
-  width: 22px;
-  height: 22px;
-  color: var(--green);
-}
 .dots3 {
   background: var(--mint);
   border-radius: 18px;

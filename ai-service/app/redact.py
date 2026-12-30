@@ -83,6 +83,12 @@ def _clean(line: str, known: re.Pattern[str] | None) -> str:
     return COLUMN.join(kept)
 
 
+def without_private(text: str, private_words: list[str]) -> str:
+    """For short texts, such as a title or a question."""
+    known = _known(private_words)
+    return "\n".join(line for line in (_clean(line, known) for line in text.splitlines()) if line)
+
+
 def _headings(line: str) -> list[str]:
     cells = [cell.strip() for cell in line.split(COLUMN)]
     return [

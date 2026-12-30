@@ -107,7 +107,7 @@ export function UploadModal({
   const [dragging, setDragging] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
-  const { canSummarize } = useSession();
+  const { hasAi } = useSession();
   const [summarize, setSummarize] = useState(true);
 
   // One file after the other, because the server reads one at a time. The files that were removed or
@@ -180,7 +180,7 @@ export function UploadModal({
         provider,
         description,
       })),
-      canSummarize && summarize,
+      hasAi && summarize,
     );
     setBusy(false);
     setErrors(result.errors);
@@ -294,7 +294,7 @@ export function UploadModal({
             </label>
           </fieldset>
         ))}
-        {drafts.length > 0 && canSummarize && (
+        {drafts.length > 0 && hasAi && (
           <label className="summary-choice">
             <input
               type="checkbox"

@@ -25,7 +25,7 @@ How it works is explained in the [project report](../docs/project-report.md).
    password into `SMTP_PASSWORD`. Then run `npm run setup:email`, which sends a test email to that address. Without this
    step nobody can sign up.
 10. Optional, for "Continue with Google": see [Google sign-in](#google-sign-in).
-11. Optional, for suggested details and summaries of uploaded files: set up the [AI service](../ai-service/README.md), then run
+11. Optional, for suggested details, summaries and the assistant: set up the [AI service](../ai-service/README.md), then run
     `npm run setup:ai` here. It copies the key of the AI service into `.env`.
 12. Start the API with `npm run dev` and open <http://localhost:4000/api/health>.
 

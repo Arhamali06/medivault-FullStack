@@ -9,10 +9,11 @@ import time
 from pathlib import Path
 
 from app.config import get_settings
+from app.llm import ModelProblem
 from app.reader import UnreadableFile, read_file
 from app.redact import medical_text
 from app.suggest import suggest
-from app.summarize import ModelProblem, summarize
+from app.summarize import summarize
 
 if __name__ == "__main__":
     names = [word for word in sys.argv[1:] if word != "--summary"]

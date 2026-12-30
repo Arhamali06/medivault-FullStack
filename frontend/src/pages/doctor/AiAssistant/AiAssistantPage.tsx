@@ -1,54 +1,43 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type DragEvent,
-  type FormEvent,
-} from 'react';
 import { images } from '../../../assets';
-import { doctorImages } from '../../../assets/doctor';
+import { AssistantAnswer } from '../../../components/common/AssistantAnswer';
 import { DoctorPhoto } from '../../../components/doctor/ui/Avatars';
 import { Banner, CardHead } from '../../../components/doctor/ui/Bits';
 import { Icon } from '../../../components/patient/icons/Icon';
+import { Dropdown } from '../../../components/patient/ui/Dropdown';
 import { useDoctor } from '../../../context/DoctorStore';
 import {
-  FOLLOW_UPS,
   HEALTH_TIPS,
   SUGGESTED_QUESTIONS,
   type SuggestedQuestion,
 } from '../../../data/doctorAssistant';
-import type { AssistantMessage } from '../../../types/doctor';
+import type { ChatMessage } from '../../../hooks/useAssistantChat';
+import { ASSISTANT_PRIVACY } from '../../../services/clinic/assistant';
+import { useSession } from '../../../services/clinic/clinicStore';
 import { ReportSummarizer } from './ReportSummarizer';
 
-const ACCEPTED = ['pdf', 'jpg', 'jpeg', 'png'];
-const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const PREVIEW_QUESTIONS = 6;
 
 const timeOf = (iso: string) =>
   new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 
-function Message({ item }: { item: AssistantMessage }) {
-  const own = item.from === 'doctor';
+function Message({ item }: { item: ChatMessage }) {
+  const { openModal } = useDoctor();
+  const own = item.from === 'user';
   return (
     <div className={own ? 'd-msg own' : 'd-msg'}>
       {own ? <DoctorPhoto size={48} /> : <img className="d-bot" src={images.robotHead} alt="" />}
       <div className="d-bubble">
-        {own && item.fileName && (
-          <span className="d-file">
-            <Icon name="file" /> {item.fileName}
-          </span>
+        {item.answer ? (
+          <AssistantAnswer
+            answer={item.answer}
+            whose="the shared records"
+            openRecord={(id) => openModal({ kind: 'record', id })}
+          />
+        ) : (
+          <p>{item.text}</p>
         )}
-        <p>{item.text}</p>
-        {item.bullets && (
-          <ul>
-            {item.bullets.map((bullet) => (
-              <li key={bullet}>{bullet}</li>
-            ))}
-          </ul>
-        )}
-        {item.closing && <p>{item.closing}</p>}
         <time>
           {timeOf(item.at)} {own && <Icon name="check" />}
         </time>
@@ -59,47 +48,48 @@ function Message({ item }: { item: AssistantMessage }) {
 
 export default function AiAssistantPage() {
   const reportLink = useSearchParams()[0].get('reports');
-  const { messages, typing, ask, clearChat, openModal, notify } = useDoctor();
+  const { hasAi } = useSession();
+  const { chat, chatPatientId, chooseChatPatient, openModal, notify, preferences, ...doctor } =
+    useDoctor();
   const [text, setText] = useState('');
-  const [file, setFile] = useState<File | null>(null);
-  const [error, setError] = useState('');
-  const [dragging, setDragging] = useState(false);
   const [allQuestions, setAllQuestions] = useState(false);
   const [tip, setTip] = useState(0);
   const list = useRef<HTMLDivElement>(null);
-  const picker = useRef<HTMLInputElement>(null);
+
+  // Only patients who share something right now. When the access ends, the chat disappears too.
+  const sharing = [
+    ...new Set([...doctor.records.map((record) => record.patientId), ...doctor.histories.keys()]),
+  ].flatMap((id) => doctor.patientById(id) ?? []);
+  const patient = sharing.find(({ id }) => id === chatPatientId);
+  const messages = patient ? chat.messages : [];
+  const typing = Boolean(patient) && chat.typing;
+  const ready = Boolean(patient) && hasAi && preferences.assistantUsesRecords && !typing;
 
   useEffect(() => {
     if (list.current) list.current.scrollTop = list.current.scrollHeight;
-  }, [messages, typing]);
+  }, [chat.messages, typing]);
 
-  const choose = (next: File | undefined) => {
-    if (!next) return;
-    const extension = next.name.split('.').pop()?.toLowerCase() ?? '';
-    const problem = !ACCEPTED.includes(extension)
-      ? 'Use a PDF, JPG, or PNG file.'
-      : next.size === 0
-        ? 'This file is empty.'
-        : next.size > MAX_FILE_SIZE
-          ? 'The maximum file size is 10 MB.'
-          : '';
-    setError(problem);
-    setFile(problem ? null : next);
-  };
+  const ask = (question: string) => patient !== undefined && chat.send(question, patient.id);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    // Keeps the text when nothing was sent (for example while a reply is on its way).
-    if (!ask(text, file?.name)) return;
-    setText('');
-    setFile(null);
-    setError('');
+    // Keeps the text when nothing was sent (for example while an answer is on its way).
+    if (ask(text)) setText('');
   };
   const questionButton = (question: SuggestedQuestion) => (
-    <button key={question.text} type="button" disabled={typing} onClick={() => ask(question.text)}>
+    <button key={question.text} type="button" disabled={!ready} onClick={() => ask(question.text)}>
       <Icon name={question.icon} />
       <span>{question.text}</span>
     </button>
   );
+  const hint = !hasAi
+    ? 'The assistant is not set up yet.'
+    : !preferences.assistantUsesRecords
+      ? 'Turn on "Let the assistant use shared records" in Account Settings to use this.'
+      : !sharing.length
+        ? 'No patient shares records with you yet.'
+        : !patient
+          ? 'Choose a patient above to ask about the records they share with you.'
+          : `Ask about the shared records of ${patient.name}.`;
 
   return (
     <>
@@ -107,33 +97,18 @@ export default function AiAssistantPage() {
         heading
         icon={<img className="d-hero-bot" src={images.robotFull} alt="" />}
         title="AI Medical Assistant"
-        text="Get instant answers to medical questions and patient-related queries."
+        text="Ask about the records your patients share with you."
       />
       <ReportSummarizer key={reportLink} />
       <section className="d-side-grid wide-side">
-        <div
-          className={dragging ? 'card d-chat drag' : 'card d-chat'}
-          onDragOver={(event: DragEvent) => {
-            event.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={(event: DragEvent<HTMLDivElement>) => {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null))
-              setDragging(false);
-          }}
-          onDrop={(event: DragEvent) => {
-            event.preventDefault();
-            setDragging(false);
-            choose(event.dataTransfer.files[0]);
-          }}
-        >
+        <div className="card d-chat">
           <div className="d-chat-head">
             <img className="d-bot" src={images.robotHead} alt="" />
             <div>
               <h2>
                 MediVault AI Assistant <Icon name="seal" />
               </h2>
-              <small>Demo with prepared answers. No AI service is connected.</small>
+              <small>Answers only from shared records, and shows where each answer is from.</small>
             </div>
             <button
               type="button"
@@ -147,7 +122,7 @@ export default function AiAssistantPage() {
                   confirmLabel: 'Clear chat',
                   danger: true,
                   onConfirm: () => {
-                    clearChat();
+                    chat.clear();
                     notify('Chat cleared.');
                   },
                 })
@@ -156,21 +131,29 @@ export default function AiAssistantPage() {
               <Icon name="trash" /> Clear Chat
             </button>
           </div>
+          <div className="d-field d-select d-chat-patient">
+            <Dropdown
+              ariaLabel="Patient to ask about"
+              value={patient?.id ?? ''}
+              options={[
+                { label: 'Choose a patient', value: '' },
+                ...sharing.map(({ id, name, pid }) => ({ label: `${name} (${pid})`, value: id })),
+              ]}
+              onChange={chooseChatPatient}
+            />
+          </div>
 
           <div className="d-msgs" ref={list} aria-live="polite">
             {messages.map((item) => (
               <Message key={item.id} item={item} />
             ))}
-            {!messages.length && !typing && (
-              <button type="button" className="d-drop" onClick={() => picker.current?.click()}>
-                <img src={doctorImages.reportLaptop} alt="" />
-                <b>Upload your own file for a sample summary</b>
-                <span>Drop a file here or click to choose. PDF, JPG or PNG, up to 10 MB.</span>
-                <span>You can also ask a question below.</span>
-              </button>
-            )}
+            {!messages.length && !typing && <p className="d-chat-hint">{hint}</p>}
             {typing && (
-              <div className="d-msg" role="status" aria-label="The assistant is typing">
+              <div
+                className="d-msg"
+                role="status"
+                aria-label="The assistant is reading the records"
+              >
                 <img className="d-bot" src={images.robotHead} alt="" />
                 <div className="dots3">
                   <i />
@@ -181,45 +164,12 @@ export default function AiAssistantPage() {
             )}
           </div>
 
-          <div className="d-followups">{FOLLOW_UPS.map(questionButton)}</div>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
-          {file && (
-            <p className="d-attached">
-              <Icon name="file" /> <span>{file.name}</span>
-              <button type="button" aria-label="Remove file" onClick={() => setFile(null)}>
-                <Icon name="close" />
-              </button>
-            </p>
-          )}
           <form className="d-ask" onSubmit={submit}>
-            <button
-              type="button"
-              className="d-clip"
-              aria-label="Attach a report"
-              onClick={() => picker.current?.click()}
-            >
-              <Icon name="clip" />
-            </button>
             <input
-              ref={picker}
-              type="file"
-              hidden
-              accept=".pdf,.jpg,.jpeg,.png"
-              aria-label="Report file"
-              onChange={(event: ChangeEvent<HTMLInputElement>) => {
-                choose(event.target.files?.[0]);
-                event.target.value = '';
-              }}
-            />
-            <input
-              aria-label="Ask your medical question"
-              placeholder={
-                file ? 'Add a note, or send to summarize...' : 'Ask your medical question...'
-              }
+              aria-label="Ask about this patient's records"
+              placeholder="Ask about this patient's records..."
+              maxLength={500}
+              disabled={!patient || !hasAi}
               value={text}
               onChange={(event) => setText(event.target.value)}
             />
@@ -227,7 +177,7 @@ export default function AiAssistantPage() {
               type="submit"
               className="d-send"
               aria-label="Send"
-              disabled={typing || (!text.trim() && !file)}
+              disabled={!ready || !text.trim()}
             >
               <Icon name="send" />
             </button>
@@ -279,8 +229,8 @@ export default function AiAssistantPage() {
           <div className="ds d-secure">
             <Icon name="shk" />
             <div>
-              <b>Your chat stays here</b>
-              <small>Messages stay in this browser and are not sent anywhere.</small>
+              <b>The chat is not saved</b>
+              <small>{ASSISTANT_PRIVACY} Do not write private details in a question.</small>
             </div>
             <svg
               viewBox="0 0 160 36"

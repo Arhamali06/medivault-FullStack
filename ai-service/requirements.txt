@@ -7,3 +7,4 @@ pillow==13.0.0
 numpy==2.6.0
 rapidocr==3.10.1
 onnxruntime==1.32.0
+tokenizers==1.0.1

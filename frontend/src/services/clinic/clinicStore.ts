@@ -14,8 +14,8 @@ interface Session {
   preferences: Record<string, unknown>;
   /** False for somebody who only signs in with Google. */
   hasPassword: boolean;
-  /** False when the server has no AI service, so summaries are not offered. */
-  canSummarize: boolean;
+  /** False when the server has no AI service, so summaries and the assistant are not offered. */
+  hasAi: boolean;
   /** Name, contact details and photo of the account itself. */
   profile: AdminProfile;
 }

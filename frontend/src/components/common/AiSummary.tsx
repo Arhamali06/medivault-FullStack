@@ -1,7 +1,7 @@
 import type { MedicalRecord } from '../../types/clinic';
 
 export const SUMMARY_PRIVACY =
-  'The text goes to the AI service Groq. Names, contact details and ID numbers are removed first as far as they are recognised.';
+  'The text goes to the AI service Groq. Names, contact details and ID numbers are removed first as far as they are recognised. The assistant can then answer questions about this record.';
 
 type Summarized = Pick<MedicalRecord, 'summary' | 'findings' | 'status' | 'uploaded'>;
 

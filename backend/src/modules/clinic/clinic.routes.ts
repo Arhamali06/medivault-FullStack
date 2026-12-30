@@ -35,7 +35,7 @@ export function clinic({ database, summaries }: Context): Router {
       clinicFor(database, user),
       settingsOf(database, user.id),
     ]);
-    res.json({ clinic: data, ...settings, canSummarize: summaries !== null });
+    res.json({ clinic: data, ...settings, hasAi: summaries !== null });
   });
   return router;
 }

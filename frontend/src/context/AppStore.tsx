@@ -4,11 +4,9 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react';
-import { INITIAL_CHAT, getBotReply, type ChatMessage } from '../data/patientData';
 import * as appointmentService from '../services/clinic/appointments';
 import { patientsOf } from '../services/clinic/access';
 import { isDoctorListed } from '../services/clinic/accounts';
@@ -33,6 +31,7 @@ import type {
   SharedAccess,
 } from '../types/patient';
 import { availabilityLabel, closedReason, slotsOn, type OpenSlot } from '../utils/schedule';
+import { useAssistantChat, type ChatMessage } from '../hooks/useAssistantChat';
 import { useTheme } from '../hooks/useTheme';
 import { PATIENT_PREFERENCES, withDefaults } from '../config/preferences';
 
@@ -206,11 +205,9 @@ export function AppProvider({ patientId, children }: { patientId: string; childr
   const [filter, setFilter] = useState('All Records');
   const [modal, setModal] = useState<ModalState | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const [messages, setMessages] = useState(INITIAL_CHAT);
-  const [typing, setTyping] = useState(false);
+  const { messages, typing, send: sendMessage, clear: clearChat } = useAssistantChat();
   const [collapsed, setCollapsed] = useState(false);
   const [theme, setTheme] = useTheme();
-  const replyTimer = useRef<number | null>(null);
 
   const notify = useCallback((text: string) => {
     const id = nextId++;
@@ -297,14 +294,6 @@ export function AppProvider({ patientId, children }: { patientId: string; childr
     [patient],
   );
 
-  const cancelReply = useCallback(() => {
-    if (replyTimer.current !== null) window.clearTimeout(replyTimer.current);
-    replyTimer.current = null;
-    setTyping(false);
-  }, []);
-
-  useEffect(() => cancelReply, [cancelReply]);
-
   // Must keep the same identity between renders: Modal re-runs its focus handling when it changes.
   const closeModal = useCallback(() => setModal(null), []);
 
@@ -345,27 +334,13 @@ export function AppProvider({ patientId, children }: { patientId: string; childr
     [clinic],
   );
 
-  const sendMessage = useCallback((text: string): boolean => {
-    const clean = text.trim();
-    if (!clean || replyTimer.current !== null) return false;
-    setMessages((list) => [...list, { id: nextId++, from: 'user', text: clean }]);
-    setTyping(true);
-    replyTimer.current = window.setTimeout(() => {
-      replyTimer.current = null;
-      setMessages((list) => [...list, { id: nextId++, from: 'bot', text: getBotReply(clean) }]);
-      setTyping(false);
-    }, 500);
-    return true;
-  }, []);
-
   const clearAllData = useCallback(async () => {
     const problem = await recordService.clearPatientData();
     if (problem) return problem;
-    cancelReply();
-    setMessages(INITIAL_CHAT);
+    clearChat();
     setFilter('All Records');
     return null;
-  }, [cancelReply]);
+  }, [clearChat]);
 
   const savedDoctorIds = useMemo(() => patient?.savedDoctorIds ?? [], [patient]);
   const toggleSavedDoctor = useCallback(

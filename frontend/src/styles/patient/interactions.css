@@ -515,3 +515,49 @@
     grid-column: 1 / -1;
   }
 }
+
+.ai-answer > div + div {
+  margin-top: 12px;
+}
+.ai-answer p {
+  margin: 0;
+}
+.ai-answer p + p {
+  margin-top: 4px;
+}
+.ai-answer small {
+  display: block;
+  margin-top: 6px;
+  color: var(--mute);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.ai-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.ai-sources > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--pri2);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+}
+.ai-sources button {
+  cursor: pointer;
+}
+.ai-sources svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}

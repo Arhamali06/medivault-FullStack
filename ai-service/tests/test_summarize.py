@@ -1,58 +1,15 @@
 import base64
 import json
-import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
-from fastapi.testclient import TestClient
 
-from app import main
 from app.config import Settings, get_settings
 from app.redact import medical_text
 from app.results import read_result
 from app.setup import add_missing
+from tests.conftest import KEY, MODEL_KEY, Model
 from tests.samples import LAB_REPORT, PRESCRIPTION, as_file, letter_by_letter_pdf, scan, text_pdf
 from tests.test_suggest import BLOOD_COUNT, DISCHARGE, SPUTUM
-
-KEY = "only-for-these-tests-0123456789-abcdef"
-MODEL_KEY = "only-for-the-pretend-model"
-
-
-class Model(BaseHTTPRequestHandler):
-    """Plays the language model."""
-
-    answer: object = None
-    status = 200
-    asked: list[dict] = []
-
-    def do_POST(self):
-        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        Model.asked.append({"path": self.path, "key": self.headers["Authorization"], **body})
-        text = Model.answer if isinstance(Model.answer, str) else json.dumps(Model.answer)
-        content = json.dumps({"choices": [{"message": {"content": text}}]}).encode()
-        self.send_response(Model.status)
-        self.send_header("Content-Length", str(len(content)))
-        self.end_headers()
-        self.wfile.write(content)
-
-    def log_message(self, *_):
-        pass
-
-
-@pytest.fixture
-def client(monkeypatch):
-    server = HTTPServer(("127.0.0.1", 0), Model)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    Model.asked, Model.status = [], 200
-    monkeypatch.setenv("AI_SERVICE_KEY", KEY)
-    monkeypatch.setenv("LLM_API_KEY", MODEL_KEY)
-    monkeypatch.setenv("LLM_URL", f"http://127.0.0.1:{server.server_port}/v1")
-    get_settings.cache_clear()
-    with TestClient(main.app, headers={"X-Service-Key": KEY}) as client:
-        yield client
-    get_settings.cache_clear()
-    server.shutdown()
-    server.server_close()
 
 
 def ask(client, content: bytes, words=("Sample Patient",)):
@@ -179,6 +136,7 @@ def test_compares_a_result_with_its_range(row, status):
 def test_writes_a_summary_without_private_details(client):
     says("This is a blood test. Your hemoglobin of 12.5 is below its normal range.")
     answer = ask(client, table_pdf(BLOOD_COUNT)).json()
+    assert any("Hemoglobin" in passage["text"] for passage in answer.pop("passages"))
     assert answer == {
         "summary": "This is a blood test. Your hemoglobin of 12.5 is below its normal range.",
         "findings": ["Hemoglobin (Hb): 12.5 g/dL, low (normal range 13.0 - 17.0)"],

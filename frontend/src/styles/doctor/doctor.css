@@ -1564,10 +1564,6 @@
   min-width: 0;
   padding: 18px;
 }
-.d-chat.drag {
-  outline: 2px dashed var(--teal);
-  outline-offset: -6px;
-}
 .d-chat-head {
   display: flex;
   align-items: center;
@@ -1602,6 +1598,16 @@
   border-radius: 50%;
   background: var(--mint2);
   object-fit: contain;
+}
+.d-chat .d-chat-patient {
+  width: 100%;
+  margin-top: 14px;
+}
+.d-chat-hint {
+  margin: auto;
+  max-width: 420px;
+  color: var(--mute);
+  text-align: center;
 }
 .d-msgs {
   display: flex;
@@ -1661,93 +1667,12 @@
   height: 14px;
   color: var(--pri2);
 }
-.d-file {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-  padding: 7px 11px;
-  border-radius: 10px;
-  background: var(--card);
-  font-size: 13px;
-  font-weight: 600;
-}
-.d-drop {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  margin: auto;
-  padding: 32px 24px;
-  border: 2px dashed var(--mint-line2);
-  border-radius: 18px;
-  background: var(--tint);
-}
-.d-drop:hover {
-  border-color: var(--teal);
-  background: var(--mint);
-}
-.d-drop img {
-  height: 120px;
-}
-.d-drop span {
-  color: var(--mute);
-  font-size: 13px;
-}
-.d-followups {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 4px 0 14px;
-}
-.d-followups button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  padding: 6px 16px;
-  border: 1px solid var(--line2);
-  border-radius: 20px;
-  background: var(--card);
-  font-size: 13.5px;
-  font-weight: 500;
-  text-align: left;
-}
-.d-followups button:hover:not(:disabled),
 .d-questions button:hover:not(:disabled) {
   border-color: var(--teal);
   background: var(--mint);
 }
-.d-followups .i,
 .d-questions .i {
   color: var(--pri2);
-}
-.d-chat .form-error {
-  margin: 0 0 10px;
-}
-.d-attached {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: max-content;
-  max-width: 100%;
-  margin-bottom: 10px;
-  padding: 6px 8px 6px 14px;
-  border-radius: 12px;
-  background: var(--mint);
-}
-.d-attached span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.d-attached button {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 30px;
-  height: 30px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--card);
 }
 .d-ask {
   display: flex;
@@ -1764,6 +1689,7 @@
 .d-ask > input:not([hidden]) {
   flex: 1;
   min-width: 0;
+  padding-left: 12px;
   border: 0;
   outline: 0;
   background: none;
@@ -1780,9 +1706,6 @@
   border: 0;
   border-radius: 50%;
   background: none;
-}
-.d-clip:hover {
-  background: var(--mint) !important;
 }
 .d-ask .d-send {
   background: var(--fill);

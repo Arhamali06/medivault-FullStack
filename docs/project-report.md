@@ -1,7 +1,7 @@
 # MediVault project report
 
 State of 31 December 2026. The website, backend, database and file handling are finished and connected.
-Of the AI part, reading uploaded files (OCR), suggesting their details and writing summaries works; the assistant does not yet.
+Of the AI part, reading uploaded files (OCR), suggesting their details, writing summaries and answering questions (RAG) works.
 
 ## 1. How the parts fit together
 
@@ -12,7 +12,7 @@ Browser (React website)
 Backend (Node.js, Express, TypeScript)   ← the only door; checks every request
       ├──► Supabase PostgreSQL   accounts, appointments, record details, permissions, audit log
       ├──► Private file storage  uploaded reports and doctors' documents
-      └──► AI service (FastAPI)     reads a file (OCR), suggests its details, writes summaries; later RAG
+      └──► AI service (FastAPI)     reads a file (OCR), suggests its details, writes summaries, answers questions (RAG)
 ```
 
 The website never talks to the database or the storage directly. It only shows what the backend sends. Changing the
@@ -40,11 +40,11 @@ Every request goes through the same steps:
 8. Change the database. Steps that belong together succeed or fail together.
 
 Code is in `backend/src/modules`, one folder per topic: `auth`, `applications`, `appointments`, `records`, `sharing`,
-`people`, `admin` and `clinic`.
+`assistant`, `people`, `admin` and `clinic`.
 
 ## 3. Database
 
-Supabase PostgreSQL 17 in Singapore. It has **21 tables** (plus one that Prisma uses to remember migrations).
+Supabase PostgreSQL 17 in Singapore. It has **22 tables** (plus one that Prisma uses to remember migrations).
 
 | Topic | Tables | Contents |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ Supabase PostgreSQL 17 in Singapore. It has **21 tables** (plus one that Prisma 
 | People | `Patient`, `Doctor`, `WorkingHours`, `SavedDoctor` | Profiles, working hours, favourite doctors |
 | Doctor checks | `DoctorApplication`, `DoctorDocument` | CNIC, PMDC number, decision, list of documents |
 | Visits | `Appointment` | Time, status, reason |
-| Medical | `MedicalRecord`, `HistoryEntry`, `CareNote` | Record details, history, the doctor's own notes |
+| Medical | `MedicalRecord`, `RecordPassage`, `HistoryEntry`, `CareNote` | Record details, passages for the assistant, history, the doctor's own notes |
 | Sharing | `RecordShare`, `SharedRecord`, `RecordRequest` | Permissions, the records in them, doctors' requests |
 | Follow-up | `Notification`, `DoctorActivity`, `AuditLog` | Messages, recent activity, who did what and when |
 
@@ -147,6 +147,20 @@ When the service is off, busy or not sure, the patient types the details.
 5. The record becomes "Processed", or "Failed" with the reason and a button to try again. Doctors with permission see the
    same summary. Both read that it was written by AI and can be wrong.
 
+### Assistant (RAG)
+
+1. A patient asks about the own records; a doctor first chooses a patient. For every question the backend decides again
+   which records may be used: the patient's own, or those shared with this doctor right now. The medical history is only
+   used for a doctor when it is shared too.
+2. Only records with the label "Processed" are used, because only for those did the patient agree to AI.
+3. The AI service finds the fitting passages by meaning and by words. The language model at Groq answers from them only.
+4. Every sentence is checked against the record it names. The website shows that record as a button.
+5. When the answer is not in the records, the assistant says so. Words such as "chest pain" show the emergency number
+   1122 at once.
+
+The passages of a record are saved without private details in the table `RecordPassage` and disappear with the record.
+Questions and answers are not saved. A patient can switch the assistant off in Settings, also for doctors.
+
 Both buckets are in the same Supabase project as the database (Singapore) and are private. A developer who has no
 storage key in `backend/.env` works with the private folder `backend/.files` instead.
 
@@ -155,18 +169,19 @@ storage key in `backend/.env` works with the private folder `backend/.files` ins
 - Every person receives only their own part of the data. Other patients' visits only appear as "this time is taken".
 - A record that is not shared and a record that does not exist give a doctor the same answer.
 - A doctor's request for records gives no access and does not show which records exist.
-- For a summary, medical text goes to Groq in the USA. Names, contact details and ID numbers are removed first, but this
+- For a summary or an answer, medical text goes to Groq in the USA. Names, contact details and ID numbers are removed first, but this
   cannot be perfect. The patient reads this and can leave the summary out. The file itself is never sent.
-- The audit log says who opened whose record and when, but never the title or content.
+- The audit log says who opened whose record and when, but never the title or content. A question of a doctor to the
+  assistant is logged too, without the question itself.
 - The connection to the database is encrypted and its certificate is checked (TLS 1.3).
 - Supabase's own public access is switched off, and row level security is on for every table.
 - Secrets are only in `backend/.env`, which Git ignores.
 
 ## 8. What was tested
 
-- **94 automated tests** pass on a temporary database: sign-up codes, sign-in, Google sign-in (with a pretend Google), roles, files, suggested details, summaries, sharing, expiry, booking and settings.
-- **91 automated tests** of the AI service pass: reading PDFs, scans and photos, the rules for the details, removing private
-  details, and checking summaries (with a pretend language model).
+- **102 automated tests** pass on a temporary database: sign-up codes, sign-in, Google sign-in (with a pretend Google), roles, files, suggested details, summaries, the assistant, sharing, expiry, booking and settings.
+- **108 automated tests** of the AI service pass: reading PDFs, scans and photos, the rules for the details, removing private
+  details, search, and checking summaries and answers (with a pretend language model).
 - **In the browser**, on a throw-away copy: sign-up of a patient and a doctor, approval with a correction in between,
   upload, sharing, revoking, booking, history, profile, password change and reset, clearing data and suspension.
 - **Against Supabase:** health check, sign-in, loading a dashboard and signing out. A test file was uploaded, opened by the patient,
@@ -187,7 +202,7 @@ test now guards it.
 | Virus scan | Files are checked for type, not for viruses |
 | Specialization | A verified doctor can change it without a new check |
 | Speed | A dashboard needs about 1.5 seconds from Pakistan. On the slow connection of the test, a file of 0.7 MB took 15 seconds to upload and about 10 to open. Hosting the backend in Singapore removes one of the two long trips |
-| AI | The [AI service](../ai-service/README.md) writes summaries, but the real model was only tried on one sample report. That summary was right, but left out the comment of the lab. The quality is not measured yet. The assistant screens show prepared answers. The rules were tried on made-up papers and two sample reports only |
+| AI | The [AI service](../ai-service/README.md) works, but the real model was only tried on three sample papers and about twenty questions. The quality is not measured yet. It knows English only. The rules were tried on made-up papers and two sample reports only |
 
 "View Only" removes the download, but nothing can stop a doctor from taking a photo of the screen.
 

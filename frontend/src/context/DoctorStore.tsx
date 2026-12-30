@@ -4,11 +4,9 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from 'react';
-import { answerFor, summarizeUpload, type Reply } from '../data/doctorAssistant';
 import { DOCTOR_PREFERENCES, withDefaults } from '../config/preferences';
 import {
   authorizedRecords,
@@ -17,6 +15,7 @@ import {
   sharedHistories,
   type SharedHistoryEntry,
 } from '../services/clinic/access';
+import { useAssistantChat, type AssistantChat } from '../hooks/useAssistantChat';
 import { useTheme } from '../hooks/useTheme';
 import * as appointmentService from '../services/clinic/appointments';
 import { getClinic, savePreferences, useSession } from '../services/clinic/clinicStore';
@@ -35,16 +34,9 @@ import type {
   SharePermission,
   VisitType,
 } from '../types/clinic';
-import type {
-  AssistantMessage,
-  DoctorPatient,
-  DoctorPreferences,
-  DoctorState,
-  Visit,
-} from '../types/doctor';
+import type { DoctorPatient, DoctorPreferences, DoctorState, Visit } from '../types/doctor';
 import { toDateKey } from '../utils/dates';
 import { downloadRecord as download, recordFilePath } from '../utils/downloadRecord';
-import { createId } from '../utils/id';
 
 export type DoctorModal =
   | { kind: 'visit'; id: string }
@@ -120,10 +112,11 @@ interface DoctorStore extends DoctorState {
   clearPreferences: () => Answer;
   markNotificationRead: (id: string) => Answer;
   markAllNotificationsRead: () => Answer;
-  typing: boolean;
-  /** Returns false (and sends nothing) while a reply is pending or there is nothing to send. */
-  ask: (text: string, fileName?: string) => boolean;
-  clearChat: () => void;
+  /** The chat with the assistant about one patient. */
+  chat: AssistantChat;
+  chatPatientId: string;
+  /** Starts a new chat about this patient. */
+  chooseChatPatient: (id: string) => void;
   modal: DoctorModal | null;
   openModal: (modal: DoctorModal) => void;
   closeModal: () => void;
@@ -136,7 +129,6 @@ interface DoctorStore extends DoctorState {
 }
 
 const DoctorContext = createContext<DoctorStore | null>(null);
-const REPLY_DELAY_MS = 900;
 let nextToast = 1;
 
 /** Which preference switches a kind of notification off. */
@@ -146,37 +138,21 @@ const TOPIC_PREFERENCE: Record<NoticeTopic, keyof DoctorPreferences> = {
   assistant: 'assistantNotifications',
 };
 
-const message = (from: AssistantMessage['from'], reply: Reply): AssistantMessage => ({
-  id: createId('msg'),
-  from,
-  at: new Date().toISOString(),
-  ...reply,
-});
-
 /** Everything the signed-in doctor sees and does. The data itself lives in services/clinic. */
 export function DoctorProvider({ doctorId, children }: { doctorId: string; children: ReactNode }) {
   const { clinic, preferences: saved } = useSession();
-  /** Only kept while the dashboard is open. */
-  const [messages, setMessages] = useState<AssistantMessage[]>([]);
+  const chat = useAssistantChat();
+  const [chatPatientId, setChatPatientId] = useState('');
   const [modal, setModal] = useState<DoctorModal | null>(null);
   const [toasts, setToasts] = useState<DoctorStore['toasts']>([]);
-  const [typing, setTyping] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [theme, setTheme] = useTheme();
-  const replyTimer = useRef<number | null>(null);
 
   const notify = useCallback((text: string) => {
     const id = nextToast++;
     setToasts((list) => [...list, { id, text }]);
     window.setTimeout(() => setToasts((list) => list.filter((toast) => toast.id !== id)), 3200);
   }, []);
-
-  const cancelReply = useCallback(() => {
-    if (replyTimer.current !== null) window.clearTimeout(replyTimer.current);
-    replyTimer.current = null;
-    setTyping(false);
-  }, []);
-  useEffect(() => cancelReply, [cancelReply]);
 
   // Must keep the same identity between renders: Modal re-runs its focus handling when it changes.
   const closeModal = useCallback(() => setModal(null), []);
@@ -289,45 +265,25 @@ export function DoctorProvider({ doctorId, children }: { doctorId: string; child
     [notify, patientById],
   );
 
-  const ask = useCallback(
-    (text: string, fileName?: string): boolean => {
-      const clean = text.trim();
-      if ((!clean && !fileName) || replyTimer.current !== null) return false;
-      const previous = [...messages].reverse().find((item) => item.from === 'assistant');
-      const answer = fileName ? summarizeUpload(fileName) : answerFor(clean, previous);
-      const question = message('doctor', { text: clean || 'Summarize this report', fileName });
-      setMessages((list) => [...list, question]);
-      setTyping(true);
-      replyTimer.current = window.setTimeout(() => {
-        replyTimer.current = null;
-        setTyping(false);
-        setMessages((list) => [...list, message('assistant', answer)]);
-      }, REPLY_DELAY_MS);
-      return true;
-    },
-    [messages],
-  );
-
   const value = useMemo<DoctorStore>(
     () => ({
       preferences,
-      messages,
       ...own,
       ...actions,
       profile,
       availability: profile.schedule,
       notifications,
       downloadRecord,
-      ask,
+      chat,
+      chatPatientId,
+      chooseChatPatient: (id) => {
+        chat.clear();
+        setChatPatientId(id);
+      },
       setPreference: (key, on) => storePreferences({ ...preferences, [key]: on }),
       clearPreferences: () => {
         setTheme('light');
         return storePreferences(DOCTOR_PREFERENCES);
-      },
-      typing,
-      clearChat: () => {
-        cancelReply();
-        setMessages([]);
       },
       modal,
       openModal: setModal,
@@ -342,15 +298,13 @@ export function DoctorProvider({ doctorId, children }: { doctorId: string; child
     [
       preferences,
       storePreferences,
-      messages,
       own,
       actions,
       profile,
       notifications,
       downloadRecord,
-      ask,
-      typing,
-      cancelReply,
+      chat,
+      chatPatientId,
       modal,
       closeModal,
       toasts,

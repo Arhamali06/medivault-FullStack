@@ -14,7 +14,7 @@ import './SettingsPage.css';
 const TOGGLES = [
   { key: 'appointmentReminders', label: 'Appointment notifications' },
   { key: 'accessActivity', label: 'Record sharing notifications' },
-  { key: 'assistantAccess', label: 'Allow assistant to use record metadata' },
+  { key: 'assistantAccess', label: 'Let the assistant use my records' },
 ] as const;
 
 export default function SettingsPage() {

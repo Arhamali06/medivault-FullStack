@@ -23,6 +23,7 @@ import {
   doctorAppointments,
   patientAppointments,
 } from './modules/appointments/appointments.routes.ts';
+import { doctorAssistant, patientAssistant } from './modules/assistant/assistant.routes.ts';
 import type { Auth } from './modules/auth/auth.ts';
 import { clinic, me } from './modules/clinic/clinic.routes.ts';
 import { healthRoutes } from './modules/health/health.routes.ts';
@@ -123,6 +124,7 @@ export function createApp(options: AppOptions): Express {
   patient.use('/records/suggestions', limit(15, 60), recordSuggestions(context));
   patient.post('/records/:id/summary', limit(15, 30));
   patient.use('/records', patientRecords(context));
+  patient.use('/assistant', limit(15, 40), patientAssistant(context));
   patient.use('/shares', patientShares(context));
   patient.use('/record-requests', patientRequests(context));
   patient.use('/history', people.patientHistory(context));
@@ -133,6 +135,7 @@ export function createApp(options: AppOptions): Express {
   const doctor = express.Router();
   doctor.use('/appointments', doctorAppointments(context));
   doctor.use('/records', doctorRecords(context));
+  doctor.use('/assistant', limit(15, 40), doctorAssistant(context));
   doctor.use('/record-requests', doctorRequests(context));
   doctor.use('/schedule', people.doctorSchedule(context));
   doctor.use('/care-notes', people.careNotes(context));

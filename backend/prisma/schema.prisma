@@ -361,10 +361,23 @@ model MedicalRecord {
   findings    String[]
 
   sharedIn    SharedRecord[]
+  passages    RecordPassage[]
 
   /// Lets SharedRecord prove that a shared record belongs to the patient who shares it.
   @@unique([id, patientId])
   @@index([patientId, recordDate(sort: Desc)])
+}
+
+/// A part of a summarized document that the assistant can find. Names and contact details are removed.
+model RecordPassage {
+  recordId  String
+  record    MedicalRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  position  Int
+  text      String
+  /// 384 numbers of 4 bytes that say what the text means (bge-small-en-v1.5).
+  embedding Bytes
+
+  @@id([recordId, position])
 }
 
 enum HistoryKind {

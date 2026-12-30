@@ -1,7 +1,7 @@
 # MediVault AI service
 
 A Python FastAPI service. It reads the text in PDFs and photos (OCR), suggests the details of a record with our own
-rules and writes summaries with a language model. The assistant (RAG) comes later. The website never calls it: only the backend does, after checking
+rules, writes summaries with a language model and answers questions about records (RAG). The website never calls it: only the backend does, after checking
 who is asking.
 
 ## First setup
@@ -14,12 +14,13 @@ py -3.13 -m venv .venv
 .venv\Scripts\python -m app.setup
 ```
 
-The last command writes a random service key into `.env`. Git ignores that file; never share it. Then run `npm run setup:ai` in `backend/`, so
+The last command writes a random service key into `.env` and downloads the search model of the assistant once (134 MB,
+into `models/`, which Git ignores). Git ignores that file; never share it. Then run `npm run setup:ai` in `backend/`, so
 the backend knows the key too.
 
-### Summaries (optional)
+### Summaries and the assistant (optional)
 
-Summaries need a language model. The standard one is `openai/gpt-oss-20b` at [Groq](https://console.groq.com/keys):
+Both need a language model. The standard one is `openai/gpt-oss-20b` at [Groq](https://console.groq.com/keys):
 
 1. Create an account and a key there, and paste the key between the quotes of `LLM_API_KEY=""` in `.env`. No such line?
    Run `app.setup` again: it adds what is missing and changes nothing else. Never share the key.
@@ -27,7 +28,7 @@ Summaries need a language model. The standard one is `openai/gpt-oss-20b` at [Gr
 3. Restart this service.
 
 `LLM_URL` and `LLM_MODEL` choose another provider with the same kind of interface, or a model on this computer.
-Without a key everything else works, and a summary fails with "Summaries are not set up yet."
+Without a key everything else works, the assistant says that it is not set up, and a summary fails with "Summaries are not set up yet."
 
 ## Commands
 
@@ -93,9 +94,12 @@ of the patient (a JSON list in base64). The answer:
 {
   "summary": "This is a blood test. Your hemoglobin is below its normal range.",
   "findings": ["Hemoglobin (Hb): 12.5 g/dL, low (normal range 13.0 - 17.0)"],
-  "is_complete": true
+  "is_complete": true,
+  "passages": [{ "text": "Hemoglobin (Hb)    12.5    13.0 - 17.0    g/dL", "embedding": "..." }]
 }
 ```
+
+`passages` is what the assistant can search later. The backend stores it with the record.
 
 1. **Read** all pages, as above.
 2. **Remove private details.** The top of a page is left out except headings, age, sex and the kind of sample. So are
@@ -111,6 +115,40 @@ Extra problems: `NO_TEXT`, `UNCLEAR`, `INVALID`, `LLM_OFF` (no key), `LLM_KEY` (
 Limits: removing private details is careful but not perfect, because names can stand anywhere and OCR can misread. The
 checks find wrong numbers, not every wrong sentence. The tests use a pretend model. The real one was
 tried on one sample report only, so its quality has not been measured yet.
+
+## Answering a question (RAG)
+
+`POST /ask` takes a question and the records it may use. The backend decides which ones those are; this service knows
+nobody and stores nothing. The answer has parts, each with the ids of the records it comes from:
+
+```json
+{ "parts": [{ "text": "Your fasting glucose was 98 mg/dL, within the normal range.", "sources": ["rec-1"] }] }
+```
+
+1. **Prepare**, once per record: the text without private details is split into passages of about 600 letters. A table
+   that is split repeats its column names. The search model `bge-small-en-v1.5` turns each passage into 384 numbers that
+   say what it means. It runs on this computer.
+2. **Search**: the question is compared with all passages by meaning (cosine similarity) and by words (BM25), and both
+   rankings are joined (reciprocal rank fusion). "Latest" also counts the date. A question about everything uses the
+   summaries first.
+3. **Ask**: the best passages, at most 7,000 letters, go to the language model with the question. It may only use them,
+   and must name the record of every sentence.
+4. **Check**: a sentence is dropped when its record does not exist, does not hold its numbers, or does not support its
+   "high", "low" or "normal". Sentences without a record may only explain a word: no numbers, nothing about the patient.
+
+Our own code does three things without the model: it answers "is anything abnormal?" by comparing each result with its
+printed range, it writes "were prescribed" instead of "are taking" for an old prescription, and it adds "ask your doctor
+first" to questions about treatment.
+
+`parts` is empty when the answer is not in the records. Extra problems: `SEARCH_OFF` (run `app.setup`) and `UNSURE`
+(nothing was left after the check). `POST /passages` only prepares a record that was summarized before the assistant
+existed.
+
+All passages of a person are compared one by one, without a vector database. One person has a few hundred at most, which
+takes milliseconds and misses nothing.
+
+Limits: the search model knows English only. The checks do not find every wrong sentence. The real model answered about
+twenty questions on made-up papers well; its accuracy has not been measured yet.
 
 ## How well it reads
 
@@ -130,6 +168,10 @@ Handwriting and Urdu have not been tested. Reading can go wrong, so a person mus
 | `app/suggest.py` | The rules that suggest the details |
 | `app/redact.py` | Removes private details before a model sees the text |
 | `app/results.py` | Compares a result with its normal range |
-| `app/summarize.py` | Asks the model and checks its answer |
+| `app/summarize.py` | Writes a summary |
+| `app/ask.py` | Finds passages, answers a question and checks the answer |
+| `app/passages.py`, `app/embed.py` | Splits a text, and turns text into numbers for the search |
+| `app/llm.py` | Talks to the language model |
+| `app/checks.py` | Compares sentences of the model with the document |
 | `app/layout.py` | Puts found words back into lines and columns |
 | `tests/samples.py` | Makes the papers for the tests. Never add a real one |

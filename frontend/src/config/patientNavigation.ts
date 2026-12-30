@@ -67,7 +67,7 @@ export const MENU_ROUTES: AppRoute[] = [
     searchPlaceholder: DEFAULT_SEARCH,
     pageClass: 'page-assistant',
     lead: 'Your personal healthcare assistant',
-    subtitle: ' — ask anything about your medical records, health or treatments.',
+    subtitle: ' — ask about what is written in your medical records.',
   },
 ];
 

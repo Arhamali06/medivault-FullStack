@@ -6,7 +6,9 @@ const RESULT: Summary = {
   summary: 'This is a blood test. Your hemoglobin is low.',
   findings: ['Hemoglobin: 12.5 g/dL, low (normal range 13.0 - 17.0)'],
   is_complete: true,
+  passages: [{ text: 'Hemoglobin    12.5    13.0 - 17.0', embedding: 'AACAPw==' }],
 };
+let passageCalls = 0;
 let answer: () => Promise<Summary>;
 let calls: { file: Buffer; words: string[] }[] = [];
 const ai: AiService = {
@@ -15,6 +17,11 @@ const ai: AiService = {
     calls.push({ file, words });
     return answer();
   },
+  passages: async () => {
+    passageCalls += 1;
+    return RESULT.passages;
+  },
+  ask: () => Promise.reject(new AiProblem('NOT_REACHED')),
 };
 
 let clinic: Clinic;
@@ -148,10 +155,27 @@ describe('summaries', () => {
     expect(await seen(id)).toMatchObject({ status: 'Processed' });
   });
 
+  it('leave passages for the assistant, also for a record that was summarized before', async () => {
+    const id = await upload('With passages');
+    await clinic.summaries!.idle();
+    const passages = () => clinic.database.recordPassage.findMany({ where: { recordId: id } });
+    expect(await passages()).toMatchObject([{ position: 0, text: RESULT.passages[0]!.text }]);
+
+    await clinic.database.recordPassage.deleteMany({ where: { recordId: id } });
+    for (const _ of [1, 2]) {
+      await clinic.summaries!.resume();
+      await clinic.summaries!.idle();
+    }
+    expect(passageCalls).toBe(1); // the second time there is nothing left to do
+    expect(await passages()).toHaveLength(1);
+    await people.ayesha.delete(`/api/patient/records/${id}`).expect(200);
+    expect(await passages()).toHaveLength(0);
+  });
+
   it('are switched off without the service', async () => {
     const other = await startClinic();
     const { ayesha } = await signInEverybody(other.app);
-    expect((await ayesha.get('/api/clinic')).body.canSummarize).toBe(false);
+    expect((await ayesha.get('/api/clinic')).body.hasAi).toBe(false);
     const { id } = await other.database.medicalRecord.findFirstOrThrow({
       where: { patientId: 'pat-124' },
     });

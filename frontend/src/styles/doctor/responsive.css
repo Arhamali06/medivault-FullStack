@@ -299,14 +299,6 @@
     width: 36px !important;
     height: 36px !important;
   }
-  .d-followups {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .d-followups button {
-    flex: none;
-  }
   .modal .d-slots {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

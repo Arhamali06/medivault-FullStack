@@ -35,19 +35,7 @@ export interface DoctorPreferences {
   assistantUsesRecords: boolean;
 }
 
-export interface AssistantMessage {
-  id: string;
-  from: 'doctor' | 'assistant';
-  text: string;
-  bullets?: string[];
-  closing?: string;
-  /** Name of the file attached to, or answered by, this message. */
-  fileName?: string;
-  at: string;
-}
-
 /** What belongs to one doctor's dashboard only. Everything else is shared (types/clinic.ts). */
 export interface DoctorState {
   preferences: DoctorPreferences;
-  messages: AssistantMessage[];
 }
