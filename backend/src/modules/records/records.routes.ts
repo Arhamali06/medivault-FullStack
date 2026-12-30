@@ -5,7 +5,7 @@ import { AiProblem } from '../../lib/aiService.ts';
 import { discardFiles, type Context } from '../../lib/context.ts';
 import { Events } from '../../lib/events.ts';
 import { checkFile, recordUpload, sendFile } from '../../lib/files.ts';
-import { HttpError, invalid, missing } from '../../lib/httpError.ts';
+import { HttpError, invalid, missing, refuse } from '../../lib/httpError.ts';
 import { CATEGORY, valueOf } from '../../lib/labels.ts';
 import * as rules from '../../lib/rules.ts';
 import { BUCKETS } from '../../lib/storage.ts';
@@ -41,7 +41,7 @@ const details = z.object({
 
 /** A patient's own records. Every query asks for the owner as well as the id. */
 export function patientRecords(context: Context): Router {
-  const { database, storage } = context;
+  const { database, storage, summaries } = context;
   const router = Router();
 
   router.post('/', recordUpload.single('file'), async (req, res) => {
@@ -49,12 +49,14 @@ export function patientRecords(context: Context): Router {
     if (!req.file) throw invalid('Choose a file.');
     const input = rules.parse(details, req.body);
     const file = checkFile(req.file);
+    const wantsSummary = summaries !== null && req.body.summarize === 'yes';
     // The name of the file never becomes part of the key, because it can say something medical.
     const storageKey = `${patientId}/${randomUUID()}.${file.extension}`;
     await storage.save(BUCKETS.records, storageKey, file.content, file.mimeType);
+    let id: string;
     try {
-      await inTransaction(database, async (tx) => {
-        await tx.medicalRecord.create({
+      id = await inTransaction(database, async (tx) => {
+        const record = await tx.medicalRecord.create({
           data: {
             ...input,
             provider: input.provider || 'Uploaded by you',
@@ -63,15 +65,32 @@ export function patientRecords(context: Context): Router {
             fileName: file.name,
             sizeBytes: file.content.length,
             storageKey,
+            status: wantsSummary ? 'PROCESSING' : 'NOT_PROCESSED',
           },
         });
         await new Events().notice(patientId, 'RECORD', '1 medical record uploaded.').save(tx);
+        return record.id;
       });
     } catch (error) {
       await discardFiles(context, BUCKETS.records, [storageKey]);
       throw error;
     }
+    if (wantsSummary) summaries.start(id);
     res.status(201).json({ ok: true });
+  });
+
+  /** Writes the summary of a record that has none. The answer does not wait for it. */
+  router.post('/:id/summary', async (req, res) => {
+    const where = { id: req.params.id, patientId: currentUser(res).id };
+    if (!(await database.medicalRecord.count({ where }))) throw missing(GONE);
+    if (!summaries) throw new HttpError(503, 'AI_OFF', 'Summaries are not set up.');
+    const { count } = await database.medicalRecord.updateMany({
+      where: { ...where, storageKey: { not: null }, status: { in: ['NOT_PROCESSED', 'FAILED'] } },
+      data: { status: 'PROCESSING', summary: '', findings: [] },
+    });
+    if (!count) throw refuse('This record already has a summary, or it has no file.');
+    summaries.start(req.params.id);
+    res.status(202).json({ ok: true });
   });
 
   router.patch('/:id', async (req, res) => {

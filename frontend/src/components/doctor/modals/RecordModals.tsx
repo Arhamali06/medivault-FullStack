@@ -4,6 +4,7 @@ import { useStoredFile } from '../../../hooks/useStoredFile';
 import { DOCTOR_ROUTES } from '../../../routes/paths';
 import { showMoment } from '../../../utils/dates';
 import { formatDay } from '../../../utils/schedule';
+import { AiSummary } from '../../common/AiSummary';
 import { Modal } from '../../patient/ui/Modal';
 
 /** A record a patient shared. Closes its contents as soon as the permission ends. */
@@ -58,17 +59,7 @@ export function RecordModal({ id }: { id: string }) {
           <b>Description:</b> {record.description}
         </p>
       )}
-      <p className="m-text">{record.summary}</p>
-      {record.findings.length > 0 && (
-        <div className="d-findings">
-          <b>Findings</b>
-          <ul className="m-list">
-            {record.findings.map((finding) => (
-              <li key={finding}>{finding}</li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <AiSummary record={record} />
       <p className="m-meta">Permission from the patient: {record.permission}</p>
       <div className="m-actions d-wrap">
         <button

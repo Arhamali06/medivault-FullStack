@@ -1,7 +1,7 @@
 # MediVault project report
 
 State of 31 December 2026. The website, backend, database and file handling are finished and connected.
-Of the AI part, reading uploaded files (OCR) and suggesting their details works; summaries and the assistant do not yet.
+Of the AI part, reading uploaded files (OCR), suggesting their details and writing summaries works; the assistant does not yet.
 
 ## 1. How the parts fit together
 
@@ -12,7 +12,7 @@ Browser (React website)
 Backend (Node.js, Express, TypeScript)   ← the only door; checks every request
       ├──► Supabase PostgreSQL   accounts, appointments, record details, permissions, audit log
       ├──► Private file storage  uploaded reports and doctors' documents
-      └──► AI service (FastAPI)     reads a file (OCR) and suggests its details; later RAG
+      └──► AI service (FastAPI)     reads a file (OCR), suggests its details, writes summaries; later RAG
 ```
 
 The website never talks to the database or the storage directly. It only shows what the backend sends. Changing the
@@ -136,6 +136,17 @@ This is checked again for every file. When a patient revokes access, the next at
 
 When the service is off, busy or not sure, the patient types the details.
 
+### Summaries
+
+1. The patient leaves "Write a summary with AI" ticked, or starts it later from the record. The record shows "Processing".
+2. The upload does not wait. The backend works through the summaries one after the other, and goes on after a restart.
+3. The AI service reads all pages, removes private details, and sends the rest to a language model
+   (`openai/gpt-oss-20b` at Groq; provider and model are settings).
+4. It drops sentences with numbers that are not in the document or with a wrong "high", "low" or "normal". Our own code
+   compares the results with their printed ranges and adds those outside them.
+5. The record becomes "Processed", or "Failed" with the reason and a button to try again. Doctors with permission see the
+   same summary. Both read that it was written by AI and can be wrong.
+
 Both buckets are in the same Supabase project as the database (Singapore) and are private. A developer who has no
 storage key in `backend/.env` works with the private folder `backend/.files` instead.
 
@@ -144,6 +155,8 @@ storage key in `backend/.env` works with the private folder `backend/.files` ins
 - Every person receives only their own part of the data. Other patients' visits only appear as "this time is taken".
 - A record that is not shared and a record that does not exist give a doctor the same answer.
 - A doctor's request for records gives no access and does not show which records exist.
+- For a summary, medical text goes to Groq in the USA. Names, contact details and ID numbers are removed first, but this
+  cannot be perfect. The patient reads this and can leave the summary out. The file itself is never sent.
 - The audit log says who opened whose record and when, but never the title or content.
 - The connection to the database is encrypted and its certificate is checked (TLS 1.3).
 - Supabase's own public access is switched off, and row level security is on for every table.
@@ -151,8 +164,9 @@ storage key in `backend/.env` works with the private folder `backend/.files` ins
 
 ## 8. What was tested
 
-- **86 automated tests** pass on a temporary database: sign-up codes, sign-in, Google sign-in (with a pretend Google), roles, files, suggested details, sharing, expiry, booking and settings.
-- **59 automated tests** of the AI service pass: reading PDFs, scans and photos, and the rules for the details.
+- **94 automated tests** pass on a temporary database: sign-up codes, sign-in, Google sign-in (with a pretend Google), roles, files, suggested details, summaries, sharing, expiry, booking and settings.
+- **91 automated tests** of the AI service pass: reading PDFs, scans and photos, the rules for the details, removing private
+  details, and checking summaries (with a pretend language model).
 - **In the browser**, on a throw-away copy: sign-up of a patient and a doctor, approval with a correction in between,
   upload, sharing, revoking, booking, history, profile, password change and reset, clearing data and suspension.
 - **Against Supabase:** health check, sign-in, loading a dashboard and signing out. A test file was uploaded, opened by the patient,
@@ -173,7 +187,7 @@ test now guards it.
 | Virus scan | Files are checked for type, not for viruses |
 | Specialization | A verified doctor can change it without a new check |
 | Speed | A dashboard needs about 1.5 seconds from Pakistan. On the slow connection of the test, a file of 0.7 MB took 15 seconds to upload and about 10 to open. Hosting the backend in Singapore removes one of the two long trips |
-| AI | The [AI service](../ai-service/README.md) suggests details, but there are no summaries yet and the assistant screens show prepared answers. The rules were tried on made-up papers and two sample reports only |
+| AI | The [AI service](../ai-service/README.md) writes summaries, but the real model was only tried on one sample report. That summary was right, but left out the comment of the lab. The quality is not measured yet. The assistant screens show prepared answers. The rules were tried on made-up papers and two sample reports only |
 
 "View Only" removes the download, but nothing can stop a doctor from taking a photo of the screen.
 

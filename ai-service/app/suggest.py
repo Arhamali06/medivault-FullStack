@@ -322,8 +322,10 @@ USUAL = {
 }
 
 
-def _is_table_top(line: str) -> bool:
-    return len(line.split(COLUMN)) > 1 and _kinds(TABLE, line) >= 2
+def is_table_top(line: str) -> bool:
+    # In a narrow table the columns stand so close together that they look like one sentence.
+    kinds = _kinds(TABLE, line)
+    return kinds >= (2 if len(line.split(COLUMN)) > 1 else 3) and len(line.split()) <= 10
 
 
 def _title(lines: list[str], category: Category | None) -> str | None:
@@ -331,7 +333,7 @@ def _title(lines: list[str], category: Category | None) -> str | None:
         return USUAL[category]
     general = None
     for line in lines[:25]:
-        if _is_table_top(line):
+        if is_table_top(line):
             break
         for cell in (part.strip(" *-_=|") for part in line.split(COLUMN)):
             # A heading has no values, and it is not the name of the laboratory.

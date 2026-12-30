@@ -6,6 +6,8 @@ import {
   suggestDetails,
   type SuggestedDetails,
 } from '../../../services/clinic/records';
+import { useSession } from '../../../services/clinic/clinicStore';
+import { SUMMARY_PRIVACY } from '../../common/AiSummary';
 import { showDay, todayKey } from '../../../utils/dates';
 import { Icon } from '../icons/Icon';
 import { Dropdown } from '../ui/Dropdown';
@@ -105,6 +107,8 @@ export function UploadModal({
   const [dragging, setDragging] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const { canSummarize } = useSession();
+  const [summarize, setSummarize] = useState(true);
 
   // One file after the other, because the server reads one at a time. The files that were removed or
   // the window that was closed in the meantime are skipped.
@@ -176,6 +180,7 @@ export function UploadModal({
         provider,
         description,
       })),
+      canSummarize && summarize,
     );
     setBusy(false);
     setErrors(result.errors);
@@ -289,6 +294,19 @@ export function UploadModal({
             </label>
           </fieldset>
         ))}
+        {drafts.length > 0 && canSummarize && (
+          <label className="summary-choice">
+            <input
+              type="checkbox"
+              checked={summarize}
+              onChange={(event) => setSummarize(event.target.checked)}
+            />
+            <span>
+              <b>Write a summary with AI</b>
+              <small>{SUMMARY_PRIVACY}</small>
+            </span>
+          </label>
+        )}
         {drafts.length > 0 && (
           <p className="m-text">Upload date: {showDay(todayKey())} (added automatically)</p>
         )}

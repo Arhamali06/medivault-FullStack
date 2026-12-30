@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../../context/AppStore';
 import { Modal } from '../ui/Modal';
@@ -7,6 +8,8 @@ import { PATIENT_ROUTES } from '../../../routes/paths';
 import { useStoredFile } from '../../../hooks/useStoredFile';
 import { showDay, showMoment } from '../../../utils/dates';
 import { doctorPhoto } from '../../../utils/doctorPhoto';
+import { useSession } from '../../../services/clinic/clinicStore';
+import { AiSummary, SUMMARY_PRIVACY } from '../../common/AiSummary';
 import { previewFile } from '../../../services/api';
 import { downloadRecord, recordFilePath } from '../../../utils/downloadRecord';
 import { EditRecordModal } from './EditRecordModal';
@@ -27,11 +30,19 @@ function EditProfileModal() {
 const loadFile = (id: string) => previewFile(recordFilePath('patient', id));
 
 function RecordModal({ id }: { id: string }) {
-  const { records, closeModal, notify, openModal, removeRecord } = useApp();
+  const { records, closeModal, notify, openModal, removeRecord, summarizeRecord } = useApp();
+  const { canSummarize } = useSession();
+  const [starting, setStarting] = useState(false);
   const record = records.find((item) => item.id === id);
   const { status: fileStatus, url: previewUrl } = useStoredFile(record, loadFile);
   if (!record) return null;
 
+  const startSummary = async () => {
+    setStarting(true);
+    const problem = await summarizeRecord(record.id);
+    setStarting(false);
+    if (problem) notify(problem);
+  };
   const requestDelete = () =>
     openModal({
       kind: 'confirm',
@@ -75,14 +86,17 @@ function RecordModal({ id }: { id: string }) {
           <b>Description:</b> {record.description}
         </p>
       )}
-      <p className="m-text">{record.summary}</p>
-      {record.findings.length > 0 && (
-        <ul className="m-list">
-          {record.findings.map((finding) => (
-            <li key={finding}>{finding}</li>
-          ))}
-        </ul>
-      )}
+      <AiSummary record={record} />
+      {canSummarize &&
+        record.uploaded &&
+        (record.status === 'Not Processed' || record.status === 'Failed') && (
+          <div className="summary-start">
+            <button type="button" className="m-btn" disabled={starting} onClick={startSummary}>
+              {record.status === 'Failed' ? 'Try the summary again' : 'Write a summary with AI'}
+            </button>
+            <small>{SUMMARY_PRIVACY}</small>
+          </div>
+        )}
       <div className="m-actions">
         <button type="button" className="m-btn danger" onClick={requestDelete}>
           Delete

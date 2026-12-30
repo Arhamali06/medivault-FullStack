@@ -1,6 +1,7 @@
 """Gets the text out of an uploaded file. The file is only held in memory and never saved."""
 
 import io
+import time
 from dataclasses import dataclass
 from math import sin
 from threading import Lock
@@ -19,7 +20,8 @@ MAX_PIXELS = 120_000_000
 PICTURE_SIDE = 2000
 """Longest side in pixels. A bigger picture takes longer and is not read better."""
 
-_one_at_a_time = Lock()  # pdfium must not be used by two threads, and OCR already uses every core
+_one_at_a_time = Lock()
+"""For one page: pdfium must not be used by two threads, and OCR already uses every core."""
 
 
 class UnreadableFile(Exception):
@@ -48,10 +50,10 @@ class Document:
 
 def read_file(content: bytes, max_pages: int = MAX_PAGES) -> Document:
     """Reads the first pages. Looks at the first bytes, because a name or type can say anything."""
-    with _one_at_a_time:
-        if content.startswith(b"%PDF-"):
-            return _read_pdf(content, max_pages)
-        if content.startswith((b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n")):
+    if content.startswith(b"%PDF-"):
+        return _read_pdf(content, max_pages)
+    if content.startswith((b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n")):
+        with _one_at_a_time:
             return Document(1, [_ocr_page(1, _open_picture(content))])
     raise UnreadableFile("WRONG_TYPE", "Use a PDF, JPG or PNG file.")
 
@@ -82,18 +84,25 @@ def _open_picture(content: bytes) -> Image.Image:
 
 def _read_pdf(content: bytes, max_pages: int) -> Document:
     try:
-        pdf = pdfium.PdfDocument(content)
+        with _one_at_a_time:
+            pdf = pdfium.PdfDocument(content)
+            count = len(pdf)
     except pdfium.PdfiumError as error:
         if getattr(error, "err_code", None) == pdfium_raw.FPDF_ERR_PASSWORD:
             raise UnreadableFile("PASSWORD", "This PDF is protected with a password.") from error
         raise UnreadableFile("DAMAGED", "This PDF cannot be opened.") from error
     try:
-        count = len(pdf)
-        return Document(count, [_read_pdf_page(pdf, index) for index in range(min(count, max_pages))])
+        pages = []
+        for index in range(min(count, max_pages)):
+            with _one_at_a_time:
+                pages.append(_read_pdf_page(pdf, index))
+            time.sleep(0.01)  # lets a short file go in between the pages of a long one
+        return Document(count, pages)
     except pdfium.PdfiumError as error:
         raise UnreadableFile("DAMAGED", "This PDF cannot be opened.") from error
     finally:
-        pdf.close()
+        with _one_at_a_time:
+            pdf.close()
 
 
 def _read_pdf_page(pdf: pdfium.PdfDocument, index: int) -> Page:

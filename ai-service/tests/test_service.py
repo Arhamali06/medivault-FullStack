@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import main
-from app.config import MAX_FILE_SIZE, MAX_WAITING, get_settings
+from app.config import MAX_FILE_SIZE, get_settings
 from tests.samples import LAB_REPORT, as_file, scan, text_pdf
 
 KEY = "only-for-these-tests-0123456789-abcdef"
@@ -83,7 +83,7 @@ def test_refuses_a_small_file_that_claims_to_be_a_huge_picture(client):
 
 
 def test_does_not_let_too_many_wait(client, monkeypatch):
-    monkeypatch.setattr(main.app.state, "waiting", MAX_WAITING + 1)
+    monkeypatch.setattr(main, "MAX_WAITING", -1)
     assert code(client.post("/read", content=text_pdf("x"))) == (503, "BUSY")
 
 

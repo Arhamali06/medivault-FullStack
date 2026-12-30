@@ -1,11 +1,13 @@
 """The MediVault AI service. Only the backend calls it, after it has checked who may see the file."""
 
+import base64
+import json
 import secrets
 from contextlib import asynccontextmanager
 from datetime import date
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, Header, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 from fastapi.security import APIKeyHeader
@@ -13,7 +15,9 @@ from pydantic import BaseModel
 
 from app.config import MAX_FILE_SIZE, MAX_WAITING, get_settings
 from app.reader import MAX_PAGES, Document, UnreadableFile, read_file
+from app.redact import medical_text
 from app.suggest import Category, suggest
+from app.summarize import ModelProblem, summarize
 
 
 class Problem(Exception):
@@ -43,6 +47,13 @@ class Details(BaseModel):
     category: Category | None
     record_date: date | None
     provider: str | None
+
+
+class Summary(BaseModel):
+    summary: str
+    findings: list[str]
+    is_complete: bool
+    """False when the document was too long to use all of it."""
 
 
 @asynccontextmanager
@@ -120,3 +131,39 @@ async def suggest_details(request: Request) -> Details:
     """Suggests the details of a record. Only the first page is read: they stand there, and it is quicker."""
     document = await _read(request, max_pages=1)
     return Details(**vars(suggest(document.pages[0].text if document.pages else "")))
+
+
+def _private_words(header: str) -> list[str]:
+    """Sent as base64 of a JSON list, because a header cannot hold every letter of a name."""
+    try:
+        words = json.loads(base64.b64decode(header, validate=True))
+        if isinstance(words, list) and all(isinstance(word, str) for word in words):
+            return words
+    except ValueError:
+        pass
+    raise Problem(400, "INVALID", "X-Private-Words is not a list of words.")
+
+
+@app.post("/summarize", dependencies=[Depends(check_key)], openapi_extra=FILE_AS_BODY)
+async def summarize_file(request: Request, x_private_words: Annotated[str, Header()]) -> Summary:
+    """Explains a document in simple words. The private words, such as the patient's name, and everything
+    that looks private is removed before the text goes to the language model."""
+    settings = get_settings()
+    words = _private_words(x_private_words)
+    if not settings.can_summarize:
+        raise Problem(503, "LLM_OFF", "No language model is set up.")
+    document = await _read(request)
+    if not any(page.text.strip() for page in document.pages):
+        raise Problem(422, "NO_TEXT", "There is no text on this document.")
+    text = medical_text([page.text for page in document.pages], words)
+    if not text:
+        raise Problem(422, "UNCLEAR", "No medical content was recognised on this document.")
+    try:
+        summary, findings, is_complete = await summarize(text, settings)
+    except ModelProblem as error:
+        raise Problem(502, error.code, "The language model did not give a usable answer.") from None
+    return Summary(
+        summary=summary,
+        findings=findings,
+        is_complete=is_complete and document.page_count <= len(document.pages),
+    )

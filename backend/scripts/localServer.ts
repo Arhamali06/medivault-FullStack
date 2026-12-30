@@ -11,6 +11,7 @@ import type { Mailer } from '../src/lib/email.ts';
 import { createLogger } from '../src/lib/logger.ts';
 import { folderStorage } from '../src/lib/storage.ts';
 import { createAuth } from '../src/modules/auth/auth.ts';
+import { createSummaries } from '../src/modules/records/summaries.service.ts';
 
 /**
  * npm run dev:local starts the whole API with a database and file folder of its own, without internet
@@ -55,6 +56,8 @@ const mailer: Mailer = {
 /** Used when it is set up and running in another terminal. */
 const AI_SETTINGS = '../ai-service/.env';
 const aiKey = existsSync(AI_SETTINGS) && parse(readFileSync(AI_SETTINGS)).AI_SERVICE_KEY;
+const ai = aiKey ? aiServiceAt('http://127.0.0.1:8000', aiKey) : null;
+const storage = folderStorage(join(folder, 'files'));
 const auth = createAuth({
   database,
   mailer,
@@ -70,9 +73,10 @@ const app = createApp({
   auth,
   database,
   logger,
-  storage: folderStorage(join(folder, 'files')),
+  storage,
   mailer,
-  ai: aiKey ? aiServiceAt('http://127.0.0.1:8000', aiKey) : null,
+  ai,
+  summaries: ai && createSummaries({ database, storage, logger, ai }),
   hasGoogle: false,
   frontendUrl: FRONTEND,
   limitRequests: false,

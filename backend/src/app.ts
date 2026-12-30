@@ -33,6 +33,7 @@ import {
   patientRecords,
   recordSuggestions,
 } from './modules/records/records.routes.ts';
+import type { Summaries } from './modules/records/summaries.service.ts';
 import {
   doctorRequests,
   patientRequests,
@@ -45,6 +46,7 @@ export interface AppOptions {
   storage: FileStorage;
   mailer: Mailer | null;
   ai: AiService | null;
+  summaries: Summaries | null;
   /** Tells the website whether to show "Continue with Google". */
   hasGoogle: boolean;
   frontendUrl: string;
@@ -54,9 +56,10 @@ export interface AppOptions {
 
 /** Builds the API without starting it, so tests can use it with their own database. */
 export function createApp(options: AppOptions): Express {
-  const { auth, database, storage, mailer, ai, frontendUrl, logger, limitRequests } = options;
+  const { auth, database, storage, mailer, ai, summaries, frontendUrl, logger, limitRequests } =
+    options;
   const access = createAccess(auth, database);
-  const context: Context = { database, storage, access, logger, mailer, ai };
+  const context: Context = { database, storage, access, logger, mailer, ai, summaries };
   const limit = (minutes: number, max: number) =>
     rateLimit({
       windowMs: minutes * 60_000,
@@ -118,6 +121,7 @@ export function createApp(options: AppOptions): Express {
   const patient = express.Router();
   patient.use('/appointments', patientAppointments(context));
   patient.use('/records/suggestions', limit(15, 60), recordSuggestions(context));
+  patient.post('/records/:id/summary', limit(15, 30));
   patient.use('/records', patientRecords(context));
   patient.use('/shares', patientShares(context));
   patient.use('/record-requests', patientRequests(context));

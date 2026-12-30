@@ -1,7 +1,7 @@
 import { showDay } from '../../utils/dates';
 import { authorizeRecord } from './access';
 
-/** Simulated AI Report Summarizer. No AI service is connected; the text comes from the record itself. */
+/** Puts the summaries that were written after the upload together. Nothing is asked of the AI service here. */
 
 export const AI_DISCLAIMER =
   'AI-generated summaries are for informational assistance only and do not replace professional clinical judgement.';
@@ -57,9 +57,10 @@ export function summarizeReports(
           recordId: record.id,
           title: record.title,
           meta: `${record.category} • ${showDay(record.recordDate)}`,
-          text: record.uploaded
-            ? `${record.description || 'The patient added no description.'} The contents of the uploaded file were not read.`
-            : record.summary,
+          text:
+            record.uploaded && record.status !== 'Processed'
+              ? `${record.description || 'The patient added no description.'} There is no summary of this file yet.`
+              : record.summary,
           points: record.findings,
         })),
     },

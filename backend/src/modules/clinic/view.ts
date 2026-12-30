@@ -117,8 +117,10 @@ const recordView = (record: RecordRow) => ({
   sizeBytes: record.sizeBytes,
   status: label.RECORD_STATUS[record.status],
   summary:
-    record.summary ||
-    'The file is stored privately. A summary of this document is not available yet.',
+    record.status === 'PROCESSING'
+      ? 'The summary of this document is being written. This can take a minute.'
+      : record.summary ||
+        'The file is stored privately. A summary of this document is not available yet.',
   findings: record.findings,
   uploaded: record.storageKey !== null,
 });

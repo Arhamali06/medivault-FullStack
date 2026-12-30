@@ -50,15 +50,19 @@ export async function suggestDetails(file: File): Promise<SuggestedDetails | str
 }
 
 /** Sends one file with its details. The caller loads the data after the last one. */
-export function uploadRecord(file: File, details: RecordDetails) {
+export function uploadRecord(file: File, details: RecordDetails, summarize: boolean) {
   const form = new FormData();
   Object.entries(details).forEach(([key, value]) => form.append(key, value));
+  form.append('summarize', summarize ? 'yes' : 'no');
   form.append('file', file);
   return act('/patient/records', { body: form, refresh: false });
 }
 
 export const updateRecord = (id: string, details: RecordDetails) =>
   act(`/patient/records/${id}`, { method: 'PATCH', body: details });
+
+/** Starts the summary of a record that has none. It is written in the background. */
+export const summarizeRecord = (id: string) => act(`/patient/records/${id}/summary`);
 
 /** Deletes the record, its file and the access anybody had to it. */
 export const removeRecord = (id: string) => act(`/patient/records/${id}`, { method: 'DELETE' });

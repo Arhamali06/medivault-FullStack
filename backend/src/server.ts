@@ -8,6 +8,7 @@ import { folderStorage, supabaseStorage } from './lib/storage.ts';
 import { removeOldSignups } from './modules/applications/signup.service.ts';
 import { createAuth } from './modules/auth/auth.ts';
 import { googleKeysFrom } from './modules/auth/google.ts';
+import { createSummaries } from './modules/records/summaries.service.ts';
 
 const env = readEnv();
 const logger = createLogger();
@@ -26,6 +27,7 @@ if (!useSupabase) {
   logger.warn('Files are kept in backend/.files, because SUPABASE_SECRET_KEY is not set.');
 }
 
+const summaries = ai && createSummaries({ database, storage, logger, ai });
 const google = googleKeysFrom(env);
 const auth = createAuth({
   database,
@@ -44,6 +46,7 @@ const app = createApp({
   storage,
   mailer,
   ai,
+  summaries,
   hasGoogle: Boolean(google),
   logger,
   frontendUrl: env.FRONTEND_URL,
@@ -63,6 +66,10 @@ const cleanUp = (): void => {
 };
 cleanUp();
 setInterval(cleanUp, 3_600_000).unref();
+
+summaries
+  ?.resume()
+  .catch((error: unknown) => logger.error({ err: error }, 'Old summaries were not continued'));
 
 /** Lets running requests finish before the process ends. */
 function shutDown(): void {

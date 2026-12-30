@@ -14,11 +14,15 @@ interface Session {
   preferences: Record<string, unknown>;
   /** False for somebody who only signs in with Google. */
   hasPassword: boolean;
+  /** False when the server has no AI service, so summaries are not offered. */
+  canSummarize: boolean;
   /** Name, contact details and photo of the account itself. */
   profile: AdminProfile;
 }
 
 const REFRESH_MS = 60_000;
+/** While a summary is being written, so its label changes soon after. */
+const PROCESSING_MS = 5_000;
 
 let session: Session | null = null;
 let problem = '';
@@ -83,9 +87,13 @@ export function openClinic(userId: string): () => void {
   };
   void refreshClinic();
   const timer = window.setInterval(look, REFRESH_MS);
+  const soon = window.setInterval(() => {
+    if (session?.clinic.records.some(({ status }) => status === 'Processing')) look();
+  }, PROCESSING_MS);
   document.addEventListener('visibilitychange', look);
   return () => {
     window.clearInterval(timer);
+    window.clearInterval(soon);
     document.removeEventListener('visibilitychange', look);
     setApiUser('');
     version += 1;

@@ -13,6 +13,7 @@ import { createDatabase, type Database } from '../src/lib/database.ts';
 import type { Mailer, Message } from '../src/lib/email.ts';
 import { folderStorage } from '../src/lib/storage.ts';
 import { createAuth } from '../src/modules/auth/auth.ts';
+import { createSummaries } from '../src/modules/records/summaries.service.ts';
 
 export const FRONTEND = 'http://localhost:5173';
 export const ADMIN_PASSWORD = 'only-for-this-test-1';
@@ -55,6 +56,7 @@ export async function startClinic({
   const failNextEmail = () => {
     isBroken = true;
   };
+  const summaries = ai && createSummaries({ database, storage, logger, ai, pauses: [10, 10] });
   const auth = createAuth({
     database,
     mailer,
@@ -72,12 +74,13 @@ export async function startClinic({
     storage,
     mailer,
     ai,
+    summaries,
     hasGoogle: true,
     logger,
     frontendUrl: FRONTEND,
     limitRequests,
   });
-  return { app, database, storage, folder, mailbox, failNextEmail };
+  return { app, summaries, database, storage, folder, mailbox, failNextEmail };
 }
 export type Clinic = Awaited<ReturnType<typeof startClinic>>;
 

@@ -39,7 +39,9 @@ beforeAll(async () => {
   service = createServer((req, res) => void listen(req, res));
   await new Promise<void>((done) => service.listen(0, '127.0.0.1', done));
   const { port } = service.address() as AddressInfo;
-  clinic = await startClinic({ ai: aiServiceAt(`http://127.0.0.1:${port}`, KEY, 400) });
+  clinic = await startClinic({
+    ai: aiServiceAt(`http://127.0.0.1:${port}`, KEY, { suggest: 400, summarize: 400 }),
+  });
   people = await signInEverybody(clinic.app);
 });
 afterAll(async () => {

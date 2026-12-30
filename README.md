@@ -12,7 +12,7 @@ appointments and read only what a patient shared. An administrator checks doctor
 | ------------------------------------- | ----------------------------------------------- | --------------------------------- |
 | [`frontend/`](frontend/README.md)     | React app: Patient, Doctor and Admin dashboards | Working, connected to the backend |
 | [`backend/`](backend/README.md)       | REST API, database and permission checks        | Working                           |
-| [`ai-service/`](ai-service/README.md) | OCR; later RAG search and AI answers            | Reads files and suggests details  |
+| [`ai-service/`](ai-service/README.md) | OCR; later RAG search and AI answers            | Reads, suggests and summarizes    |
 | [`docs/`](docs/README.md)             | Project report; later proposal, SRS, diagrams   | [Report](docs/project-report.md)  |
 
 Each part has its own packages and its own private `.env` file. Never commit a `.env` file.
@@ -35,7 +35,7 @@ npm run dev        # http://localhost:5173
 ```
 
 To see the details of an uploaded file being filled in, also start the AI service in a third terminal: see
-[`ai-service/README.md`](ai-service/README.md). Without it, patients type the details.
+[`ai-service/README.md`](ai-service/README.md). Without it, patients type the details and there are no summaries.
 
 To use Supabase instead, follow [`backend/README.md`](backend/README.md) and start it with `npm run dev`.
 
@@ -48,7 +48,7 @@ The demo accounts and all features are described in [`frontend/README.md`](front
 | Front end            | React, TypeScript, Vite                                                           |
 | Backend              | Node.js, Express, TypeScript, Prisma 7, Better Auth                               |
 | Data                 | Supabase PostgreSQL, private file storage; pgvector later                         |
-| AI service           | Python, FastAPI, RapidOCR (PP-OCRv6); later embedding and language models         |
+| AI service           | Python, FastAPI, RapidOCR (PP-OCRv6), a language model at Groq; later embeddings |
 | Hosting (planned)    | Vercel (front end), Railway (backend and AI service)                              |
 
 The front end never talks to the database, the storage or the AI service directly. Every request goes through the backend,

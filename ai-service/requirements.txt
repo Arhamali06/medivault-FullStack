@@ -1,5 +1,6 @@
 fastapi==0.170.7
 uvicorn==0.58.0
+httpx==0.29.0
 pydantic-settings==2.16.4
 pypdfium2==5.16.1
 pillow==13.0.0

@@ -27,7 +27,7 @@ export function me(): Router {
 }
 
 /** Everything the dashboard of the signed-in person shows. */
-export function clinic({ database }: Context): Router {
+export function clinic({ database, summaries }: Context): Router {
   const router = Router();
   router.get('/', async (_req, res) => {
     const user = currentUser(res);
@@ -35,7 +35,7 @@ export function clinic({ database }: Context): Router {
       clinicFor(database, user),
       settingsOf(database, user.id),
     ]);
-    res.json({ clinic: data, ...settings });
+    res.json({ clinic: data, ...settings, canSummarize: summaries !== null });
   });
   return router;
 }

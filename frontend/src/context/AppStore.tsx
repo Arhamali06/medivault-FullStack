@@ -104,6 +104,7 @@ const saveProfile = ({ fullName, ...details }: PatientProfile): Answer =>
 
 const actions = {
   removeRecord: recordService.removeRecord,
+  summarizeRecord: recordService.summarizeRecord,
   updateRecord: recordService.updateRecord,
   saveHistoryEntry: people.saveHistoryEntry,
   removeHistoryEntry: people.removeHistoryEntry,
@@ -126,10 +127,11 @@ const actions = {
 interface AppStore {
   records: MedicalRecord[];
   removeRecord: (id: string) => Answer;
+  summarizeRecord: (id: string) => Answer;
   updateRecord: (id: string, details: recordService.RecordDetails) => Answer;
   filter: string;
   setFilter: (category: string) => void;
-  addRecords: (drafts: UploadDraft[]) => Promise<UploadResult>;
+  addRecords: (drafts: UploadDraft[], summarize: boolean) => Promise<UploadResult>;
   history: HistoryEntry[];
   saveHistoryEntry: (draft: people.HistoryDraft, id?: string) => Answer;
   removeHistoryEntry: (id: string) => Answer;
@@ -306,24 +308,27 @@ export function AppProvider({ patientId, children }: { patientId: string; childr
   // Must keep the same identity between renders: Modal re-runs its focus handling when it changes.
   const closeModal = useCallback(() => setModal(null), []);
 
-  const addRecords = useCallback(async (drafts: UploadDraft[]): Promise<UploadResult> => {
-    const errors: string[] = [];
-    const valid = drafts.filter(({ file, ...details }) => {
-      const problem = recordService.fileProblem(file) ?? recordService.detailsProblem(details);
-      if (problem) errors.push(`${file.name}: ${problem}`);
-      return !problem;
-    });
+  const addRecords = useCallback(
+    async (drafts: UploadDraft[], summarize: boolean): Promise<UploadResult> => {
+      const errors: string[] = [];
+      const valid = drafts.filter(({ file, ...details }) => {
+        const problem = recordService.fileProblem(file) ?? recordService.detailsProblem(details);
+        if (problem) errors.push(`${file.name}: ${problem}`);
+        return !problem;
+      });
 
-    let added = 0;
-    // One at a time, so a slow connection is not asked to send several large files at once.
-    for (const { file, ...details } of valid) {
-      const problem = await recordService.uploadRecord(file, details);
-      if (problem) errors.push(`${file.name}: ${problem.replace(`${file.name}: `, '')}`);
-      else added += 1;
-    }
-    if (added) await refreshClinic();
-    return { added, errors };
-  }, []);
+      let added = 0;
+      // One at a time, so a slow connection is not asked to send several large files at once.
+      for (const { file, ...details } of valid) {
+        const problem = await recordService.uploadRecord(file, details, summarize);
+        if (problem) errors.push(`${file.name}: ${problem.replace(`${file.name}: `, '')}`);
+        else added += 1;
+      }
+      if (added) await refreshClinic();
+      return { added, errors };
+    },
+    [],
+  );
 
   const planOf = useCallback(
     (doctorId: string, date: string): DayPlan => {

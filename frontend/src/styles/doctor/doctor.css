@@ -2162,16 +2162,6 @@
 .d-slots button {
   font-size: 13px;
 }
-.d-findings {
-  margin-top: 12px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--mint);
-}
-.d-findings b {
-  display: block;
-  margin-bottom: 8px;
-}
 .d-tips {
   display: grid;
   gap: 16px;
