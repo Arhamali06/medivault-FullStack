@@ -1,0 +1,187 @@
+[
+ {
+  "id": "new-lft",
+  "text": "Patient Name: Saima Ali\nAge: 45\nGender: Female\nChief Complaint: Jaundice\nDate: 15-08-2024\nLFT Results:\nALT 87 U/L\nAST 92 U/L\nALP 320 U/L\nTotal Bilirubin 3.5 mg/dL\nDirect Bilirubin 2.2 mg/dL\nAlbumin 3.2 g/dL\nInterpretation: Elevated transaminases, cholestatic pattern. Suggests hepatitis or obstructive disease.\nDoctor: Dr. Farhan Qureshi\nClinic: Green Valley Health Centre\nContact: 0332 555 6666",
+  "private": [
+   "Saima Ali",
+   "Dr. Farhan Qureshi",
+   "0332 555 6666"
+  ],
+  "facts": [
+   "ALT 87 U/L",
+   "AST 92 U/L",
+   "ALP 320 U/L",
+   "Total Bilirubin 3.5 mg/dL"
+  ]
+ },
+ {
+  "id": "new-kidney",
+  "text": "Patient: Ahmed Khan\nMR No: 2024-07-001\nDate: 20-08-2024\nUltrasound Kidney: \nLeft Kidney: 9.2 cm, normal cortical echogenicity, no cysts.\nRight Kidney: 9.0 cm, mild cortical thinning, no hydronephrosis.\nBladder: Normal capacity.\nImpression: Bilateral small kidneys, likely chronic kidney disease stage 2.\nRef: Dr. Sara Memon",
+  "private": [
+   "Ahmed Khan",
+   "2024-07-001",
+   "Dr. Sara Memon"
+  ],
+  "facts": [
+   "Left Kidney: 9.2 cm",
+   "Right Kidney: 9.0 cm",
+   "Chronic kidney disease stage 2"
+  ]
+ },
+ {
+  "id": "new-rx-doses",
+  "text": "Patient: Farhan Raza\nDOB: 03-05-1978\nPrescription Date: 22-08-2024\nMedicine 1: Metformin 500 mg 1+0+1\nMedicine 2: Lisinopril 10 mg 0+0+1\nMedicine 3: Atorvastatin 20 mg 1+0+0\nSide Notes: Take with meals, monitor blood glucose.\nPharmacy: City Care Pharmacy\nPharmacist: Mr. Imran",
+  "private": [
+   "Farhan Raza",
+   "03-05-1978",
+   "Mr. Imran"
+  ],
+  "facts": [
+   "Metformin 500 mg 1+0+1",
+   "Lisinopril 10 mg 0+0+1",
+   "Atorvastatin 20 mg 1+0+0"
+  ]
+ },
+ {
+  "id": "new-ecg",
+  "text": "ECG Report\nPatient: Zainab Siddiqui\nDate: 25-08-2024\nLead: 12\nFindings:\nSinus rhythm, HR 78 bpm.\nPR interval 160 ms.\nQRS duration 90 ms.\nQTc 400 ms.\nNo ischemic changes.\nInterpretation: Normal sinus rhythm, no evidence of arrhythmia or ischemia.\nRef: Dr. Imran Khalid",
+  "private": [
+   "Zainab Siddiqui",
+   "Dr. Imran Khalid"
+  ],
+  "facts": [
+   "HR 78 bpm",
+   "PR interval 160 ms",
+   "QRS duration 90 ms"
+  ]
+ },
+ {
+  "id": "new-urine",
+  "text": "Urine Analysis\n\nPatient MR: 2024-UX-001\nName: Aisha Rafiq\nAge: 29\nDate: 12-02-2024\n\nSample collected at 08:30 hrs\n\nResult:\n  pH: 6.0\n  Specific Gravity: 1.015\n  Protein: Negative\n  Glucose: Negative\n  Ketones: Negative\n  Bilirubin: Negative\n  Urobilinogen: Normal\n  Nitrite: Negative\n  Leukocyte Esterase: Negative\n  Appearance: Clear\n  Color: Yellow\n  Odor: Normal\n  Microscopy: No casts\n\nComments: Normal routine urine test.\n\nLab Technician: Hammad Ali\nSignature: __________________\n\nContact: 0300 1234567",
+  "private": [
+   "Aisha Rafiq",
+   "0300 1234567",
+   "2024-UX-001",
+   "Hammad Ali"
+  ],
+  "facts": [
+   "pH: 6.0",
+   "Specific Gravity: 1.015",
+   "Protein: Negative",
+   "Glucose: Negative"
+  ]
+ },
+ {
+  "id": "new-discharge",
+  "text": "Discharge Summary\n\nPatient MR: 2024-DS-045\nName: Muhammad Ali\nAge: 47\nDate of Admission: 01-02-2024\nDate of Discharge: 05-02-2024\n\nDiagnosis:\n  Acute febrile illness\n  Viral exanthem\n\nCourse:\n  Fever 38.5°C for 4 days\n  Rash over trunk and limbs\n  Mild sore throat\n  No organomegaly\n\nTreatment given:\n  Paracetamol 500 mg PO q8h\n  Oral rehydration salts\n  Rest and monitoring\n\nDischarge Medications:\n  Paracetamol 500 mg PO q8h for 3 days\n  Amoxicillin 500 mg PO q8h for 5 days\n\nFollow-up:\n  Clinic visit on 10-02-2024\n  Phone: 0321 9876543\n\nAttending Physician:\n  Dr. Sana Malik\n  Cardiology\n  123 Heart Lane\n  Islamabad\n\nSignature: __________________",
+  "private": [
+   "Muhammad Ali",
+   "0321 9876543",
+   "2024-DS-045",
+   "Dr. Sana Malik"
+  ],
+  "facts": [
+   "Fever 38.5°C for 4 days",
+   "Paracetamol 500 mg PO q8h",
+   "Amoxicillin 500 mg PO q8h",
+   "Clinic visit on 10-02-2024"
+  ]
+ },
+ {
+  "id": "new-rx-skin",
+  "text": "Prescription\n\nPatient: 2024-PR-078\nName: Fatima Zahra\nAge: 22\nDate: 15-02-2024\n\nOcular:\n  Tarsal conjunctivitis\n  Medication: Bepanthen Ophthalmic 0.5% 1 drop q6h for 7 days\n\nDermatological:\n  Scabies\n  Medication: Permethrin 5% cream 1 application q24h for 2 days\n  Follow-up: 22-02-2024\n\nPharmacy:\n  Pharmacy: GreenCare Drugs\n  Address: 45 Health Blvd\n\nDoctor:\n  Dr. Omar Farooq\n  Dermatology\n\nPhone: 0302 7654321\n\nSignature: __________________",
+  "private": [
+   "Fatima Zahra",
+   "2024-PR-078",
+   "Dr. Omar Farooq",
+   "0302 7654321"
+  ],
+  "facts": [
+   "Bepanthen Ophthalmic 0.5% 1 drop q6h",
+   "Permethrin 5% cream 1 application q24h",
+   "Follow-up: 22-02-2024",
+   "Scabies"
+  ]
+ },
+ {
+  "id": "new-knee",
+  "text": "Knee X‑Ray Report\n\nPatient MR: 2024-KX-301\nName: Tariq Hussain\nAge: 35\nDate: 20-02-2024\n\nView: AP & Lateral\n\nFindings:\n  Mild osteoarthritic changes in medial compartment\n  No fracture or dislocation\n  Patella: Normal alignment\n  Soft tissues: Normal\n\nImpression:\n  Grade I medial compartment osteoarthritis\n\nRecommendation:\n  Physiotherapy\n  NSAID as needed\n  Follow-up X‑ray in 6 months\n\nRadiologist: Dr. Iqra Khalid\nSignature: __________________",
+  "private": [
+   "Tariq Hussain",
+   "2024-KX-301",
+   "Dr. Iqra Khalid"
+  ],
+  "facts": [
+   "Mild osteoarthritic changes in medial compartment",
+   "No fracture or dislocation",
+   "Grade I medial compartment osteoarthritis",
+   "Follow-up X‑ray in 6 months"
+  ]
+ },
+ {
+  "id": "new-vitamins",
+  "text": "Patient Name: Aisha Rafiq\nMR No.: MR20231101\nPhone: 041-555-1234\nDate: 01-11-2023\n\nTest: Vitamin B12 and Iron Panel\n\nResult\nB12 (pg/mL)      520\nFerritin (ng/mL)  12\n\nInterpretation\nVitamin B12: Normal\nFerritin: Low – Iron deficiency\n\nRecommendation\nTake 1000 µg Vitamin B12 daily.\nSupplement with 60 mg elemental iron daily.\nFollow up in 6 weeks.",
+  "private": [
+   "Aisha Rafiq",
+   "MR20231101",
+   "041-555-1234"
+  ],
+  "facts": [
+   "B12 (pg/mL) 520",
+   "Ferritin (ng/mL) 12",
+   "Vitamin B12: Normal",
+   "Ferritin: Low – Iron deficiency",
+   "Take 1000 µg Vitamin B12 daily",
+   "Supplement with 60 mg elemental iron daily"
+  ]
+ },
+ {
+  "id": "new-ct-head",
+  "text": "CT Scan of Head\nPatient: Dr. Farhan Malik\nMR No.: MR20231015\nDate: 15-10-2023\n\nFindings\nNo acute intracranial hemorrhage.\nNormal midline shift.\nNo mass lesion.\nMild ventricular enlargement.\n\nImpression\nNormal CT brain.\nRecommend routine follow‑up if symptoms develop.",
+  "private": [
+   "Dr. Farhan Malik",
+   "MR20231015"
+  ],
+  "facts": [
+   "No acute intracranial hemorrhage",
+   "Normal midline shift",
+   "No mass lesion",
+   "Mild ventricular enlargement",
+   "Normal CT brain"
+  ]
+ },
+ {
+  "id": "new-rx-antibiotic",
+  "text": "Prescription\nName: Zainab Khan\nMR No.: MR20231205\nPhone: 042-678-9012\nDate: 05-12-2023\n\nMedicine                 Doses (Morning+Afternoon+Evening)\nAmoxicillin 500 mg        1+1+1\nParacetamol 500 mg        1+0+0\nCough Syrup (10 ml)      0+0+1\n\nNotes\nTake with food.\nComplete 7 days course.\nIf symptoms worsen, call clinic.\n\nDoctor: Dr. Sara Qureshi\nClinic: Green Health Center\nPhone: 042-678-9012",
+  "private": [
+   "Zainab Khan",
+   "MR20231205",
+   "042-678-9012",
+   "Dr. Sara Qureshi"
+  ],
+  "facts": [
+   "Amoxicillin 500 mg 1+1+1",
+   "Paracetamol 500 mg 1+0+0",
+   "Cough Syrup (10 ml) 0+0+1",
+   "Take with food",
+   "Complete 7 days course"
+  ]
+ },
+ {
+  "id": "new-hepatitis",
+  "text": "Hepatitis B Antigen Test\nPatient: Ali Nawaz\nMR No.: MR20231120\nPhone: 041-432-9876\nDate: 20-11-2023\n\nResult\nHBsAg: Positive\nHBsAb: Negative\nHBeAg: Negative\nHBeAb: Positive\n\nInterpretation\nChronic Hepatitis B infection.\nNo acute flare.\n\nRecommendation\nStart antiviral therapy with tenofovir 300 mg daily.\nMonthly liver function tests.\n\nDoctor: Dr. Imran Siddiqui\nPhone: 041-432-9876",
+  "private": [
+   "Ali Nawaz",
+   "MR20231120",
+   "041-432-9876",
+   "Dr. Imran Siddiqui"
+  ],
+  "facts": [
+   "HBsAg: Positive",
+   "HBsAb: Negative",
+   "HBeAg: Negative",
+   "HBeAb: Positive",
+   "Chronic Hepatitis B infection"
+  ]
+ }
+]

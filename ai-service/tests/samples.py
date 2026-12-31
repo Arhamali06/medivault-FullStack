@@ -43,9 +43,13 @@ def scan(text: str) -> Image.Image:
     return page
 
 
-def photo(text: str, tilt: float = 4) -> Image.Image:
+def photo(text: str) -> Image.Image:
+    return photo_of(scan(text))
+
+
+def photo_of(page: Image.Image, tilt: float = 4) -> Image.Image:
     """The page as a phone sees it: on a desk, tilted, darker at one side, a little out of focus."""
-    page = scan(text).rotate(tilt, expand=True, resample=Image.Resampling.BICUBIC, fillcolor=(120, 95, 70))
+    page = page.rotate(tilt, expand=True, resample=Image.Resampling.BICUBIC, fillcolor=(120, 95, 70))
     desk = Image.new("RGB", (page.width + 160, page.height + 160), (120, 95, 70))
     desk.paste(page, (80, 80))
     shadow = (

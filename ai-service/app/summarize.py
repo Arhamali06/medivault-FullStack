@@ -7,12 +7,16 @@ from pydantic import BaseModel
 
 from app.checks import fits, numbers
 from app.config import Settings
+from app.doses import doses_fit, explain
+from app.illnesses import illnesses_fit
 from app.llm import ModelProblem, ask_model
 from app.results import read_result
 
 MAX_LETTERS = 12_000
 """Fits, with the answer, into the 8,000 tokens a minute of Groq's free plan."""
 MAX_FINDINGS = 12
+NO_SUMMARY = "The main points of this document are listed below."
+"""When no sentence of the model was right, but the points it found are."""
 
 log = logging.getLogger("uvicorn.error")
 
@@ -69,13 +73,23 @@ async def summarize(text: str, settings: Settings) -> tuple[str, list[str], bool
     """The summary, the findings, and whether the whole text fitted."""
     is_complete = len(text) <= MAX_LETTERS
     lines = (text if is_complete else text[:MAX_LETTERS].rsplit("\n", 1)[0]).splitlines()
+    lines = [explain(line) for line in lines]
     results = {number: result for number, line in enumerate(lines, 1) if (result := read_result(line))}
     every = list(results.values())
     answer = await _ask(lines, settings)
 
-    known = numbers("\n".join(lines))
+    whole = "\n".join(lines)
+    known = numbers(whole)
     sentences = re.split(r"(?<=[.!?])\s+", " ".join(answer.summary.split()))
-    good = [part for part in sentences if part and numbers(part) <= known and fits(part, every)]
+    good = [
+        part
+        for part in sentences
+        if part
+        and numbers(part) <= known
+        and fits(part, every)
+        and doses_fit(part, whole)
+        and illnesses_fit(part, whole)
+    ]
     odd = {number: result for number, result in results.items() if result.status != "normal"}
     # Results outside their range always come from our own comparison, so the model cannot miss one.
     findings = [str(result) for result in odd.values()]
@@ -83,11 +97,19 @@ async def summarize(text: str, settings: Settings) -> tuple[str, list[str], bool
         point = " ".join(finding.text.split())
         if not point or finding.line in odd or not 1 <= finding.line <= len(lines):
             continue
-        if numbers(point) <= numbers(lines[finding.line - 1]) and fits(point, every):
+        line = lines[finding.line - 1]
+        if (
+            numbers(point) <= numbers(line)
+            and fits(point, every)
+            and doses_fit(point, line)
+            and illnesses_fit(point, whole)
+        ):
             findings.append(point[:300])
     left_out = len(sentences) - len(good)
     if left_out:
         log.warning("%s sentence(s) of a summary did not agree with the document", left_out)
     if not good:
-        raise ModelProblem("LLM_FAILED")
+        if not findings:
+            raise ModelProblem("LLM_FAILED")
+        good = [NO_SUMMARY]
     return " ".join(good)[:2000], list(dict.fromkeys(findings))[:MAX_FINDINGS], is_complete

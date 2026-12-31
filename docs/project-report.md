@@ -180,12 +180,14 @@ storage key in `backend/.env` works with the private folder `backend/.files` ins
 ## 8. What was tested
 
 - **102 automated tests** pass on a temporary database: sign-up codes, sign-in, Google sign-in (with a pretend Google), roles, files, suggested details, summaries, the assistant, sharing, expiry, booking and settings.
-- **108 automated tests** of the AI service pass: reading PDFs, scans and photos, the rules for the details, removing private
+- **196 automated tests** of the AI service pass: reading PDFs, scans and photos, the rules for the details, removing private
   details, search, and checking summaries and answers (with a pretend language model).
 - **In the browser**, on a throw-away copy: sign-up of a patient and a doctor, approval with a correction in between,
   upload, sharing, revoking, booking, history, profile, password change and reset, clearing data and suspension.
 - **Against Supabase:** health check, sign-in, loading a dashboard and signing out. A test file was uploaded, opened by the patient,
   refused to a doctor, shared, opened by that doctor, not downloadable with "View Only", and deleted with its file.
+- **Accuracy of the AI:** on 24 made-up papers the rules found 74% of the details and a language model 93%. Reading was
+  almost without mistakes. After fixes, the assistant gave the right facts for 20 of 20 questions. The full result, with its limits, is in [ai-accuracy.md](ai-accuracy.md).
 
 Testing found one privacy mistake: the secret of a password-reset link was written to the server log. It is fixed, and a
 test now guards it.
@@ -202,7 +204,7 @@ test now guards it.
 | Virus scan | Files are checked for type, not for viruses |
 | Specialization | A verified doctor can change it without a new check |
 | Speed | A dashboard needs about 1.5 seconds from Pakistan. On the slow connection of the test, a file of 0.7 MB took 15 seconds to upload and about 10 to open. Hosting the backend in Singapore removes one of the two long trips |
-| AI | The [AI service](../ai-service/README.md) works, but the real model was only tried on three sample papers and about twenty questions. The quality is not measured yet. It knows English only. The rules were tried on made-up papers and two sample reports only |
+| AI | The [AI service](../ai-service/README.md) was [measured on 24 made-up papers](ai-accuracy.md). A wrong dose, lost results and an invented illness were found and fixed, but others can still get through. Tesseract, handwriting, Urdu and real papers were not measured |
 
 "View Only" removes the download, but nothing can stop a doctor from taking a photo of the screen.
 

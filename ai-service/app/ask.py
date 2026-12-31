@@ -18,7 +18,9 @@ from pydantic import BaseModel, Field
 
 from app.checks import fits, is_mentioned, numbers
 from app.config import Settings
+from app.doses import doses_fit, explain
 from app.embed import embed, embed_question, from_text
+from app.illnesses import illnesses_fit
 from app.llm import ModelProblem, ask_model
 from app.redact import without_private
 from app.results import read_result
@@ -173,7 +175,11 @@ class _Shown:
     def text(self) -> str:
         parts = [self.overview] if -1 in self.chosen else []
         parts += [self.passages[index].text for index in sorted(self.chosen - {-1})]
-        return "\n".join([self.head, *parts])
+        return explain("\n".join([self.head, *parts]))
+
+    def written(self) -> str:
+        """The record itself, without the summary: a mistake in that must not prove itself."""
+        return "\n".join([self.head, *([part.text for part in self.passages] or [self.overview])])
 
 
 def _ranks(scores: list[float]) -> list[float]:
@@ -225,6 +231,12 @@ def choose(question: str, before: str, sources: list[_Shown]) -> None:
 ABOUT_SOMEBODY = re.compile(r"\b(?:you|your|yours|patient|patients|his|her|their)\b", re.IGNORECASE)
 
 
+THESE = re.compile(
+    r"\b(?:this|these|those|such|both) (?:\w+ )?"
+    r"(?:medic\w+|drugs?|tablets?|results?|values?|levels?|findings?|tests?)\b",
+    re.IGNORECASE,
+)
+"""Then it is not general, but about what is in the records."""
 PRESCRIBED = {"Prescriptions", "Discharge Summaries"}
 
 
@@ -243,13 +255,15 @@ def _is_supported(part: ModelPart, sources: list[_Shown]) -> bool:
     if any(not 1 <= number <= len(sources) for number in part.sources):
         return False
     if not part.sources:  # general information
-        return not numbers(part.text) and not ABOUT_SOMEBODY.search(part.text)
+        return not (numbers(part.text) or ABOUT_SOMEBODY.search(part.text) or THESE.search(part.text))
     text = "\n".join(sources[number - 1].text() for number in part.sources)
     results = [result for line in text.splitlines() if (result := read_result(line))]
     return (
         numbers(part.text) <= numbers(text)
         and is_mentioned(part.text, text, results)
         and fits(part.text, results)
+        and doses_fit(part.text, text)
+        and illnesses_fit(part.text, "\n".join(sources[number - 1].written() for number in part.sources))
     )
 
 

@@ -201,6 +201,20 @@ def test_does_not_say_that_an_old_prescription_is_taken_today(client):
 
 
 @has_model
+def test_does_not_repeat_an_illness_that_only_the_summary_names(client):
+    record = source(
+        "rx", "Prescription", "2025-01-02", "For a patient with diabetes.", "Tab Metformin 500 mg"
+    )
+    says(
+        ("A diabetes diagnosis was noted.", [1]),
+        ("Metformin 500 mg was prescribed.", [1]),
+        ("These medicines are used to treat diabetes.", []),
+    )
+    parts = ask(client, "Do I have diabetes?", [record]).json()["parts"]
+    assert [part["text"] for part in parts] == ["Metformin 500 mg was prescribed."]
+
+
+@has_model
 def test_never_sends_who_it_is_about(client):
     record = source("a", "CBC of Sample Patient", "2026-01-01", "Seen by Dr. Ahmed Khalid.", "Glucose    98")
     says(is_answered=False)

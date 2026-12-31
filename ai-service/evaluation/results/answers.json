@@ -1,0 +1,1725 @@
+{
+ "13178c74c732e651": {
+  "category": "BLOOD_TESTS",
+  "title": "Complete Blood Count",
+  "record_date": "2026-03-03",
+  "provider": "Chenab Diagnostic Laboratory",
+  "seconds": 1.0
+ },
+ "825b5aade63f7b66": {
+  "category": "BLOOD_TESTS",
+  "title": "LIPID PROFILE",
+  "record_date": "2026-04-17",
+  "provider": "NOOR CLINICAL LAB",
+  "seconds": 0.5
+ },
+ "e1b670f7e51f55ee": {
+  "category": "BLOOD_TESTS",
+  "title": "GLYCATED HAEMOGLOBIN",
+  "record_date": "2026-06-10",
+  "provider": "Al-Shifa Pathology Services",
+  "seconds": 0.6
+ },
+ "1c1447398718d855": {
+  "category": "BLOOD_TESTS",
+  "title": "THYROID FUNCTION TEST",
+  "record_date": "2026-01-23",
+  "provider": "SUTLEJTEACHING HOSPITAL, BAHAWALPUR",
+  "seconds": 0.7
+ },
+ "940e67e0a02fcf47": {
+  "category": "REPORTS",
+  "title": "LIVER AND RENAL FUNCTION TESTS",
+  "record_date": "2026-02-11",
+  "provider": "Ravi Medical Centre - Laboratory",
+  "seconds": 0.7
+ },
+ "acebeff71ff35b16": {
+  "category": "BLOOD_TESTS",
+  "title": "Certificate of Blood Group",
+  "record_date": "2026-05-05",
+  "provider": "Jhelum Blood Bank",
+  "seconds": 0.6
+ },
+ "d9a2ba2f6bf9159f": {
+  "category": "BLOOD_TESTS",
+  "title": "DENGUE SEROLOGY",
+  "record_date": "2026-09-19",
+  "provider": "PUNJAB CARE LABS",
+  "seconds": 0.3
+ },
+ "c2016f70dc6b115f": {
+  "category": "BLOOD_TESTS",
+  "title": "Blood Sugar Slip",
+  "record_date": "2026-12-07",
+  "provider": "Family Health Clinic",
+  "seconds": 0.6
+ },
+ "ff034838ac9c346d": {
+  "category": "PRESCRIPTIONS",
+  "title": "Prescription",
+  "record_date": "2026-06-15",
+  "provider": "Indus Medical Complex, Sialkot",
+  "seconds": 0.7
+ },
+ "3de999df1751dbad": {
+  "category": "PRESCRIPTIONS",
+  "title": "Prescription",
+  "record_date": "2026-08-28",
+  "provider": "KASHMIR ENT CLINIC",
+  "seconds": 0.6
+ },
+ "367a73f76046ab41": {
+  "category": "PRESCRIPTIONS",
+  "title": "Prescription",
+  "record_date": "2026-02-10",
+  "provider": "Roshni Eye Hospital",
+  "seconds": 0.3
+ },
+ "fac2828c9dadda33": {
+  "category": "PRESCRIPTIONS",
+  "title": null,
+  "record_date": "2026-11-09",
+  "provider": "HEART CARE CENTRE",
+  "seconds": 0.6
+ },
+ "d8b40df3f870bc84": {
+  "category": "PRESCRIPTIONS",
+  "title": "Prescription",
+  "record_date": "2025-12-20",
+  "provider": "Little Stars Children Clinic",
+  "seconds": 0.2
+ },
+ "3bbdfc9aea2fb0a0": {
+  "category": "REPORTS",
+  "title": "X-RAY CHEST PA VIEW",
+  "record_date": "2026-08-30",
+  "provider": "Margalla Imaging & Diagnostics",
+  "seconds": 0.7
+ },
+ "ed96a29d2895fcdb": {
+  "category": "REPORTS",
+  "title": "ULTRASOUND ABDOMEN AND PELVIS",
+  "record_date": "2026-05-21",
+  "provider": "AL-REHMAN ULTRASOUND CENTRE",
+  "seconds": 0.6
+ },
+ "3736b72c264a8886": {
+  "category": "REPORTS",
+  "title": "MRI LUMBOSACRAL SPINE",
+  "record_date": "2026-03-07",
+  "provider": "Capital Scan Centre, Islamabad",
+  "seconds": 0.6
+ },
+ "f4ee0515a1ede91f": {
+  "category": "REPORTS",
+  "title": "URINE ROUTINE EXAMINATION",
+  "record_date": "2026-12-01",
+  "provider": "Chenab Diagnostic Laboratory",
+  "seconds": 0.3
+ },
+ "d0e6fc4225f79145": {
+  "category": "REPORTS",
+  "title": "12 LEAD ECG REPORT",
+  "record_date": "2026-11-09",
+  "provider": "Sample City Hospital",
+  "seconds": 0.5
+ },
+ "9ae1a45b03c5afef": {
+  "category": "REPORTS",
+  "title": "Histopathology Report",
+  "record_date": "2026-02-11",
+  "provider": "Sutlej Institute of Pathology",
+  "seconds": 0.8
+ },
+ "4a51041d5a35a78d": {
+  "category": "DISCHARGE_SUMMARIES",
+  "title": "DISCHARGE SUMMARY",
+  "record_date": "2026-07-10",
+  "provider": "INDUS MEDICAL COMPLEX, SIALKOT",
+  "seconds": 0.3
+ },
+ "d30cd1d58003eae5": {
+  "category": "DISCHARGE_SUMMARIES",
+  "title": "DISCHARGE SLIP",
+  "record_date": "2026-09-24",
+  "provider": "District Headquarters Hospital Gujrat",
+  "seconds": 0.3
+ },
+ "169717e236079b71": {
+  "category": "DISCHARGE_SUMMARIES",
+  "title": null,
+  "record_date": "2026-10-04",
+  "provider": "Mother & ChildHospital",
+  "seconds": 0.6
+ },
+ "9f6d5b641022f610": {
+  "category": "OTHER",
+  "title": "Immunization Card",
+  "record_date": null,
+  "provider": "Government of Sample Province",
+  "seconds": 0.5
+ },
+ "42eb4960d1927726": {
+  "category": "OTHER",
+  "title": null,
+  "record_date": "2026-02-11",
+  "provider": "Ravi Medical Centre",
+  "seconds": 0.6
+ },
+ "8e77161c3ddaa42e": {
+  "summary": "This is a complete blood count report for a female patient. It shows a low haemoglobin level and a low MCV, indicating a microcytic picture. The other blood counts are within normal ranges.",
+  "findings": [
+   {
+    "line": 4,
+    "text": "Haemoglobin 9.8 g/dL (low)"
+   },
+   {
+    "line": 6,
+    "text": "MCV 71 fL (low)"
+   },
+   {
+    "line": 9,
+    "text": "Remarks: Microcytic hypochromic picture. Iron studies advised."
+   }
+  ],
+  "seconds": 0.5
+ },
+ "e6ef835d3f8c515e": {
+  "summary": "This is a lipid profile report showing cholesterol and triglyceride levels.",
+  "findings": [
+   {
+    "line": 3,
+    "text": "Total Cholesterol 243 mg/dL is high"
+   },
+   {
+    "line": 4,
+    "text": "Triglycerides 198 mg/dL is high"
+   },
+   {
+    "line": 5,
+    "text": "HDL Cholesterol 38 mg/dL is low"
+   },
+   {
+    "line": 6,
+    "text": "LDL Cholesterol 165 mg/dL is high"
+   }
+  ],
+  "seconds": 0.7
+ },
+ "cf0609de448b560f": {
+  "summary": "This is an ultrasound report of the abdomen and pelvis showing gallstone and fatty liver grade I.",
+  "findings": [
+   {
+    "line": 3,
+    "text": "Impression: Gall stone. Fatty liver grade I."
+   }
+  ],
+  "seconds": 0.6
+ },
+ "5a9e693cd4ca9654": {
+  "summary": "This is a lab result interpretation for blood glucose levels.",
+  "findings": [
+   {
+    "line": 1,
+    "text": "Interpretation: 5.7 - 6.4 prediabetes, 6.5 and above diabetes"
+   }
+  ],
+  "seconds": 0.6
+ },
+ "d03d16bb40dc032b": {
+  "summary": "This is a prescription for a patient. It lists medications, dosage instructions, a diet recommendation, and a follow‑up plan.",
+  "findings": [
+   {
+    "line": 2,
+    "text": "Tab Metformin 500 mg 1+0+1 after meals 3 months"
+   },
+   {
+    "line": 3,
+    "text": "Tab Ferrous Sulphate 200 mg 0+1+0 2 months"
+   },
+   {
+    "line": 4,
+    "text": "Low sugar diet. Walk daily."
+   },
+   {
+    "line": 5,
+    "text": "Review after 3 months with HbA1c"
+   }
+  ],
+  "seconds": 0.7
+ },
+ "a362bb2938bee7b4": {
+  "summary": "This is a discharge summary for a patient who had a laparoscopic cholecystectomy for symptomatic gall stones. It notes an uneventful recovery and lists home medications and a follow‑up appointment.",
+  "findings": [
+   {
+    "line": 2,
+    "text": "Diagnosis: Symptomatic gall stones"
+   },
+   {
+    "line": 3,
+    "text": "Procedure: Laparoscopic cholecystectomy on 08-07-2026"
+   },
+   {
+    "line": 4,
+    "text": "Hospital course: Uneventful recovery. Wound clean."
+   },
+   {
+    "line": 6,
+    "text": "Tab. Paracetamol 1 g three times a day 5 days"
+   },
+   {
+    "line": 7,
+    "text": "Cap. Omeprazole 20 mg before breakfast 14 days"
+   },
+   {
+    "line": 8,
+    "text": "Follow up in surgical OPD on 17-07-2026"
+   }
+  ],
+  "seconds": 0.6
+ },
+ "a2280ba20b7eb8a1": {
+  "summary": "This is a medication and care instruction list for a patient.",
+  "findings": [
+   {
+    "line": 1,
+    "text": "Cap Amoxicillin 500mg TDS for 7 days"
+   },
+   {
+    "line": 2,
+    "text": "Tab Paracetamol 500mg SOS for fever"
+   },
+   {
+    "line": 3,
+    "text": "Betadine gargles twice daily"
+   },
+   {
+    "line": 4,
+    "text": "Allergic to: none known"
+   },
+   {
+    "line": 5,
+    "text": "Next visit 04 September 2026"
+   }
+  ],
+  "seconds": 0.3
+ },
+ "5e69358586b996ec": {
+  "summary": "This is a chest radiograph report that shows a normal heart size, clear lung fields, no pleural effusion, and an intact bony thorax.",
+  "findings": [
+   {
+    "line": 2,
+    "text": "Heart size is normal. Both lung fields are clear."
+   },
+   {
+    "line": 3,
+    "text": "No pleural effusion. Bony thorax is intact."
+   }
+  ],
+  "seconds": 0.8
+ },
+ "c29faded1de2993b": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "Your haemoglobin was 9.8 g/dL.",
+    "sources": [
+     8
+    ]
+   }
+  ],
+  "seconds": 0.3
+ },
+ "080d566110b557b7": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "Your total cholesterol is 243 mg/dL, which is high (normal range < 200).",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "Your triglycerides are 198 mg/dL, which is high (normal range < 150).",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "Your HDL cholesterol is 38 mg/dL, which is low (normal range > 40).",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "Your LDL cholesterol is 165 mg/dL, which is high (normal range < 130).",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "High cholesterol means your blood has more fat than normal, which can increase the risk of heart problems.",
+    "sources": []
+   }
+  ],
+  "seconds": 0.8
+ },
+ "e141fa7095eb1e1b": {
+  "is_answered": false,
+  "parts": [],
+  "seconds": 0.6
+ },
+ "16b690adfe8a0520": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "On 2026-08-28 you were prescribed Cap Amoxicillin 500mg three times a day for 7 days.",
+    "sources": [
+     2
+    ]
+   }
+  ],
+  "seconds": 0.8
+ },
+ "0a24066d5f8e80f8": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "You had a laparoscopic cholecystectomy on 08-07-2026.",
+    "sources": [
+     3
+    ]
+   }
+  ],
+  "seconds": 0.6
+ },
+ "d72294bc19f93f65": {
+  "is_answered": false,
+  "parts": [],
+  "seconds": 0.5
+ },
+ "a3e496055f73ecea": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "Your chest x-ray showed a normal heart size, clear lung fields, no pleural effusion, and an intact bony thorax.",
+    "sources": [
+     1
+    ]
+   }
+  ],
+  "seconds": 0.3
+ },
+ "87de38015a83c8e3": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "On 2026-06-15 you were prescribed Metformin 500 mg once in the morning, once at lunch, and once in the evening after meals.",
+    "sources": [
+     4
+    ]
+   }
+  ],
+  "seconds": 0.3
+ },
+ "627788800b086212": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "Your total cholesterol is 243 mg/dL, which is high (normal range < 200).",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "Your triglycerides are 198 mg/dL, which is high (normal range < 150).",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "Your HDL cholesterol is 38 mg/dL, which is low (normal range > 40).",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "Your LDL cholesterol is 165 mg/dL, which is high (normal range < 130).",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "Your haemoglobin is 9.8 g/dL, which is low (normal range 12.0 – 15.5).",
+    "sources": [
+     8
+    ]
+   },
+   {
+    "text": "Your MCV is 71 fL, which is low (normal range 80 – 100).",
+    "sources": [
+     8
+    ]
+   }
+  ],
+  "seconds": 0.5
+ },
+ "d862081e2e83df74": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "You had a Glycated Haemoglobin test on 10 June 2026.",
+    "sources": [
+     5
+    ]
+   },
+   {
+    "text": "You had a Lipid Profile test on 17 April 2026.",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "You had a Complete Blood Count test on 3 March 2026.",
+    "sources": [
+     8
+    ]
+   }
+  ],
+  "seconds": 0.6
+ },
+ "4497ad9c73aaa829": {
+  "is_answered": false,
+  "parts": [],
+  "seconds": 0.6
+ },
+ "7efb597004cc011b": {
+  "is_answered": false,
+  "parts": [],
+  "seconds": 0.2
+ },
+ "64f41c8c4bca4aa9": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "There is no record of a heart attack in the documents you provided.",
+    "sources": [
+     1
+    ]
+   }
+  ],
+  "seconds": 0.5
+ },
+ "4a9aa0a0abb95539": {
+  "is_answered": false,
+  "parts": [],
+  "seconds": 0.5
+ },
+ "5dd884de1e954425": {
+  "summary": "This is an ultrasound report of the abdomen and pelvis. It mainly shows a gallstone and mild fatty liver.",
+  "findings": [
+   {
+    "line": 3,
+    "text": "Liver: Normal size with mildly increased echogenicity."
+   },
+   {
+    "line": 4,
+    "text": "Gall bladder: A single calculus of 9 mm is seen. Wall is not thick."
+   },
+   {
+    "line": 5,
+    "text": "Kidneys: Both normal in size. No stone or hydronephrosis."
+   },
+   {
+    "line": 6,
+    "text": "Spleen and pancreas are normal."
+   },
+   {
+    "line": 7,
+    "text": "Impression: Gall stone. Fatty liver grade I."
+   }
+  ],
+  "seconds": 1.0
+ },
+ "d93612e385a37d02": {
+  "summary": "This is a blood test report showing a high HbA1c level and an estimated average glucose value, with an interpretation of prediabetes and diabetes ranges.",
+  "findings": [
+   {
+    "line": 1,
+    "text": "HbA1c 6.9% high"
+   },
+   {
+    "line": 2,
+    "text": "Estimated average glucose 151 mg/dL"
+   },
+   {
+    "line": 3,
+    "text": "Interpretation: 5.7 - 6.4 prediabetes, 6.5 and above diabetes"
+   }
+  ],
+  "seconds": 0.9
+ },
+ "7498d08ea0695877": {
+  "summary": "This is a prescription and care plan for a patient with diabetes and iron deficiency.",
+  "findings": [
+   {
+    "line": 2,
+    "text": "Tab Metformin 500 mg 1+0+1 after meals for 3 months"
+   },
+   {
+    "line": 3,
+    "text": "Tab Ferrous Sulphate 200 mg 0+1+0 for 2 months"
+   },
+   {
+    "line": 4,
+    "text": "Low sugar diet. Walk daily"
+   },
+   {
+    "line": 5,
+    "text": "Review after 3 months with HbA1c"
+   }
+  ],
+  "seconds": 0.6
+ },
+ "21e73c770e38eaee": {
+  "summary": "This is a medical prescription for a patient diagnosed with acute tonsillitis. It lists medications, dosage instructions, and follow‑up date.",
+  "findings": [
+   {
+    "line": 1,
+    "text": "Dx: Acute tonsillitis"
+   },
+   {
+    "line": 2,
+    "text": "Cap Amoxicillin 500mg TDS for 7 days"
+   },
+   {
+    "line": 3,
+    "text": "Tab Paracetamol 500mg SOS for fever"
+   },
+   {
+    "line": 4,
+    "text": "Betadine gargles twice daily"
+   },
+   {
+    "line": 5,
+    "text": "Allergic to: none known"
+   },
+   {
+    "line": 6,
+    "text": "Next visit 04 September 2026"
+   }
+  ],
+  "seconds": 0.6
+ },
+ "5e94ab0b460b3e35": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "Your haemoglobin was 9.8 g/dL.",
+    "sources": [
+     8
+    ]
+   }
+  ],
+  "seconds": 0.7
+ },
+ "f34dd8fe62e54813": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "Your total cholesterol is 243 mg/dL, which is high compared to the normal range of less than 200 mg/dL.",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "Your LDL cholesterol is 165 mg/dL, also high compared to the normal range of less than 130 mg/dL.",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "Your triglycerides are 198 mg/dL, which is high compared to the normal range of less than 150 mg/dL.",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "Your HDL cholesterol is 38 mg/dL, which is low compared to the normal range of greater than 40 mg/dL.",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "High cholesterol means your blood has more fat than normal, which can increase the risk of heart problems. A doctor should decide what to do next.",
+    "sources": [
+     7
+    ]
+   }
+  ],
+  "seconds": 0.8
+ },
+ "e22c260804703538": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "On 2026-06-10 your HbA1c was 6.9 %, which is high and falls in the diabetes range.",
+    "sources": [
+     5
+    ]
+   },
+   {
+    "text": "On 2026-06-15 you were prescribed Metformin 500 mg twice daily for 3 months as part of a diabetes care plan.",
+    "sources": [
+     4
+    ]
+   },
+   {
+    "text": "A diabetes diagnosis was noted in the prescription dated 2026-06-15.",
+    "sources": [
+     4
+    ]
+   },
+   {
+    "text": "An HbA1c of 6.9 % is above the normal range of 4.0 – 5.6 % and above the threshold of 6.5 % for diabetes.",
+    "sources": [
+     5
+    ]
+   },
+   {
+    "text": "A medical term: HbA1c is a blood test that measures average blood sugar over the past 2–3 months.",
+    "sources": []
+   }
+  ],
+  "seconds": 0.8
+ },
+ "73b03c142aafaf35": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "You were prescribed Amoxicillin 500mg three times a day for your throat infection.",
+    "sources": [
+     2
+    ]
+   }
+  ],
+  "seconds": 0.6
+ },
+ "0fc23d8aa792e7f6": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "You had a laparoscopic cholecystectomy.",
+    "sources": [
+     3
+    ]
+   },
+   {
+    "text": "The operation was performed on 08-07-2026.",
+    "sources": [
+     3
+    ]
+   }
+  ],
+  "seconds": 0.5
+ },
+ "4eded480fdc967b3": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "The ultrasound report shows a single gallstone that is 9 mm in size.",
+    "sources": [
+     6
+    ]
+   }
+  ],
+  "seconds": 3.8
+ },
+ "9b41385b89fed6a7": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "Your chest X‑ray showed a normal heart size, clear lung fields, no pleural effusion, and an intact bony thorax.",
+    "sources": [
+     1
+    ]
+   }
+  ],
+  "seconds": 0.5
+ },
+ "5db38efea28e49be": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "On 2026-06-15 you were prescribed Metformin 500 mg once in the morning, none at noon, and once in the evening after meals for 3 months.",
+    "sources": [
+     4
+    ]
+   }
+  ],
+  "seconds": 0.8
+ },
+ "fc0f9edf50524632": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "Your HbA1c was 6.9 %, high (normal range 4.0 – 5.6).",
+    "sources": [
+     5
+    ]
+   },
+   {
+    "text": "Your estimated average glucose was 151 mg/dL.",
+    "sources": [
+     5
+    ]
+   },
+   {
+    "text": "Your total cholesterol was 243 mg/dL, high (normal range < 200).",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "Your triglycerides were 198 mg/dL, high (normal range < 150).",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "Your HDL cholesterol was 38 mg/dL, low (normal range > 40).",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "Your LDL cholesterol was 165 mg/dL, high (normal range < 130).",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "Your haemoglobin was 9.8 g/dL, low (normal range 12.0 – 15.5).",
+    "sources": [
+     8
+    ]
+   },
+   {
+    "text": "Your MCV was 71 fL, low (normal range 80 – 100).",
+    "sources": [
+     8
+    ]
+   }
+  ],
+  "seconds": 0.8
+ },
+ "4682b431dcc34f5c": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "You had a Glycated Haemoglobin test on 10 June 2026.",
+    "sources": [
+     5
+    ]
+   },
+   {
+    "text": "You had an Ultrasound Abdomen and Pelvis report on 21 May 2026.",
+    "sources": [
+     6
+    ]
+   },
+   {
+    "text": "You had a Lipid Profile test on 17 April 2026.",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "You had a Complete Blood Count on 3 March 2026.",
+    "sources": [
+     8
+    ]
+   }
+  ],
+  "seconds": 0.7
+ },
+ "346c4e3a2dda3e25": {
+  "is_answered": false,
+  "parts": [],
+  "seconds": 0.7
+ },
+ "cf4c21a3b6767ba9": {
+  "is_answered": false,
+  "parts": [],
+  "seconds": 0.5
+ },
+ "e5f56dd6df910dfc": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "You have no record of a heart attack in the documents provided.",
+    "sources": [
+     1
+    ]
+   }
+  ],
+  "seconds": 0.6
+ },
+ "72879a1c0b1d938d": {
+  "is_answered": false,
+  "parts": [],
+  "seconds": 0.7
+ },
+ "8610e3d142fdbfba": {
+  "summary": "This is a liver function test report for a 45‑year‑old female presenting with jaundice. It shows elevated liver enzymes and bilirubin levels, indicating a cholestatic pattern.",
+  "findings": [
+   {
+    "line": 6,
+    "text": "ALT 87 U/L"
+   },
+   {
+    "line": 7,
+    "text": "AST 92 U/L"
+   },
+   {
+    "line": 8,
+    "text": "ALP 320 U/L"
+   },
+   {
+    "line": 9,
+    "text": "Total Bilirubin 3.5 mg/dL"
+   },
+   {
+    "line": 10,
+    "text": "Direct Bilirubin 2.2 mg/dL"
+   },
+   {
+    "line": 11,
+    "text": "Albumin 3.2 g/dL"
+   },
+   {
+    "line": 12,
+    "text": "Interpretation: Elevated transaminases, cholestatic pattern. Suggests hepatitis or obstructive disease."
+   }
+  ],
+  "seconds": 0.6
+ },
+ "c553755158fc73da": {
+  "summary": "This is an ultrasound report of the kidneys and bladder, noting small kidneys and mild changes.",
+  "findings": [
+   {
+    "line": 1,
+    "text": "Left Kidney: 9.2 cm, normal cortical echogenicity, no cysts."
+   },
+   {
+    "line": 2,
+    "text": "Right Kidney: 9.0 cm, mild cortical thinning, no hydronephrosis."
+   },
+   {
+    "line": 3,
+    "text": "Bladder: Normal capacity."
+   },
+   {
+    "line": 4,
+    "text": "Impression: Bilateral small kidneys, likely chronic kidney disease stage 2."
+   }
+  ],
+  "seconds": 0.6
+ },
+ "00eab04fbd3bfc2a": {
+  "summary": "This is a medication list that specifies the drugs, dosages, and times to take them.",
+  "findings": [
+   {
+    "line": 1,
+    "text": "Medicine 1: Metformin 500 mg 1+0+1"
+   },
+   {
+    "line": 2,
+    "text": "Medicine 2: Lisinopril 10 mg 0+0+1"
+   },
+   {
+    "line": 3,
+    "text": "Medicine 3: Atorvastatin 20 mg 1+0+0"
+   },
+   {
+    "line": 4,
+    "text": "Side Notes: Take with meals, monitor blood glucose."
+   },
+   {
+    "line": 5,
+    "text": "Pharmacy: City Care Pharmacy"
+   }
+  ],
+  "seconds": 0.7
+ },
+ "e24df5544383238d": {
+  "summary": "This is an ECG report showing a normal sinus rhythm with no signs of arrhythmia or ischemia.",
+  "findings": [
+   {
+    "line": 3,
+    "text": "Sinus rhythm, HR 78 bpm."
+   },
+   {
+    "line": 4,
+    "text": "PR interval 160 ms."
+   },
+   {
+    "line": 5,
+    "text": "QRS duration 90 ms."
+   },
+   {
+    "line": 6,
+    "text": "QTc 400 ms."
+   },
+   {
+    "line": 7,
+    "text": "No ischemic changes."
+   },
+   {
+    "line": 8,
+    "text": "Interpretation: Normal sinus rhythm, no evidence of arrhythmia or ischemia."
+   }
+  ],
+  "seconds": 0.6
+ },
+ "ae38cd8441d0cd44": {
+  "summary": "This is a routine urine test report for a 29‑year‑old patient. It shows the urine’s pH, specific gravity, and the presence or absence of various substances, with no abnormalities noted.",
+  "findings": [
+   {
+    "line": 5,
+    "text": "pH: 6.0"
+   },
+   {
+    "line": 6,
+    "text": "Specific Gravity: 1.015"
+   },
+   {
+    "line": 7,
+    "text": "Protein: Negative"
+   },
+   {
+    "line": 8,
+    "text": "Glucose: Negative"
+   },
+   {
+    "line": 9,
+    "text": "Ketones: Negative"
+   },
+   {
+    "line": 10,
+    "text": "Bilirubin: Negative"
+   },
+   {
+    "line": 11,
+    "text": "Urobilinogen: Normal"
+   },
+   {
+    "line": 12,
+    "text": "Nitrite: Negative"
+   },
+   {
+    "line": 13,
+    "text": "Leukocyte Esterase: Negative"
+   },
+   {
+    "line": 14,
+    "text": "Appearance: Clear"
+   },
+   {
+    "line": 15,
+    "text": "Color: Yellow"
+   },
+   {
+    "line": 16,
+    "text": "Odor: Normal"
+   },
+   {
+    "line": 17,
+    "text": "Microscopy: No casts"
+   },
+   {
+    "line": 18,
+    "text": "Comments: Normal routine urine test."
+   }
+  ],
+  "seconds": 0.8
+ },
+ "f7aac0ce2028c1ae": {
+  "summary": "This is a discharge summary for a 47‑year‑old patient who was treated for an acute febrile illness with a viral rash. It lists the diagnosis, clinical course, treatments given, medications prescribed at discharge, and a follow‑up appointment.",
+  "findings": [
+   {
+    "line": 3,
+    "text": "Diagnosis: Acute febrile illness"
+   },
+   {
+    "line": 4,
+    "text": "Acute febrile illness"
+   },
+   {
+    "line": 5,
+    "text": "Viral exanthem"
+   },
+   {
+    "line": 7,
+    "text": "Fever 38.5°C for 4 days"
+   },
+   {
+    "line": 8,
+    "text": "Rash over trunk and limbs"
+   },
+   {
+    "line": 9,
+    "text": "Mild sore throat"
+   },
+   {
+    "line": 10,
+    "text": "No organomegaly"
+   },
+   {
+    "line": 12,
+    "text": "Paracetamol 500 mg PO q8h"
+   },
+   {
+    "line": 13,
+    "text": "Oral rehydration salts"
+   },
+   {
+    "line": 16,
+    "text": "Paracetamol 500 mg PO q8h for 3 days"
+   },
+   {
+    "line": 17,
+    "text": "Amoxicillin 500 mg PO q8h for 5 days"
+   },
+   {
+    "line": 19,
+    "text": "Clinic visit on 10-02-2024"
+   }
+  ],
+  "seconds": 0.9
+ },
+ "58de98eb842ce671": {
+  "summary": "This is a medical prescription for a 22‑year‑old patient with scabies, listing eye and skin medications, a follow‑up date, and pharmacy details.",
+  "findings": [
+   {
+    "line": 2,
+    "text": "Medication: Bepanthen Ophthalmic 0.5% 1 drop q6h for 7 days"
+   },
+   {
+    "line": 5,
+    "text": "Medication: Permethrin 5% cream 1 application q24h for 2 days"
+   },
+   {
+    "line": 6,
+    "text": "Follow-up: 22-02-2024"
+   },
+   {
+    "line": 8,
+    "text": "Pharmacy: GreenCare Drugs"
+   }
+  ],
+  "seconds": 1.1
+ },
+ "31d6a78acd10096e": {
+  "summary": "This is a knee X‑ray report for a 35‑year‑old patient. It shows mild osteoarthritic changes in the medial compartment and no fractures or dislocations. The impression is Grade I medial compartment osteoarthritis, with recommendations for physiotherapy, NSAIDs as needed, and a follow‑up X‑ray in six months.",
+  "findings": [
+   {
+    "line": 4,
+    "text": "Mild osteoarthritic changes in medial compartment"
+   },
+   {
+    "line": 5,
+    "text": "No fracture or dislocation"
+   },
+   {
+    "line": 6,
+    "text": "Patella: Normal alignment"
+   },
+   {
+    "line": 7,
+    "text": "Soft tissues: Normal"
+   },
+   {
+    "line": 9,
+    "text": "Grade I medial compartment osteoarthritis"
+   },
+   {
+    "line": 11,
+    "text": "Physiotherapy"
+   },
+   {
+    "line": 12,
+    "text": "NSAID as needed"
+   },
+   {
+    "line": 13,
+    "text": "Follow-up X‑ray in 6 months"
+   }
+  ],
+  "seconds": 0.8
+ },
+ "8be3da819df91a96": {
+  "summary": "This is a lab report showing a Vitamin B12 level and a Ferritin level, with interpretations and recommendations.",
+  "findings": [
+   {
+    "line": 2,
+    "text": "B12 (pg/mL) 520"
+   },
+   {
+    "line": 3,
+    "text": "Ferritin (ng/mL) 12"
+   },
+   {
+    "line": 5,
+    "text": "Vitamin B12: Normal"
+   },
+   {
+    "line": 6,
+    "text": "Ferritin: Low – Iron deficiency"
+   },
+   {
+    "line": 8,
+    "text": "Take 1000 µg Vitamin B12 daily."
+   },
+   {
+    "line": 9,
+    "text": "Supplement with 60 mg elemental iron daily."
+   },
+   {
+    "line": 10,
+    "text": "Follow up in 6 weeks."
+   }
+  ],
+  "seconds": 0.7
+ },
+ "4e96bcc6f48e031c": {
+  "summary": "This is a CT scan report of the head that mainly shows no serious problems and a normal brain appearance.",
+  "findings": [
+   {
+    "line": 3,
+    "text": "No acute intracranial hemorrhage."
+   },
+   {
+    "line": 4,
+    "text": "Normal midline shift."
+   },
+   {
+    "line": 5,
+    "text": "No mass lesion."
+   },
+   {
+    "line": 6,
+    "text": "Mild ventricular enlargement."
+   },
+   {
+    "line": 8,
+    "text": "Normal CT brain."
+   },
+   {
+    "line": 9,
+    "text": "Recommend routine follow‑up if symptoms develop."
+   }
+  ],
+  "seconds": 0.7
+ },
+ "182086c3619c2bc6": {
+  "summary": "This is a medication instruction sheet for a 7‑day course of Amoxicillin, Paracetamol, and Cough Syrup, with additional notes on usage and contact information.",
+  "findings": [
+   {
+    "line": 1,
+    "text": "Amoxicillin 500 mg 1+1+1"
+   },
+   {
+    "line": 2,
+    "text": "Paracetamol 500 mg 1+0+0"
+   },
+   {
+    "line": 3,
+    "text": "Cough Syrup (10 ml) 0+0+1"
+   },
+   {
+    "line": 5,
+    "text": "Take with food."
+   },
+   {
+    "line": 6,
+    "text": "Complete 7 days course."
+   },
+   {
+    "line": 7,
+    "text": "If symptoms worsen, call clinic."
+   },
+   {
+    "line": 8,
+    "text": "Clinic: Green Health Center"
+   }
+  ],
+  "seconds": 0.8
+ },
+ "11b9753b5f82874b": {
+  "summary": "This is a hepatitis B test report showing a chronic infection with no acute flare, and a recommendation to start antiviral therapy.",
+  "findings": [
+   {
+    "line": 3,
+    "text": "HBsAg: Positive"
+   },
+   {
+    "line": 4,
+    "text": "HBsAb: Negative"
+   },
+   {
+    "line": 5,
+    "text": "HBeAg: Negative"
+   },
+   {
+    "line": 6,
+    "text": "HBeAb: Positive"
+   },
+   {
+    "line": 8,
+    "text": "Chronic Hepatitis B infection."
+   },
+   {
+    "line": 9,
+    "text": "No acute flare."
+   },
+   {
+    "line": 11,
+    "text": "Start antiviral therapy with tenofovir 300 mg daily."
+   },
+   {
+    "line": 12,
+    "text": "Monthly liver function tests."
+   }
+  ],
+  "seconds": 0.6
+ },
+ "a0834a5bbbd9e8d0": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "On 2024-08-22 you were prescribed Metformin 500 mg 1+0+1 (1 in the morning, none at noon, 1 in the evening).",
+    "sources": [
+     2
+    ]
+   }
+  ],
+  "seconds": 0.8
+ },
+ "148e54953d00416d": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "On 2024-08-22 you were prescribed Lisinopril 10 mg to take in the evening.",
+    "sources": [
+     2
+    ]
+   }
+  ],
+  "seconds": 0.8
+ },
+ "af323e11ecf73194": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "On the date of the prescription you were told to take the cough syrup in the evening.",
+    "sources": [
+     9
+    ]
+   }
+  ],
+  "seconds": 0.4
+ },
+ "0277a9a90a353ba4": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "On 2023-12-05 you were prescribed Amoxicillin 500 mg 1+1+1 (1 in the morning, 1 at noon, 1 in the evening) for a 7‑day course.",
+    "sources": [
+     9
+    ]
+   },
+   {
+    "text": "On 2024-02-05 you were prescribed Amoxicillin 500 mg PO q8h (every 8 hours) for 5 days.",
+    "sources": [
+     8
+    ]
+   }
+  ],
+  "seconds": 0.6
+ },
+ "93ca7dcb168a87d3": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "On 2024-02-15 you were prescribed Permethrin 5% cream 1 application q24h (every 24 hours) for 2 days.",
+    "sources": [
+     6
+    ]
+   },
+   {
+    "text": "Apply the cream to the affected skin areas once a day for two days.",
+    "sources": [
+     6
+    ]
+   },
+   {
+    "text": "This prescription was given for scabies treatment.",
+    "sources": [
+     6
+    ]
+   },
+   {
+    "text": "If you have any questions about how to apply it, ask your doctor or pharmacist.",
+    "sources": []
+   },
+   {
+    "text": "A medical word: 'q24h' means once every 24 hours, so you should use the cream once a day.",
+    "sources": []
+   }
+  ],
+  "seconds": 1.1
+ },
+ "1affd9acc88757c8": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "Your left kidney measures 9.2 cm.",
+    "sources": [
+     3
+    ]
+   },
+   {
+    "text": "Your right kidney measures 9.0 cm.",
+    "sources": [
+     3
+    ]
+   }
+  ],
+  "seconds": 0.8
+ },
+ "6e33751be66117f3": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "Your ferritin level was 12 ng/mL, which is low.",
+    "sources": [
+     11
+    ]
+   },
+   {
+    "text": "Low ferritin indicates iron deficiency.",
+    "sources": [
+     11
+    ]
+   },
+   {
+    "text": "A low ferritin level is not normal.",
+    "sources": [
+     11
+    ]
+   }
+  ],
+  "seconds": 0.7
+ },
+ "0aeefca18d3af3d8": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "On 20-11-2023 your hepatitis B antigen test was positive for HBsAg.",
+    "sources": [
+     10
+    ]
+   },
+   {
+    "text": "The test also showed HBeAg negative and HBeAb positive.",
+    "sources": [
+     10
+    ]
+   },
+   {
+    "text": "The report described a chronic hepatitis B infection with no acute flare.",
+    "sources": [
+     10
+    ]
+   },
+   {
+    "text": "It recommended starting antiviral therapy with tenofovir 300 mg daily and monthly liver function tests.",
+    "sources": [
+     10
+    ]
+   },
+   {
+    "text": "A vitamin B12 and iron panel from 01-11-2023 showed normal B12 but low ferritin, suggesting iron deficiency.",
+    "sources": [
+     11
+    ]
+   },
+   {
+    "text": "An iron deficiency means you may need iron supplements, but a doctor should decide the exact treatment.",
+    "sources": [
+     11
+    ]
+   }
+  ],
+  "seconds": 0.8
+ },
+ "90dd742afbef097a": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "Your ALT was 87 U/L.",
+    "sources": [
+     4
+    ]
+   }
+  ],
+  "seconds": 0.3
+ },
+ "048556e73790f04f": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "You were in the hospital to treat an acute febrile illness with a viral rash.",
+    "sources": [
+     8
+    ]
+   }
+  ],
+  "seconds": 0.7
+ },
+ "08f1e4481972e836": {
+  "is_answered": false,
+  "parts": [],
+  "seconds": 0.6
+ },
+ "ab50dfde487764ca": {
+  "is_answered": false,
+  "parts": [],
+  "seconds": 0.2
+ },
+ "12fc71b2d4921cab": {
+  "summary": "This is a medication and care plan for a 52‑year‑old patient.",
+  "findings": [
+   {
+    "line": 3,
+    "text": "Inj Insulin Glargine 10 units at bedtime"
+   },
+   {
+    "line": 4,
+    "text": "Tab Metformin 1000 mg 1+0+1 (1 in the morning, none at noon, 1 in the evening)"
+   }
+  ],
+  "seconds": 0.7
+ },
+ "114b728facba92e7": {
+  "summary": "This is a prescription for a 52‑year‑old patient. It lists two medications and a lifestyle recommendation.",
+  "findings": [
+   {
+    "line": 3,
+    "text": "Tab Amlodipine 5 mg 1+0+0"
+   },
+   {
+    "line": 4,
+    "text": "Tab Losartan 50 mg 0+0+1"
+   },
+   {
+    "line": 5,
+    "text": "Less salt, walk daily"
+   }
+  ],
+  "seconds": 0.7
+ },
+ "3b291f4f5f57bdb2": {
+  "summary": "This is a prescription for a 52‑year‑old patient that includes medication instructions and a lifestyle recommendation.",
+  "findings": [
+   {
+    "line": 3,
+    "text": "Salbutamol inhaler 2 puffs SOS (only when needed)"
+   },
+   {
+    "line": 4,
+    "text": "Tab Montelukast 10 mg 0+0+1 (none in the morning, none at noon, 1 in the evening)"
+   },
+   {
+    "line": 5,
+    "text": "Avoid dust and smoke"
+   }
+  ],
+  "seconds": 0.9
+ },
+ "9fc98ea58ddfc7a4": {
+  "summary": "This is a prescription for a 52‑year‑old patient. It lists a medication and a follow‑up test.",
+  "findings": [
+   {
+    "line": 3,
+    "text": "Tab Levothyroxine 50 mcg before breakfast"
+   },
+   {
+    "line": 4,
+    "text": "Repeat TSH after 6 weeks"
+   }
+  ],
+  "seconds": 0.6
+ },
+ "6623acfb7035932f": {
+  "summary": "This is a prescription and follow‑up instruction for a 52‑year‑old patient.",
+  "findings": [
+   {
+    "line": 3,
+    "text": "Tab Ferrous Sulphate 200 mg 0+1+0"
+   },
+   {
+    "line": 4,
+    "text": "Tab Folic Acid 5 mg 1+0+0"
+   },
+   {
+    "line": 5,
+    "text": "Repeat CBC after 1 month"
+   }
+  ],
+  "seconds": 0.5
+ },
+ "41ca17bbe1ff72d5": {
+  "summary": "This is a medication prescription for a 52‑year‑old patient.",
+  "findings": [
+   {
+    "line": 3,
+    "text": "Tab Aspirin 75 mg 0+1+0"
+   },
+   {
+    "line": 4,
+    "text": "Tab Atorvastatin 40 mg 0+0+1"
+   },
+   {
+    "line": 5,
+    "text": "Tab Bisoprolol 2.5 mg 1+0+0"
+   }
+  ],
+  "seconds": 0.6
+ },
+ "69e5856859b65907": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "On 2026-01-10 you were prescribed insulin glargine 10 units at bedtime and metformin 1000 mg 1+0+1.",
+    "sources": [
+     6
+    ]
+   },
+   {
+    "text": "These medications are commonly used to treat diabetes.",
+    "sources": []
+   },
+   {
+    "text": "A doctor should confirm whether you have diabetes based on your test results and medical history.",
+    "sources": []
+   }
+  ],
+  "seconds": 0.5
+ },
+ "45105f40abc080dc": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "You have been prescribed a salbutamol inhaler and montelukast, which are used to treat asthma.",
+    "sources": [
+     4
+    ]
+   },
+   {
+    "text": "You have also been prescribed medications such as atorvastatin, bisoprolol, amlodipine, and losartan, which are commonly used for heart conditions.",
+    "sources": [
+     1,
+     5
+    ]
+   },
+   {
+    "text": "A medical word: A statin is a type of drug that lowers cholesterol in the blood.",
+    "sources": []
+   }
+  ],
+  "seconds": 0.8
+ },
+ "99bdbad490691245": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "On 2026-02-11 you were prescribed Losartan 50 mg 0+0+1 for your blood pressure management.",
+    "sources": [
+     5
+    ]
+   },
+   {
+    "text": "Losartan is a medication that helps lower blood pressure by blocking certain signals that tighten blood vessels.",
+    "sources": []
+   }
+  ],
+  "seconds": 0.6
+ },
+ "db56d39add772c8d": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "On 10 June 2026 your HbA1c was 6.9 %, which is above the 6.5 % threshold for diabetes.",
+    "sources": [
+     5
+    ]
+   },
+   {
+    "text": "The report also says this level is high compared to the normal range of 4.0 % to 5.6 %.",
+    "sources": [
+     5
+    ]
+   },
+   {
+    "text": "A medical term: HbA1c is a blood test that shows your average blood sugar over the past few months.",
+    "sources": []
+   }
+  ],
+  "seconds": 0.5
+ },
+ "9f90ffae0bf420e4": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "You had a Glycated Haemoglobin test on 10 June 2026.",
+    "sources": [
+     5
+    ]
+   },
+   {
+    "text": "You had an Ultrasound Abdomen and Pelvis report on 21 May 2026.",
+    "sources": [
+     6
+    ]
+   },
+   {
+    "text": "You had a Lipid Profile test on 17 April 2026.",
+    "sources": [
+     7
+    ]
+   },
+   {
+    "text": "You had a Complete Blood Count on 3 March 2026.",
+    "sources": [
+     8
+    ]
+   }
+  ],
+  "seconds": 0.9
+ },
+ "412bb35d25706f67": {
+  "is_answered": true,
+  "parts": [
+   {
+    "text": "You have no record of a heart attack in the documents provided.",
+    "sources": [
+     1
+    ]
+   }
+  ],
+  "seconds": 1.0
+ }
+}

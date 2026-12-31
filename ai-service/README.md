@@ -38,6 +38,7 @@ Without a key everything else works, the assistant says that it is not set up, a
 | `.venv\Scripts\python -m uvicorn app.main:app --port 8000` | Starts the service on this computer only |
 | `.venv\Scripts\python -m pytest` | Runs the tests (about 1.5 minutes) |
 | `.venv\Scripts\python -m tests.measure` | Measures how much is read right |
+| `.venv\Scripts\python -m evaluation.run` | Shows the saved results of the accuracy test. `read` and `ask` after it measure what is missing |
 
 ## Reading a file
 
@@ -136,7 +137,8 @@ nobody and stores nothing. The answer has parts, each with the ids of the record
 4. **Check**: a sentence is dropped when its record does not exist, does not hold its numbers, or does not support its
    "high", "low" or "normal". Sentences without a record may only explain a word: no numbers, nothing about the patient.
 
-Our own code does three things without the model: it answers "is anything abnormal?" by comparing each result with its
+Our own code does five things without the model: it explains and checks doses such as `1+0+1`, it drops illnesses that the
+paper does not name, it answers "is anything abnormal?" by comparing each result with its
 printed range, it writes "were prescribed" instead of "are taking" for an old prescription, and it adds "ask your doctor
 first" to questions about treatment.
 
@@ -147,14 +149,15 @@ existed.
 All passages of a person are compared one by one, without a vector database. One person has a few hundred at most, which
 takes milliseconds and misses nothing.
 
-Limits: the search model knows English only. The checks do not find every wrong sentence. The real model answered about
-twenty questions on made-up papers well; its accuracy has not been measured yet.
+Limits: the search model knows English only. The checks do not find every wrong sentence. What they missed
+in the accuracy test is in [the results](../docs/ai-accuracy.md).
 
 ## How well it reads
 
 On two made-up papers (a lab report and a prescription), each as a PDF, a scan, a tilted photo and a sideways photo,
-every letter and number was right. These are clean and typed, so real papers will do worse. A scanned page takes about
-8 seconds on a laptop without a graphics card, or 16 when it has to be turned, and about 600 MB of memory.
+every letter and number was right. A larger test with 24 other papers also measured the details, the summaries and the
+assistant: see [the results](../docs/ai-accuracy.md). All papers are clean and typed, so real ones will do worse. A scanned
+page takes about 8 seconds on a laptop without a graphics card, or 16 when it has to be turned, and about 600 MB of memory.
 
 Handwriting and Urdu have not been tested. Reading can go wrong, so a person must confirm every value.
 
@@ -168,6 +171,8 @@ Handwriting and Urdu have not been tested. Reading can go wrong, so a person mus
 | `app/suggest.py` | The rules that suggest the details |
 | `app/redact.py` | Removes private details before a model sees the text |
 | `app/results.py` | Compares a result with its normal range |
+| `app/doses.py` | Explains doses such as `1+0+1`, and checks what the model says about them |
+| `app/illnesses.py` | Finds illnesses that the model names although the paper does not |
 | `app/summarize.py` | Writes a summary |
 | `app/ask.py` | Finds passages, answers a question and checks the answer |
 | `app/passages.py`, `app/embed.py` | Splits a text, and turns text into numbers for the search |
@@ -175,3 +180,4 @@ Handwriting and Urdu have not been tested. Reading can go wrong, so a person mus
 | `app/checks.py` | Compares sentences of the model with the document |
 | `app/layout.py` | Puts found words back into lines and columns |
 | `tests/samples.py` | Makes the papers for the tests. Never add a real one |
+| `evaluation/` | The accuracy test: papers, questions, right answers and results |

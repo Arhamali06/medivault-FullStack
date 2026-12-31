@@ -56,6 +56,7 @@ def test_removes_private_details_between_the_results():
 Phone: 0300-1234567    CNIC    34201-1234567-1    Pulse    72
 Call +92 300 1234567 or write to someone@example.com
 Patient Name    Ali Raza
+Name    Lina Hassan
 S/O Raza Khan
 Platelet Count    150000    150000 - 410000
 Smart Pathology Laboratory
@@ -92,6 +93,49 @@ WBC    9000    4000 - 11000"""
 def test_recognises_a_table_with_narrow_columns():
     text = medical_text(["Name: Ali Raza\nTest Result Unit Normal Range\nGlucose 98 mg/dL 70 - 100"], [])
     assert text == "Test Result Unit Normal Range\nGlucose 98 mg/dL 70 - 100"
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "TSH    8.4    uIU/mL    0.4 - 4.0",
+        "ALT 87 U/L",
+        "Fasting    118 mg/dL",
+        "HBsAg: Positive",
+        "Dengue IgM    NEGATIVE",
+        "Left Kidney: 9.2 cm, no cysts",
+        "Both kidneys are normal in size",
+        "Blood Group: B",
+        "Rate 82/min    PR 168 ms",
+        "BP 150/95    Pulse 82",
+        "Medicine 1: Metformin 500 mg 1+0+1",
+        "Moxifloxacin eye drops    1 drop 4 times a day",
+        "Dx: Acute tonsillitis",
+        "LFT Results:",
+    ],
+)
+def test_recognises_a_medical_line_without_a_table_heading(line):
+    assert medical_text([f"City Lab\nName: Ali Raza\nMR 55120\n{line}"], []) == line
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["100% correct results since 1990", "Suite 12 Ms Khan", "Wt 11 kg", "Open 5 pm to 9 pm", "Room 4 M"],
+)
+def test_does_not_begin_at_a_letterhead_or_the_patient(line):
+    assert medical_text([f"{line}\nAli Raza\nThank you"], []) == ""
+
+
+def test_keeps_the_story_below_the_patient():
+    paper = """Mother Hospital
+Discharge Card
+Name: Sadia Noor    Age: 27
+Sadia Noor
+Healthy boy born on 2 October 2026.
+Signature
+Lina Hassan"""
+    text = medical_text([paper], [])
+    assert text == "Healthy boy born on 2 October 2026."
 
 
 def test_sends_nothing_when_it_is_not_clear_what_is_medical():
@@ -166,6 +210,16 @@ def test_throws_away_what_does_not_agree_with_the_document(client):
         "Hemoglobin (Hb): 12.5 g/dL, low (normal range 13.0 - 17.0)",
         "Total WBC count is 9000, which is within its range",
     ]
+
+
+def test_does_not_name_an_illness_the_paper_does_not_name(client):
+    paper = table_pdf("Rx\nTab Metformin 500 mg    1+0+1")
+    says("This is a prescription. It is for a patient with diabetes.", (2, "Metformin 500 mg twice a day"))
+    assert ask(client, paper).json()["summary"] == "This is a prescription."
+    says("This is a plan for diabetes.", (2, "Metformin 500 mg twice a day"))
+    answer = ask(client, paper).json()
+    assert answer["summary"] == "The main points of this document are listed below."
+    assert answer["findings"] == ["Metformin 500 mg twice a day"]
 
 
 def test_lets_everything_be_normal_when_it_is(client):

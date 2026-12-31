@@ -1,0 +1,290 @@
+{
+ "cbc-anemia | photo": {
+  "text": "Chenab Diagnostic Laboratory\nMain G.T. Road, Gujrat    Ph: 053-3512345\nPatient Name: Hina Sample    Age/Sex: 29 Y / Female\nLab No: 26-10432    Referred By: Dr. Kamran Sample\nCollected: 03-03-2026 09:10    Reported: 03-03-2026 14:25\nHAEMATOLOGY\nComplete Blood Count\nTest    Result    Reference Range    Unit\nHaemoglobin    9.8    12.0 - 15.5    g/dL\nRBC Count    3.9    3.8 - 4.8    x10^12/L\nMCV    71    80 - 100    fL\nWBC Count    7.2    4.0 - 11.0    x10^9/L\nPlatelets    310    150-400    x10^9/L\nRemarks: Microcytic hypochromic picture. Iron studies advised.\nVerified by: Dr. Sana Sample, Consultant Pathologist",
+  "seconds": 8.5
+ },
+ "lipid | photo": {
+  "text": "NOOR CLINICAL LAB\nLIPID PROFILE\nName    Hina Sample    MR No    88213\nDate    17 Apr 2026    Status    Final\nTest    Result    Normal\nTotal Cholesterol    243 mg/dL    < 200\nTriglycerides    198 mg/dL    < 150\nHDL Cholesterol    38 mg/dL    > 40\nLDL Cholesterol    165 mg/dL    < 130\nFasting sample. Please correlate clinically.",
+  "seconds": 6.8
+ },
+ "hba1c | photo": {
+  "text": "Al-Shifa Pathology Services\nGulberg, Lahore\nPatient: Hina Sample\nRegistered: 09/06/2026 08:15 AM\nPrinted: 11/06/2026 10:02 AM\nReport Date: 10/06/2026\nGLYCATED HAEMOGLOBIN\nHbA1c    6.9%    4.0 - 5.6\nEstimated average glucose    151 mg/dL\nInterpretation: 5.7 - 6.4 prediabetes, 6.5 and above diabetes",
+  "seconds": 6.4
+ },
+ "thyroid | photo": {
+  "text": "Department of Chemical Pathology\nSUTLEJTEACHING HOSPITAL, BAHAWALPUR\nName: Bilal Sample    Sex: Male    Age: 45\nSpecimen: Serum    Received on 22-Jan-2026\nReported on 23-Jan-2026\nTHYROID FUNCTION TEST\nTSH    8.4    uIU/mL    0.4 - 4.0\nFree T4    0.8    ng/dL    0.8 - 1.8\nFree T3    2.6    pg/mL    2.3 - 4.2\nOpinion: Raised TSH. Suggest repeat after 6 weeks.",
+  "seconds": 6.8
+ },
+ "lft-rft | photo": {
+  "text": "Ravi Medical Centre - Laboratory\nReport No 7741    11.02.2026\nMr. Bilal Sample    45 yrs\nLIVER AND RENAL FUNCTION TESTS\nBilirubin Total    0.7 mg/dL    0.2 - 1.2\nALT (SGPT)    64 U/L    up to 41\nAST (SGOT)    38 U/L    up to 40\nUrea    31 mg/dL    15-45\nCreatinine    1.0 mg/dL    0.7 - 1.3\nUric Acid    7.9 mg/dL    3.5 - 7.2\n* End of report ##*",
+  "seconds": 6.8
+ },
+ "blood-group | photo": {
+  "text": "Jhelum Blood Bank\nCertificate of Blood Group\nThis is to certify that the blood sample of Mr. Usman Sample\nwas examined on 5th May 2026.\nBlood Group: B\nRh Factor: Positive\nSignature of technician",
+  "seconds": 6.2
+ },
+ "dengue | photo": {
+  "text": "PUNJAB CARE LABS\nwww.punjabcarelabs.example    UAN 0304-1112223\nPatient    Usman Sample    Gender    M\nSample Date    18-09-2026    Report Date    19-09-2026\nDENGUE SEROLOGY\nDengue NS1 Antigen    POSITIVE\nDengue IgM    NEGATIVE\nDengue IgG    NEGATIVE\nPlatelet Count    96000    /uL    150000 - 400000\nHaematocrit    47    %    40-50",
+  "seconds": 6.7
+ },
+ "glucose-slip | photo": {
+  "text": "Family Health Clinic\nBlood Sugar Slip\nHina Sample    12/07/26\nFasting    118 mg/dL\n2 hours after breakfast    172 mg/dL\nChecked by nurse",
+  "seconds": 5.9
+ },
+ "rx-diabetes | photo": {
+  "text": "Dr. Farah Sample\nMBBS, FCPS (Medicine)\nConsultant Physician\nIndus Medical Complex, Sialkot\nPt: Hina Sample    F/29    Date: 15-06-2026\nRx\n1. Tab Metformin 500 mg    1+0+1    after meals    3 months\n2. Tab Ferrous Sulphate 200 mg    0+1+0    2 months\nLow sugar diet. Walk daily.\nReview after 3 months with HbA1c",
+  "seconds": 6.3
+ },
+ "rx-infection | photo": {
+  "text": "KASHMIR ENT CLINIC\nDr Tariq Sample    PMDC 00000-P\nTimings 5 pm to 9 pm\nName: Hina Sample\nDated: 28 August 2026\nDx: Acute tonsillitis\nCap Amoxicillin 500mg    TDS    7 days\nTab Paracetamol 500mg    SOS for fever\nBetadine gargles    twice daily\nAllergic to: none known\nNext visit 04 September 2026",
+  "seconds": 6.4
+ },
+ "rx-eye | photo": {
+  "text": "Roshni Eye Hospital\nOutdoor Ticket No. 5512\nUsman Sample    M 33\n02/10/2026\nAdvised:\nMoxifloxacin eye drops    1 drop 4 times a day    both eyes\nArtificial tears    1 drop at night\nAvoid dust and screen use",
+  "seconds": 6.0
+ },
+ "rx-heart | photo": {
+  "text": "HEART CARE CENTRE\nProf. Dr. Naveed Sample, Cardiologist\nPatient Bilal Sample    Visit Date 09-Nov-2026\nBP 150/95    Pulse 82    Weight 86 kg\nTab. Losartan 50 mg    once daily\nTab. Rosuvastatin 10 mg    at night\nTab. Aspirin 75 mg    after lunch\nTests advised: Lipid profile, ECG, serum creatinine\nFollow up 09-Dec-2026",
+  "seconds": 6.3
+ },
+ "rx-child | photo": {
+  "text": "Little Stars Children Clinic, Kharian\nBaby Zoya Sample    Age 2 yrs    Wt 11 kg\n20.12.2025\nSyp. Ibuprofen    5 ml    every 8 hours\nSyp. Cetirizine    2.5 ml    at bedtime\nORS    after every loose stool\nDr. Ayesha Sample",
+  "seconds": 6.2
+ },
+ "xray-chest | photo": {
+  "text": "Margalla Imaging & Diagnostics\nPatient: Hina Sample    ID: MX-2291\nExam: X-RAY CHEST PA VIEW\nExam Date: 30 August 2026\nFINDINGS\nHeart size is normal. Both lung fields are clear.\nNo pleural effusion. Bony thorax is intact.\nIMPRESSION\nNormal chest radiograph.\nDr. Saad Sample, Radiologist",
+  "seconds": 6.2
+ },
+ "us-abdomen | photo": {
+  "text": "AL-REHMAN ULTRASOUND CENTRE\nULTRASOUND ABDOMEN AND PELVIS\nName: Hina Sample    Date: 21/05/2026\nLiver: Normal size with mildly increased echogenicity.\nGall bladder: A single calculus of 9 mm is seen. Wall is not thick.\nKidneys: Both normal in size. No stone or hydronephrosis.\nSpleen and pancreas are normal.\nImpression: Gall stone. Fatty liver grade I.",
+  "seconds": 6.2
+ },
+ "mri-spine | photo": {
+  "text": "Capital Scan Centre, Islamabad\nRef No. 3321    DOB:14/02/1981\nPatient: Bilal Sample\nMRI LUMBOSACRAL SPINE\nScan date 6 March 2026    Report date 7 March 2026\nTechnique: Multiplanar T1 and T2 images without contrast.\nL4-L5: Diffuse disc bulge with mild narrowing of both foramina.\nL5-S1: Normal.\nConclusion: Mild degenerative disc disease at L4-L5.",
+  "seconds": 6.4
+ },
+ "urine | photo": {
+  "text": "Chenab Diagnostic Laboratory\nMain G.T. Road, Gujrat\nPatient Name: Usman Sample\nCollected: 01-12-2026    Reported: 01-12-2026\nURINE ROUTINE EXAMINATION\nColour    Pale yellow\nProtein    Trace    Nil\nGlucose    Nil    Nil\nPus cells    12 - 15 /HPF    0-5\nRed cells    2-3/HPF    0-2",
+  "seconds": 5.8
+ },
+ "ecg | photo": {
+  "text": "Sample City Hospital\n12 LEAD ECG REPORT\nBilal Sample, 45 years    Recorded 09-Nov-2026 18:42\nRate 82/min    PR 168 ms    QRS 94 ms    QTc 421 ms\nSinus rhythm. Left axis deviation.\nNo acute ST-T changes.",
+  "seconds": 3.8
+ },
+ "biopsy | photo": {
+  "text": "Sutlej Institute of Pathology\nHistopathology Report\nSpecimen No. H-1190/26\nReceived: 04 February 2026\nReported: 11 February 2026\nSpecimen: Skin lesion, left forearm\nMicroscopy: Benign naevus cells in nests. No atypia or mitosis.\nDiagnosis: Benign intradermal naevus",
+  "seconds": 3.7
+ },
+ "discharge-gall | photo": {
+  "text": "INDUS MEDICAL COMPLEX, SIALKOT\nDepartment of Surgery\nDISCHARGE SUMMARY\nPatient: Hina Sample    MR 55120    Bed 14\nAdmitted: 07-07-2026    Discharged: 10-07-2026\nDiagnosis: Symptomatic gall stones\nProcedure: Laparoscopic cholecystectomy on 08-07-2026\nHospital course: Uneventful recovery. Wound clean.\nMedicines at home:\nTab. Paracetamol 1 g    three times a day    5 days\nCap. Omeprazole 20 mg    before breakfast    14 days\nFollow up in surgical OPD on 17-07-2026",
+  "seconds": 4.2
+ },
+ "discharge-dengue | photo": {
+  "text": "District Headquarters Hospital Gujrat\nMedical Unit II\nDISCHARGE SLIP\nUsman Sample s/o Sample    Ward 3\nD.O.A 19/9/26    D.O.D 24/9/26\nFinal diagnosis: Dengue fever without warning signs\nTreated with fluids and paracetamol.\nPlatelets on discharge 142000\nAdvice: Rest, plenty of fluids, repeat CBC after 3 days",
+  "seconds": 3.7
+ },
+ "discharge-birth | photo": {
+  "text": "Mother & ChildHospital\nDischarge Card\nName: Sadia Sample    Age: 27\nDate of admission: 2 October 2026\nDate of delivery: 2 October 2026\nDate of discharge: 4 October 2026\nNormal vaginal delivery of a healthy boy, 3.2 kg.\nIron and calcium tablets for 3 months.\nVaccination of the baby: BCG and polio given.",
+  "seconds": 3.9
+ },
+ "vaccination | photo": {
+  "text": "Government of Sample Province\nImmunization Card\nChild: Zoya Sample    Born: 11-11-2023\nBCG    12-11-2023\nPentavalent I    25-12-2023\nPentavalent II    24-01-2024\nMeasles I    15-08-2024",
+  "seconds": 3.7
+ },
+ "bill | photo": {
+  "text": "Ravi Medical Centre\nCASH RECEIPT\nReceipt No 90871    Date 11-02-2026\nBilal Sample\nConsultation fee    2000\nLiver function test    1800\nRenal function test    1500\nTotal Rs.    5300\nPaid in cash. Thank you.",
+  "seconds": 3.9
+ },
+ "cbc-anemia | scan": {
+  "text": "Chenab Diagnostic Laboratory\nMain G.T. Road, Gujrat    Ph: 053-3512345\nPatient Name: Hina Sample    Age/Sex: 29 Y / Female\nLab No: 26-10432    Referred By: Dr. Kamran Sample\nCollected: 03-03-2026 09:10    Reported: 03-03-202614:25\nHAEMATOLOGY\nComplete Blood Count\nTest    Result    Reference Range    Unit\nHaemoglobin    9.8    12.0 - 15.5    g/dL\nRBC Count    3.9    3.8 - 4.8    x10^12/L\nMCV    71    80 - 100    fL\nWBC Count    7.2    4.0 - 11.0    x10^9/L\nPlatelets    310    150 - 400    x10^9/L\nRemarks: Microcytic hypochromic picture. Iron studies advised.\nVerified by: Dr. Sana Sample, Consultant Pathologist",
+  "seconds": 3.5
+ },
+ "lipid | scan": {
+  "text": "NOOR CLINICAL LAB\nLIPID PROFILE\nName    Hina Sample    MR No    88213\nDate    17 Apr 2026    Status    Final\nTest    Result    Normal\nTotal Cholesterol    243 mg/dL    < 200\nTriglycerides    198 mg/dL    < 150\nHDL Cholesterol    38 mg/dL    >40\nLDL Cholesterol    165 mg/dL    < 130\nFasting sample. Please correlate clinically.",
+  "seconds": 3.0
+ },
+ "hba1c | scan": {
+  "text": "Al-Shifa Pathology Services\nGulberg, Lahore\nPatient: Hina Sample\nRegistered: 09/06/2026 08:15 AM\nPrinted: 11/06/2026 10:02 AM\nReport Date: 10/06/2026\nGLYCATED HAEMOGLOBIN\nHbA1c    6.9 %    4.0 - 5.6\nEstimated average glucose    151 mg/dL\nInterpretation: 5.7 - 6.4 prediabetes, 6.5 and above diabetes",
+  "seconds": 3.2
+ },
+ "thyroid | scan": {
+  "text": "Department of Chemical Pathology\nSUTLEJ TEACHING HOSPITAL, BAHAWALPUR\nName: Bilal Sample    Sex: Male    Age: 45\nSpecimen: Serum    Received on 22-Jan-2026\nReported on 23-Jan-2026\nTHYROID FUNCTION TEST\nTSH    8.4    uIU/mL    0.4 - 4.0\nFree T4    0.8    ng/dL    0.8 - 1.8\nFree T3    2.6    pg/mL    2.3 - 4.2\nOpinion: Raised TSH. Suggest repeat after 6 weeks.",
+  "seconds": 3.5
+ },
+ "lft-rft | scan": {
+  "text": "Ravi Medical Centre - Laboratory\nReport No 7741    11.02.2026\nMr. Bilal Sample    45 yrs\nLIVER AND RENAL FUNCTION TESTS\nBilirubin Total    0.7 mg/dL    0.2 - 1.2\nALT (SGPT)    64U/L    up to 41\nAST (SGOT)    38 U/L    up to 40\nUrea    31 mg/dL    15-45\nCreatinine    1.0 mg/dL    0.7 - 1.3\nUric Acid    7.9 mg/dL    3.5 -7.2\n*** End of report ***",
+  "seconds": 5.3
+ },
+ "blood-group | scan": {
+  "text": "Jhelum Blood Bank\nCertificate of Blood Group\nThis is to certify that the blood sample of Mr. Usman Sample\nwas examined on 5th May 2026.\nBlood Group: B\nRh Factor: Positive\nSignature of technician",
+  "seconds": 4.9
+ },
+ "dengue | scan": {
+  "text": "PUNJAB CARE LABS\nwww.punjabcarelabs.example    UAN 0304-1112223\nPatient    Usman Sample    Gender    M\nSample Date    18-09-2026    Report Date    19-09-2026\nDENGUE SEROLOGY\nDengue NS1 Antigen    POSITIVE\nDengue IgM    NEGATIVE\nDengue IgG    NEGATIVE\nPlatelet Count    96000    /uL    150000 - 400000\nHaematocrit    47    %    40 - 50",
+  "seconds": 5.2
+ },
+ "glucose-slip | scan": {
+  "text": "Family Health Clinic\nBlood Sugar Slip\nHina Sample    12/07/26\nFasting    118 mg/dL\n2 hours after breakfast    172 mg/dL\nChecked by nurse",
+  "seconds": 4.6
+ },
+ "rx-diabetes | scan": {
+  "text": "Dr. Farah Sample\nMBBS, FCPS (Medicine)\nConsultant Physician\nIndus Medical Complex, Sialkot\nPt: Hina Sample    F/29    Date: 15-06-2026\nRx\n1. Tab Metformin 500 mg    1+0+1    after meals    3 months\n2. Tab Ferrous Sulphate 200 mg    0+1+0    2 months\nLow sugar diet. Walk daily.\nReview after 3 months with HbA1c",
+  "seconds": 5.0
+ },
+ "rx-infection | scan": {
+  "text": "KASHMIR ENT CLINIC\nDr Tariq Sample    PMDC 00000-P\nTimings 5 pm to 9 pm\nName: Hina Sample\nDated: 28August 2026\nDx: Acute tonsillitis\nCap Amoxicillin 500mg    TDS    7 days\nTab Paracetamol 500mg    SOS for fever\nBetadine gargles    twice daily\nAllergic to: none known\nNext visit 04 September 2026",
+  "seconds": 5.1
+ },
+ "rx-eye | scan": {
+  "text": "Roshni Eye Hospital\nOutdoor Ticket No. 5512\nUsman Sample    M    33\n02/10/2026\nAdvised:\nMoxifloxacin eye drops    1 drop 4 times a day    both eyes\nArtificial tears    1 drop at night\nAvoid dust and screen use",
+  "seconds": 4.7
+ },
+ "rx-heart | scan": {
+  "text": "HEART CARE CENTRE\nProf. Dr. Naveed Sample, Cardiologist\nPatient Bilal Sample    Visit Date 09-Nov-2026\nBP 150/95    Pulse 82    Weight 86 kg\nTab. Losartan 50 mg    once daily\nTab. Rosuvastatin 10 mg    at night\nTab. Aspirin 75 mg    after lunch\nTests advised: Lipid profile, ECG, serum creatinine\nFollow up 09-Dec-2026",
+  "seconds": 5.3
+ },
+ "rx-child | scan": {
+  "text": "Little Stars Children Clinic, Kharian\nBaby Zoya Sample    Age 2 yrs    Wt 11 kg\n20.12.2025\nSyp. Ibuprofen    5 ml    every 8 hours\nSyp. Cetirizine    2.5 ml    at bedtime\nORS    after every loose stool\nDr. Ayesha Sample",
+  "seconds": 4.7
+ },
+ "xray-chest | scan": {
+  "text": "Margalla Imaging & Diagnostics\nPatient: Hina Sample    ID: MX-2291\nExam: X-RAY CHEST PA VIEW\nExam Date: 30 August 2026\nFINDINGS\nHeart size is normal. Both lung fields are clear.\nNo pleural effusion. Bony thorax is intact.\nIMPRESSION\nNormal chest radiograph.\nDr. Saad Sample, Radiologist",
+  "seconds": 5.0
+ },
+ "us-abdomen | scan": {
+  "text": "AL-REHMAN ULTRASOUND CENTRE\nULTRASOUND ABDOMEN AND PELVIS\nName: Hina Sample    Date: 21/05/2026\nLiver: Normal size with mildly increased echogenicity.\nGall bladder: A single calculus of 9 mm is seen. Wall is not thick.\nKidneys: Both normal in size. No stone or hydronephrosis.\nSpleen and pancreas are normal.\nImpression: Gall stone. Fatty liver grade I.",
+  "seconds": 5.1
+ },
+ "mri-spine | scan": {
+  "text": "Capital Scan Centre, Islamabad\nRef No. 3321DOB:14/02/1981\nPatient: Bilal Sample\nMRI LUMBOSACRAL SPINE\nScan date 6 March 2026    Report date 7 March 2026\nTechnique: Multiplanar T1 and T2 images without contrast.\nL4-L5: Diffuse disc bulge with mild narrowing of both foramina.\nL5-S1: Normal.\nConclusion: Mild degenerative disc disease at L4-L5.",
+  "seconds": 5.2
+ },
+ "urine | scan": {
+  "text": "Chenab Diagnostic Laboratory\nMain G.T. Road, Gujrat\nPatient Name: Usman Sample\nCollected: 01-12-2026    Reported: 01-12-2026\nURINE ROUTINE EXAMINATION\nColour    Pale yellow\nProtein    Trace    Nil\nGlucose    Nil    Nil\nPus cells    12 - 15 /HPF    0-5\nRed cells    2-3/HPF    0 - 2",
+  "seconds": 4.9
+ },
+ "ecg | scan": {
+  "text": "Sample City Hospital\n12 LEAD ECG REPORT\nBilal Sample, 45years    Recorded 09-Nov-2026 18:42\nRate 82/min    PR 168 ms    QRS 94 ms    QTc 421 ms\nSinus rhythm. Left axis deviation.\nNo acute ST-T changes.",
+  "seconds": 4.9
+ },
+ "biopsy | scan": {
+  "text": "Sutlej Institute of Pathology\nHistopathology Report\nSpecimen No. H-1190/26\nReceived: 04 February 2026\nReported: 11 February 2026\nSpecimen: Skin lesion, left forearm\nMicroscopy: Benign naevus cells in nests. No atypia or mitosis.\nDiagnosis: Benign intradermal naevus",
+  "seconds": 4.8
+ },
+ "discharge-gall | scan": {
+  "text": "INDUS MEDICAL COMPLEX, SIALKOT\nDepartment of Surgery\nDISCHARGE SUMMARY\nPatient: Hina Sample    MR 55120    Bed 14\nAdmitted: 07-07-2026    Discharged: 10-07-2026\nDiagnosis: Symptomatic gall stones\nProcedure: Laparoscopic cholecystectomy on 08-07-2026\nHospital course: Uneventful recovery. Wound clean.\nMedicines at home:\nTab. Paracetamol 1 g    three times a day    5 days\nCap. Omeprazole 20 mg    before breakfast    14 days\nFollow up in surgical OPD on 17-07-2026",
+  "seconds": 5.4
+ },
+ "discharge-dengue | scan": {
+  "text": "District Headquarters Hospital Gujrat\nMedical Unit II\nDISCHARGE SLIP\nUsman Sample s/o Sample    Ward 3\nD.O.A 19/9/26    D.O.D 24/9/26\nFinal diagnosis: Dengue fever without warning signs\nTreated with fluids and paracetamol.\nPlatelets on discharge142000\nAdvice: Rest, plenty of fluids, repeat CBC after 3 days",
+  "seconds": 5.0
+ },
+ "discharge-birth | scan": {
+  "text": "Mother & Child Hospital\nDischarge Card\nName: Sadia SampleAge: 27\nDate of admission: 2 October 2026\nDate of delivery: 2 October 2026\nDate of discharge: 4October 2026\nNormal vaginal delivery of a healthy boy, 3.2 kg.\nIron and calcium tablets for 3 months.\nVaccination of the baby: BCG and polio given.",
+  "seconds": 5.1
+ },
+ "vaccination | scan": {
+  "text": "Government of Sample Province\nImmunization Card\nChild: Zoya Sample    Born:11-11-2023\nBCG    12-11-2023\nPentavalent I    25-12-2023\nPentavalent II    24-01-2024\nMeasles I    15-08-2024",
+  "seconds": 4.8
+ },
+ "bill | scan": {
+  "text": "Ravi Medical Centre\nCASH RECEIPT\nReceipt No 90871    Date 11-02-2026\nBilal Sample\nConsultation fee    2000\nLiver function test    1800\nRenal function test    1500\nTotal Rs.    5300\nPaid in cash. Thank you.",
+  "seconds": 5.1
+ },
+ "cbc-anemia | bad photo": {
+  "text": "Chenab Diagnostic Laboratory\nMain G.T. Road, Gujrat    Ph: 053-3512345\nPatient Name: Hina Sample    Age/Sex: 29 Y / Female\nLab No: 26-10432    Referred By: Dr. Kamran Sample\nCollected: 03-03-2026 09:10 Reported: 03-03-2026 14:25\nHAEMATOLOGY\nComplete Blood Count\nTest    Result Reference Range Unit\nHaemoglobin 9.8    12.0-15.5    g/dL\nRBC Count    3.9    3.8-4.8    ×10^12/L\nMCV    71    80-100    fL\nWBC Count    7.2    4.0-11.0    ×10^9/L\nPlatelets    310    150-400    ×10^9/L\nRemarks: Microcytic hypochromic picture. Iron studies advised.\nVerified by: Dr. Sana Sample, Consultant Pathologist",
+  "seconds": 4.6
+ },
+ "lipid | bad photo": {
+  "text": "NOOR CLINICAL LAB\nLIPID PROFILE\nName Hina Sample MR No 88213\nDate    17 Apr 2026    Status    Final\nTest    Result    Normal\nTotal Cholesterol 243 mg/dL <200\nTriglycerides    198 mg/dL <150\nHDL Cholesterol 38 mg/dL    >40\nLDL Cholesterol    165 mg/dL <130\nFasting sample. Please correlate clinically.",
+  "seconds": 3.7
+ },
+ "hba1c | bad photo": {
+  "text": "Al-Shifa Pathology Services\nGulberg, Lahore\nPatient: Hina Sample\nRegistered: 09/06/2026 08:15 AM\nPrinted: 11/06/2026 10:02 AM\nReport Date: 10/06/2026\nGLYCATED HAEMOGLOBIN\nHbA1c 6.9%4.0-5.6\nEstimated average glucose 151 mg/dL\nInterpretation: 5.7 - 6.4 prediabetes, 6.5 and above diabetes",
+  "seconds": 3.3
+ },
+ "thyroid | bad photo": {
+  "text": "Department of Chemical Pathology\nSUTLEJ TEACHING HOSPITAL, BAHAWALPUR\nName: Bilal Sample Sex: Male Age: 45\nSpecimen: Serum Recelved on 22-Jan-2026\nReported on 23-Jan-2026\nTHYROID FUNCTION TEST\nTSH    8.4 uIU/mL 0.4 - 4.0\nFree T4 0.8 ng/dL    0.8 - 1.8\nFree T3 2.6 pg/mL    2.3 - 4.2\nOpinion: Ralsed TSH. Suggest repeat after 6 weeks.",
+  "seconds": 3.7
+ },
+ "lft-rft | bad photo": {
+  "text": "Ravi Medical Centre - Laboratory\nReport No 7741    11.02.2026\nMr. Bilal Sample 45 yrs\nLIVER AND RENAL FUNCTION TESTS\nBilirubin Total 0.7mg/dL 0.2 -1.2\nALT (SGPT)    64 U/L    up to 41\nAST(SGOT)    38 U/L    up to 40\nUrea    31 mg/dL    15-45\nCreatinine    1.0 mg/dL 0.7-1.3\nUrie Acid    7.9 mg/dL 35-7.2\n*** End of report ***",
+  "seconds": 3.7
+ },
+ "blood-group | bad photo": {
+  "text": "Jhelum Blcod Bank\nCertificate of Blood Group\nThis is to certify that the blood sample of Mr. Usman Sample\nwas examined on 5th May 2026.\nBlood Group: B\nRh Factor: Positive\nSignature of technician",
+  "seconds": 3.3
+ },
+ "dengue | bad photo": {
+  "text": "PUNJAB CARE LABS\nwww.punjabcarelabs.example UAN 0304-1112223\nPatient    Usman Sample Gender    M\nSample Date 18-09-2026    Report Date 19-09-2026\nDENGUE SEROLOGY\nDengue NS1 Antigen POSITIVE\nDengue IgM    NEGATIVE\nDengue IgG    NEGATIVE\nPlatelet Count 96000 /uL 150000-400000\nHaematocrit    47    % 40-50",
+  "seconds": 3.6
+ },
+ "glucose-slip | bad photo": {
+  "text": "Family Health Clinic\nBlood Sugar Slip\nHina Sample    12/07/26\nFasting    118 mg/dL\n2 hours after breakfast 172 mg/dl.\nChecked by murse",
+  "seconds": 3.1
+ },
+ "rx-diabetes | bad photo": {
+  "text": "Dr. Farah Sample\nMBBS, FCPS (Medicine)\nConsultant Physician\nIndus Medical Complex, Sialkot\nPt: Hina Sample F/29 Date: 15-06-2026\nRx\n1. Tab Metformin 500 mg 1+0+1 after meals3 months\n2. Tab Ferrous Suiphate 200 mg 0+1+0 2 months\nLow sugar diet. Walk daily.\nReview after 3 months with HbA1c",
+  "seconds": 3.5
+ },
+ "rx-infection | bad photo": {
+  "text": "KASHMIR ENT CLINIC\nDr Tariq Sample PMDC 00000-P\nTimings 5 pm to 9 pm\nName: Hina Sample\nDated: 28 August 2026\nDx: Acute tonsillitis\nCap Amoxicillin 500mg TDS 7 days\nTab Paracetamol 500mg SOS for fever\nBetadine gargles    twice dally\nAllergic to: none known\nNext visit 04 September 2026",
+  "seconds": 3.5
+ },
+ "rx-eye | bad photo": {
+  "text": "Roshni Eye Hospital\nOutdoor Ticket No. 5512\nUsman Sample M 33\n02/10/2026\nAdvised:\nMoxifloxacin eye drops 1 drop 4 times a dayboth eyes\nArtificial tears 1 drop at night\nAvoid dust and screen use",
+  "seconds": 3.3
+ },
+ "rx-heart | bad photo": {
+  "text": "HEART CARE CENTRE\nProf. Dr. Naveed Sample, Cardiologist\nPatient Bilal Sample Visit Date 09-Nov-2026\nBP 150/95 Pulse 82 Weight 86 kg\nTab. Losartan 50 mg    once daily\nTab. Rosuvastatin 10 mg at night\nTab. Aspirin 75 mg    after lunch\nTests advised: Lipid profile, ECG, serum creatinine\nFollow up 09-Dec-2026",
+  "seconds": 3.7
+ },
+ "rx-child | bad photo": {
+  "text": "Little Stars Children Clinic, Kharian\nBaby Zoya Sample Age 2 yrs Wt 11 kg\n20.12.2025\nSyp. Ibuprofen 5 ml    every 8 hours\nSyp. Cetirizine 2.5 ml at bedtime\nORSafter every loose stool\nDr. Ayesha Sample",
+  "seconds": 3.4
+ },
+ "xray-chest | bad photo": {
+  "text": "Margalla Imaging & Diagnostics\nPatient: Hina Sample ID: MX-2291\nExam: X-RAY CHEST PA VIEW\nExam Date: 30 Angust 2026\nFINDINGS\nHeart size is normal. Both lung fields are clear.\nNo pleural effusion. Bony thorax is intact.\nIMPRESSION\nNormal chest radiograph.\nDr. Saad Sample, Radiologist",
+  "seconds": 3.3
+ },
+ "us-abdomen | bad photo": {
+  "text": "AL-REHMAN ULTRASOUND CENTRE\nULTRASOUND ABDOMEN AND PELVIS\nName: Hina Sample Date: 21/05/2026\nLiver: Normal size with mildly increased echogenicity.\nGall bladder: A single calculus of 9 mm is seen. Wall is not thick.\nKidneys: Both normal in size. No stone or hydronephrosis.\nSpleen and pancreas are normal.\nImpression: Gall stone. Fatty liver grade I.",
+  "seconds": 3.4
+ },
+ "mri-spine | bad photo": {
+  "text": "Capital Scan Centre, Islamabad\nRef No. 3321DOB: 14/02/1981\nPatient: Bilal Sample\nMRI LUMBOSACRAL SPINE\nScan date 6 March 2026 Report date 7 March 2026\nTechnique: Multiplanar T1 and T2 Images without contrast.\nL4-L5: Diffuse disc bulge with mild narrowing of both foramina.\nLS-S1: Normal.\nConcluslon: Mild degenerative disc disease at L4-L5.",
+  "seconds": 3.4
+ },
+ "urine | bad photo": {
+  "text": "Chenab Diagnostic Laboratory\nMain G.T. Road, Gujrat\nPatient Name: Usman Sample\nCollected: 01-12-2026 Reported: 01-12-2026\nURINE ROUTINE EXAMINATION\nColour Pale yellow\nProtein    Trace    Nil\nGlucose    Nil    Nil\nPus cells 12-15/HPF 0-5\nRed cells 2-3/HPF    0-2",
+  "seconds": 4.1
+ },
+ "ecg | bad photo": {
+  "text": "Sample City Hospital\n12 LEAD ECG REPORT\nBilal Sample, 45 years Recorded 09-Nov-2026 18:42\nRate 82/minPR 168 ms QRS 94 msQTc 421 ms\nSinus rhythm. Left axis deviation.\nNo acute ST-T changes.",
+  "seconds": 3.3
+ },
+ "biopsy | bad photo": {
+  "text": "Sutlej Institute of Pathology\nHistopathology Report\nSpecimen No. H-1190/26\nReceived: 04 February 2026\nReported: 11 February 2026\nSpecimen: Skin lesion, left forearm\nMicroscopy: Benign naevus cells in nests. No atypia or mitosis.\nDiagnosis: Benign intradermal naevus",
+  "seconds": 3.3
+ },
+ "discharge-gall | bad photo": {
+  "text": "INDUS MEDICAL COMPLEX, SIALKOT\nDepartment of Surgery\nDISCHARGE SUMMARY\nPatient: Hina Sample MR 55120 Bed 14\nAdmitted: 07-07-2026 Discharged: 10-07-2026\nDiagnosis: Symptomatic gall stones\nProcedure: Laparoscopic cholecystectomy on 08-07-2026\nHospital course: Uneventful recovery. Wound clean.\nMedicines at home:\nTab. Paracetamol 1 g    three times a day 5 days\nCap. Omeprazole 20 mg before breakfast    14 days\nFollow up in surgical OPD on 17-07-2026",
+  "seconds": 3.6
+ },
+ "discharge-dengue | bad photo": {
+  "text": "District Headquarters Hospital Gujrat\nMedical Unit II\nDISCHARGE SLIP\nUsman Sample s/o Sample Ward 3\nD.O.A 19/9/26    D.O.D 24/9/26\nFinal diagnosis: Dengue fever without warning signs\nTreated with fluids and paracetamol.\nPlatelets on discharge 142000\nAdvice: Rest, plenty of fluids, repeat CBC after 3 days",
+  "seconds": 3.4
+ },
+ "discharge-birth | bad photo": {
+  "text": "Mother & Child Hospital\nDischarge Card\nName: Sadia Sample Age: 27\nDate of admission: 2 October 2026\nDate of delivery: 2 October 2026\nDate of discharge: 4 October 2026\nNormal vaginal delivery of a healthy boy, 3.2 kg.\nIron and calclum tablets for 3 months.\nVaccination of the baby: BCG and polio given.",
+  "seconds": 4.2
+ },
+ "vaccination | bad photo": {
+  "text": "Government of Sample Province\nImmunization Card\nChild: Zoya Sample Born: 11-11-2023\nBCG    12-11-2023\nPentavalent I    25-12-2023\nPentavalent II    24-01-2024\nMeasles I    15-08-2024",
+  "seconds": 3.3
+ },
+ "bill | bad photo": {
+  "text": "Ravi Medical Centre\nCASH RECEIPT\nReceipt No 90871 Date 11-02-2026\nBilal Sample\nConsultation fee    2000\nLiver function test    1800\nRenal function test    1500\nTotal Rs.    5300\nPaid in cash. Thank you.",
+  "seconds": 3.5
+ }
+}
