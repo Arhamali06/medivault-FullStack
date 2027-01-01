@@ -18,7 +18,7 @@
     --chart-gray: #93aaa5;
   }
   /* The text levels on the banners are lighter, so they stay readable. */
-  :root[data-theme='dark'] :is(.hero, .sh, .page-settings .sb2) {
+  :root[data-theme='dark'] .hero {
     --text2: #d3e6e1;
     --mute: #bdd3cd;
   }
@@ -43,14 +43,6 @@
   }
   :root[data-theme='dark'] img[src*='calendar-clock'] {
     content: url(../assets/dark/calendar.svg);
-  }
-  :root[data-theme='dark'] .page-settings .ap2 .im {
-    content: url(../assets/dark/patient-laptop.png);
-    top: 44px;
-    right: 14px;
-    width: 172px;
-    height: 124px;
-    object-fit: contain;
   }
   :root[data-theme='dark'] .role__art img[src*='records-clipboard'] {
     content: url(../assets/dark/clipboard.png);

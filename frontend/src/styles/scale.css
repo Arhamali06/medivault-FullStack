@@ -17,7 +17,7 @@
 }
 /* The smallest texts stay readable at this size. */
 @media screen and (min-width: 1101px) {
-  .app :is(.week-plan, .history-list, .d-verify, .a-notices, .a-slices) small {
+  .app :is(.week-plan, .d-verify, .a-notices, .a-slices) small {
     font-size: 12.5px;
   }
   .app :is(.d-badge, .a-new) {

@@ -3,7 +3,7 @@ import type { Role } from '../types/auth';
 
 /** What differs between the dashboards: the menu items and the number cards. */
 const SHAPE: Record<Role, { menu: number; cards: number }> = {
-  patient: { menu: 7, cards: 4 },
+  patient: { menu: 7, cards: 3 },
   doctor: { menu: 5, cards: 4 },
   admin: { menu: 8, cards: 6 },
 };
@@ -63,7 +63,7 @@ export function DashboardSkeleton({ role }: { role: Role }) {
           <i className="sk sk-bell" />
           <i className="sk sk-user" />
         </div>
-        <div className="sk sk-hero" />
+        <div className="sk sk-hero" data-role={role} />
         <div className="sk-cards" data-count={cards}>
           {times(cards).map((index) => (
             <div className="card sk-card sk-stat" key={index}>

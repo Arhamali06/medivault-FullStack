@@ -146,9 +146,6 @@
 .dropdown-modal .dropdown-trigger {
   min-height: 42px;
 }
-.dropdown-booking {
-  height: 100%;
-}
 
 @keyframes dropdown-open {
   from {

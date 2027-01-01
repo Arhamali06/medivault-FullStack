@@ -1,0 +1,549 @@
+/*
+ * Parts shared by the pages of the patient: entrances, colors, buttons, chips, the card with the
+ * search fields and the records as sheets of paper. What belongs to one page is beside that page.
+ */
+:root {
+  --ease: cubic-bezier(0.2, 0.8, 0.25, 1);
+  --spring: cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes page-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* Comes in while the page is scrolled, where the browser can do that. */
+@supports (animation-timeline: view()) {
+  .page-reveal {
+    animation: page-in linear backwards;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
+/* One color for each type of record and entry, used by the marks, the sheets and the list. */
+:where([data-kind], .pin, .sheet, .home-list a) {
+  --kind: var(--mint);
+  --kind-ink: var(--pri);
+}
+[data-kind='Blood Tests'] {
+  --kind: var(--er);
+  --kind-ink: var(--ert);
+}
+:is([data-kind='Prescriptions'], [data-kind='current-medication']) {
+  --kind: var(--vio);
+  --kind-ink: var(--viot);
+}
+[data-kind='Reports'] {
+  --kind: var(--info);
+  --kind-ink: var(--infot);
+}
+:is([data-kind='Discharge Summaries'], [data-kind='allergy']) {
+  --kind: var(--wa);
+  --kind-ink: var(--wat);
+}
+
+/* ---- Headings, buttons and notes ---- */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-bottom: 16px;
+}
+.page-head h2 {
+  font-size: 20px;
+  letter-spacing: -0.015em;
+}
+.page-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pri);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.page-link .i {
+  width: 15px;
+  height: 15px;
+  transition: transform 0.25s var(--ease);
+}
+.page-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.page-link:hover .i {
+  transform: translateX(4px);
+}
+.page-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1.5px solid var(--mint-line2);
+  border-radius: 23px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 0.25s var(--ease),
+    background 0.2s,
+    border-color 0.2s;
+}
+.page-btn.is-main {
+  border-color: var(--fill);
+  background: var(--fill);
+  color: #fff;
+}
+.page-btn.danger {
+  border-color: var(--er-line);
+  color: var(--ert);
+}
+.page-btn.small {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.page-btn:hover:not(:disabled) {
+  border-color: var(--teal);
+  transform: translateY(-2px);
+}
+.page-btn.danger:hover:not(:disabled) {
+  border-color: var(--ert);
+  background: var(--er-soft);
+}
+.page-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.page-btn:disabled {
+  opacity: 0.5;
+}
+.page-btn .i {
+  width: 18px;
+  height: 18px;
+}
+.page-empty {
+  padding: 46px 20px;
+  border: 2px dashed var(--mint-line2);
+  border-radius: 22px;
+  color: var(--mute);
+  font-size: 16px;
+  text-align: center;
+  animation: page-in 0.4s var(--ease);
+}
+.page-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.page-note .i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--teal);
+}
+.page-note a {
+  color: var(--pri);
+  font-weight: 600;
+}
+
+/* ---- Chips ---- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chips button {
+  position: relative;
+  min-height: 38px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 19px;
+  background: none;
+  color: var(--text2);
+  font-size: 14.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.25s var(--ease);
+}
+.chips button:hover {
+  background: var(--mint);
+}
+.chips button:active {
+  transform: scale(0.95);
+}
+.chips button[aria-pressed='true'] {
+  background: var(--fill);
+  color: #fff;
+}
+.chips span {
+  margin-left: 3px;
+  opacity: 0.75;
+}
+.chips .is-waiting::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+/* ---- Card with the search fields ---- */
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 16px;
+  animation: page-in 0.5s var(--ease) backwards;
+}
+.tool {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line2);
+  border-radius: 23px;
+  background: var(--card);
+  color: var(--mute);
+  font-size: 15px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.tool:hover {
+  border-color: var(--mint-line2);
+}
+.tool:focus-within {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 16%, transparent);
+}
+.tool > .i {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  color: var(--teal);
+}
+.tool input {
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+.tool-search {
+  flex: 1 1 260px;
+}
+.tool-search input {
+  width: 100%;
+  height: 42px;
+}
+.tool .dropdown-trigger {
+  color: var(--ink);
+}
+.tools .form-error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* ---- Records as sheets of paper ---- */
+.sheets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sheets li {
+  min-width: 0;
+  animation: page-in 0.5s var(--ease) backwards;
+  animation-delay: calc(var(--n) * 0.06s);
+}
+.sheet {
+  --fold: 30px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  height: 100%;
+  min-height: 214px;
+  padding: 18px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  isolation: isolate;
+  filter: drop-shadow(0 1px 1px rgba(16, 60, 52, 0.08))
+    drop-shadow(0 8px 12px rgba(16, 80, 68, 0.07));
+  transition: transform 0.35s var(--ease);
+}
+/* The paper without its corner, and the corner folded over. */
+.sheet::before,
+.sheet::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+}
+.sheet::before {
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card);
+  clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+}
+.sheet::after {
+  top: 0;
+  right: 0;
+  width: var(--fold);
+  height: var(--fold);
+  border-bottom-left-radius: 9px;
+  background: var(--kind);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+.sheet:is(:hover, :focus-visible) {
+  transform: translateY(-6px) rotate(-0.6deg);
+}
+.sheet:active {
+  transform: scale(0.98);
+}
+.sheet-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.sheet-top .i {
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+  border-radius: 12px;
+  background: var(--kind);
+  color: var(--kind-ink);
+}
+.sheet-open,
+.sheet-add b {
+  font-size: 16px;
+  line-height: 1.35;
+}
+.sheet small {
+  color: var(--mute);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.sheet p {
+  display: -webkit-box;
+  margin-top: 10px;
+  overflow: hidden;
+  color: var(--text2);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.sheet .pill {
+  width: auto;
+  margin-top: 12px;
+}
+.sheet-add {
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 2px dashed var(--mint-line2);
+  filter: none;
+  text-align: center;
+}
+.sheet-add::before,
+.sheet-add::after {
+  display: none;
+}
+.sheet-add .i {
+  width: 46px;
+  height: 46px;
+  margin-bottom: 8px;
+  padding: 12px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: #fff;
+  transition: transform 0.35s var(--ease);
+}
+.sheet-add:hover .i {
+  transform: rotate(90deg);
+}
+
+/* The title opens the record, and its area covers the whole sheet. */
+.sheet-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.sheet-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+}
+.sheet-open:focus-visible {
+  outline: 0;
+}
+.sheet-open:focus-visible::after {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+.sheet-actions {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.sheet-actions button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-left: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--mute);
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.sheet-actions button:hover {
+  background: var(--mint);
+  color: var(--pri);
+}
+.sheet-actions .is-danger {
+  margin-left: auto;
+}
+.sheet-actions .is-danger:hover {
+  background: var(--er);
+  color: var(--ert);
+}
+.sheet-actions .i {
+  width: 19px;
+  height: 19px;
+}
+/* Lines that are being written while the AI works on the summary. */
+.sheet-writing {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-top: 14px;
+}
+.sheet-writing i {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--mint-strong);
+  transform-origin: left;
+  animation: write 2.2s ease-in-out infinite;
+}
+.sheet-writing i + i {
+  width: 65%;
+  animation-delay: 0.35s;
+}
+@keyframes write {
+  from {
+    transform: scaleX(0);
+  }
+  60%,
+  100% {
+    transform: none;
+  }
+}
+
+/* ---- Smaller screens ---- */
+@media (max-width: 1180px) {
+  .sheets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .tools {
+    gap: 10px;
+    padding: 12px;
+  }
+  .tool {
+    flex: 1 1 calc(50% - 5px);
+    padding: 0 13px;
+  }
+  .tool-search,
+  .tools .page-btn {
+    flex: 1 1 100%;
+  }
+  .tool input[type='date'] {
+    flex: 1;
+    width: 0;
+  }
+  .chips {
+    flex-wrap: nowrap;
+    width: calc(100% + 24px);
+    margin: 0 -12px;
+    padding: 0 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .page-head .chips {
+    order: 1;
+  }
+  .chips button {
+    flex: none;
+    min-height: 42px;
+  }
+  .sheets {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .sheet {
+    min-height: 0;
+  }
+  .sheet-add {
+    min-height: 160px;
+  }
+}

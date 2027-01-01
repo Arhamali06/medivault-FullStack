@@ -1,29 +1,38 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Icon } from '../../../components/patient/icons/Icon';
+import { Chips } from '../../../components/patient/ui/Chips';
 import { useApp } from '../../../context/AppStore';
 import type { SharedAccess } from '../../../types/patient';
 import {
   MEDICAL_HISTORY,
-  describeShared,
   isShareActive,
   isShareExpired,
   requestStatusOf,
 } from '../../../utils/careStatus';
-import { showDay } from '../../../utils/dates';
 import { doctorPhoto } from '../../../utils/doctorPhoto';
-import { RequestList } from './RequestList';
+import { getInitials } from '../../../utils/initials';
+import { RequestCard } from './RequestCard';
+import { ShareCard } from './ShareCard';
+import './SharedRecordsPage.css';
 
 type ShareTab = 'Active' | 'Revoked' | 'Expired';
-const TAB_ICONS = { Active: 'share', Requests: 'bellp', Revoked: 'x', Expired: 'clock' } as const;
+type Tab = ShareTab | 'Requests';
 
 const tabOf = (share: SharedAccess): ShareTab =>
   share.status === 'Revoked' ? 'Revoked' : isShareExpired(share) ? 'Expired' : 'Active';
 
+const EMPTY: Record<Tab, string> = {
+  Active: 'No doctor can see your records right now.',
+  Requests: 'No doctor has asked you for records.',
+  Revoked: 'You have not ended any access.',
+  Expired: 'No access has run out.',
+};
+const FACES = 4;
+
 export default function SharedRecordsPage() {
-  const { shares, requests, appointments, records, doctors, openModal, revokeShare, notify } =
-    useApp();
-  const [tab, setTab] = useState<ShareTab | 'Requests'>('Active');
+  const { shares, requests, appointments, doctors, profile, openModal } = useApp();
+  const [tab, setTab] = useState<Tab>('Active');
   const [detailsId, setDetailsId] = useState<string | null>(null);
   const [params, setParams] = useSearchParams();
   const requestedId = params.get('share');
@@ -47,233 +56,101 @@ export default function SharedRecordsPage() {
     setParams({}, { replace: true });
   }, [toRequests, setParams]);
 
-  const waiting = requests.filter(
-    (request) => requestStatusOf(request, appointments) === 'Pending',
-  ).length;
+  const isWaiting = (request: (typeof requests)[number]) =>
+    requestStatusOf(request, appointments) === 'Pending';
+  const waiting = requests.filter(isWaiting).length;
+  const sortedRequests = [...requests].sort((a, b) => Number(isWaiting(b)) - Number(isWaiting(a)));
   const current = shares.filter((share) => tabOf(share) === tab);
-  const activeShares = shares.filter(isShareActive);
-  const activeCount = activeShares.length;
-  const expiredCount = shares.filter(isShareExpired).length;
-  const totalRecordsShared = new Set(
-    activeShares.flatMap((share) => share.recordIds).filter((id) => id !== MEDICAL_HISTORY),
+  const active = shares.filter(isShareActive);
+  const readers = [...new Set(active.map(({ doctorId }) => doctorId))];
+  const sharedRecords = new Set(
+    active.flatMap((share) => share.recordIds).filter((id) => id !== MEDICAL_HISTORY),
   ).size;
+  const count = (name: ShareTab) => shares.filter((share) => tabOf(share) === name).length;
 
   return (
     <>
-      <section className="sh">
-        <svg width="64" height="70" viewBox="0 0 64 70" aria-hidden="true">
-          <path
-            d="M32 3l26 9v22c0 17-11 28-26 33C17 62 6 51 6 34V12z"
-            fill="#1f9e86"
-            stroke="#0f5a4b"
-            strokeWidth="3"
-          />
-          <path d="M32 22v24M20 34h24" stroke="#fff" strokeWidth="7" strokeLinecap="round" />
-        </svg>
+      <section className="card gate">
         <div>
-          <b>You control who can access your medical records</b>
+          <h2>
+            {readers.length
+              ? `${readers.length} ${readers.length === 1 ? 'doctor' : 'doctors'} can see your records`
+              : 'Only you can see your records'}
+          </h2>
           <p>
-            A doctor can open only the records and medical history you select, and only until you
-            revoke access or it expires.
+            {readers.length > 0 &&
+              sharedRecords > 0 &&
+              `${sharedRecords} ${sharedRecords === 1 ? 'record is' : 'records are'} shared. `}
+            A doctor can open only what you choose, and only until you revoke the access or it
+            expires. The server checks this every time a record is opened.
           </p>
+          <button
+            type="button"
+            className="page-btn is-main"
+            onClick={() => openModal({ kind: 'share' })}
+          >
+            <Icon name="share" /> Share records
+          </button>
         </div>
-        <button className="btn" onClick={() => openModal({ kind: 'share' })}>
-          Share Records <Icon name="arr" />
-        </button>
-      </section>
-      <section className="g5">
-        <div>
-          <div className="tbar">
-            {(
-              [
-                ['Active', activeCount],
-                ['Requests', waiting],
-                ['Revoked', shares.filter((share) => share.status === 'Revoked').length],
-                ['Expired', expiredCount],
-              ] as [ShareTab | 'Requests', number][]
-            ).map(([name, count]) => (
-              <button
-                key={name}
-                className={tab === name ? 'tp on' : 'tp'}
-                onClick={() => setTab(name)}
-              >
-                <Icon name={TAB_ICONS[name]} />
-                {name} ({count})
-              </button>
+        {/* You on the left, the doctors on the right, and the connection between them. */}
+        <div className={readers.length ? 'gate-link' : 'gate-link is-closed'} aria-hidden="true">
+          <span className="gate-you">{getInitials(profile.fullName)}</span>
+          <svg viewBox="0 0 220 60" preserveAspectRatio="none">
+            <path d="M0 30h220" />
+            {readers.length > 0 && <path className="gate-pulse" d="M0 30h220" pathLength="100" />}
+          </svg>
+          <span className="gate-lock">
+            <Icon name={readers.length ? 'shk' : 'lock'} />
+          </span>
+          <span className="gate-faces">
+            {readers.slice(0, FACES).map((id) => (
+              <img key={id} src={doctorPhoto(doctors.find((doctor) => doctor.id === id))} alt="" />
             ))}
-          </div>
-          {tab === 'Requests' ? (
-            <RequestList />
-          ) : (
-            <div className="card shared-list">
-              {current.map((share) => {
-                const doctor = doctors.find((item) => item.id === share.doctorId);
-                const isExpired = isShareExpired(share);
-                return (
-                  <article className="shr" key={share.id}>
-                    <div className="pa">
-                      <img src={doctorPhoto(doctor)} alt="" />
-                    </div>
-                    <div>
-                      <div className="nm">{share.doctorName}</div>
-                      <div className="sb">
-                        {share.specialty} • {share.hospital}
-                      </div>
-                      <div className="mt">
-                        <span>
-                          <Icon name="folder" /> {describeShared(share.recordIds)}
-                        </span>
-                        <span>
-                          <Icon name="cal" /> Shared {showDay(share.createdAt)}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="stc">
-                      <span
-                        className={`sp4 ${share.status === 'Revoked' ? 'ex' : isExpired ? 'wa' : 'ok'}`}
-                      >
-                        {share.status === 'Revoked' ? 'Revoked' : isExpired ? 'Expired' : 'Active'}
-                      </span>
-                      <small>
-                        {share.permission} · Expires {showDay(share.expiresAt)}
-                      </small>
-                    </div>
-                    <div className="share-actions">
-                      <button
-                        className="vac action-button"
-                        onClick={() => setDetailsId(detailsId === share.id ? null : share.id)}
-                      >
-                        <Icon name="eye" />
-                        {detailsId === share.id ? 'Hide' : 'View Access'}
-                      </button>
-                      {share.status === 'Active' && !isExpired && (
-                        <button
-                          className="vac action-button danger-text"
-                          onClick={() =>
-                            openModal({
-                              kind: 'confirm',
-                              title: 'Revoke record access?',
-                              message: `${share.doctorName} will no longer be able to view, download or summarize what you shared.`,
-                              confirmLabel: 'Revoke access',
-                              danger: true,
-                              onConfirm: async () => {
-                                notify((await revokeShare(share.id)) ?? 'Access revoked.');
-                              },
-                            })
-                          }
-                        >
-                          <Icon name="x" /> Revoke
-                        </button>
-                      )}
-                    </div>
-                    {detailsId === share.id && (
-                      <div className="share-detail">
-                        <b>Shared with this doctor</b>
-                        {share.recordIds.map((id) => (
-                          <span key={id} className="share-record">
-                            {id === MEDICAL_HISTORY
-                              ? 'Medical history (diagnoses, allergies, medications)'
-                              : (records.find((record) => record.id === id)?.title ??
-                                'Removed record')}
-                            {isShareActive(share) && share.recordIds.length > 1 && (
-                              <button
-                                type="button"
-                                className="text-button danger-text"
-                                onClick={async () => {
-                                  notify(
-                                    (await revokeShare(share.id, id)) ??
-                                      `${share.doctorName} can no longer open this.`,
-                                  );
-                                }}
-                              >
-                                Stop sharing
-                              </button>
-                            )}
-                          </span>
-                        ))}
-                        <span>Permission: {share.permission}</span>
-                        <span>
-                          Access status:{' '}
-                          {share.status === 'Revoked'
-                            ? 'Revoked'
-                            : isExpired
-                              ? 'Expired'
-                              : 'Active'}
-                        </span>
-                      </div>
-                    )}
-                  </article>
-                );
-              })}
-              {!current.length && <p className="empty">No {tab.toLowerCase()} record shares.</p>}
-            </div>
-          )}
-        </div>
-        <div>
-          <div className="card as">
-            <div className="h">
-              <Icon name="clock" />
-              <h3>Access Summary</h3>
-            </div>
-            <div className="t4">
-              <div>
-                <b>
-                  <Icon name="share" style={{ color: '#1f9e86' }} />
-                  {activeCount}
-                </b>
-                <small>Active Shares</small>
-              </div>
-              <div>
-                <b>
-                  <Icon name="clock" style={{ color: 'var(--chart-orange, #e9a21c)' }} />
-                  {waiting}
-                </b>
-                <small>Pending Requests</small>
-              </div>
-              <div>
-                <b>
-                  <Icon name="clock" style={{ color: 'var(--chart-gray, #6b7f7b)' }} />
-                  {expiredCount}
-                </b>
-                <small>Expired Shares</small>
-              </div>
-              <div>
-                <b>
-                  <Icon name="folder" style={{ color: '#1f9e86' }} />
-                  {totalRecordsShared}
-                </b>
-                <small>Unique Records Shared</small>
-              </div>
-            </div>
-          </div>
-          <div className="pv">
-            <Icon name="lock" />
-            <div>
-              <b>Privacy note</b>
-              <small>
-                The server checks your permission every time a doctor opens a record. When you revoke
-                it, access ends at once.
-              </small>
-            </div>
-          </div>
-          <div className="card qa2">
-            <div className="h">
-              <Icon name="bolt" />
-              <h3 style={{ fontSize: '18px' }}>Quick Actions</h3>
-            </div>
-            <div className="g">
-              <button onClick={() => openModal({ kind: 'share' })}>
-                <Icon name="up" />
-                Share New Records
-              </button>
-              <button className="dk" onClick={() => setTab('Active')}>
-                <Icon name="users" />
-                Manage Active Access
-              </button>
-            </div>
-          </div>
+            {readers.length > FACES && <span>+{readers.length - FACES}</span>}
+            {!readers.length && (
+              <span>
+                <Icon name="steth" />
+              </span>
+            )}
+          </span>
         </div>
       </section>
+
+      <div className="page-head">
+        <Chips<Tab>
+          label="Kind of access"
+          value={tab}
+          options={[
+            { value: 'Active', count: count('Active') },
+            { value: 'Requests', count: waiting, waiting: waiting > 0 },
+            { value: 'Revoked', count: count('Revoked') },
+            { value: 'Expired', count: count('Expired') },
+          ]}
+          onChange={setTab}
+        />
+      </div>
+
+      {(tab === 'Requests' ? sortedRequests : current).length ? (
+        <ul className="access-grid" key={tab}>
+          {tab === 'Requests'
+            ? sortedRequests.map((request, index) => (
+                <RequestCard key={request.id} request={request} index={index} />
+              ))
+            : current.map((share, index) => (
+                <ShareCard
+                  key={share.id}
+                  share={share}
+                  index={index}
+                  open={detailsId === share.id}
+                  onToggle={() => setDetailsId(detailsId === share.id ? null : share.id)}
+                />
+              ))}
+        </ul>
+      ) : (
+        <p className="page-empty" key={tab}>
+          {EMPTY[tab]}
+        </p>
+      )}
     </>
   );
 }

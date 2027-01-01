@@ -137,7 +137,7 @@
   }
 
   /* ---- Banners: picture on the right, text beside it, controls below ---- */
-  .app :is(.hero, .sh, .sb2) {
+  .app .hero {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
@@ -160,19 +160,18 @@
     width: 36px;
     height: 36px;
   }
-  .app :is(.hero, .sh, .sb2) :is(h1, h2),
-  .app :is(.fd, .up, .sh) b {
+  .app .hero :is(h1, h2),
+  .app .up b {
     font-size: 18px;
     line-height: 1.25;
     text-wrap: balance;
   }
-  .app :is(.hero, .sh, .sb2) p {
+  .app .hero p {
     margin-top: 4px;
     font-size: 13px;
     line-height: 1.4;
   }
-  .app :is(.up, .sh) .btn,
-  .app .sb2 .eb,
+  .app .up .btn,
   .app .d-edit {
     grid-column: 1 / -1;
     justify-content: center;
@@ -181,27 +180,9 @@
     margin: 0 -90px 0 0;
     font-size: 14px;
   }
-  .app .fd .ci,
   .app .up img {
     width: 58px;
     height: auto;
-  }
-  .app .sh > svg {
-    width: 52px;
-    height: 57px;
-  }
-  .app.page-settings .sb2 .me,
-  .app.page-settings .sb2 .me-initials {
-    width: 78px;
-    height: 78px;
-  }
-  .app.page-settings .sb2 .me-initials {
-    font-size: 26px;
-  }
-  .app.page-settings .sb2 .pid {
-    margin-right: -20px;
-    font-size: 13.5px;
-    overflow-wrap: anywhere;
   }
   .app .d-hero-photo .d-ava {
     width: 78px !important;
@@ -377,15 +358,6 @@
     font-size: 12.5px;
     white-space: nowrap;
   }
-
-  .app .records-list .tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .app .records-list .tabs > * {
-    flex: none;
-  }
   .app input {
     text-overflow: ellipsis;
   }
@@ -415,76 +387,8 @@
     font-size: 12.5px;
     white-space: nowrap;
   }
-  .app .rr > :is(.pill, .dt) {
-    grid-area: 2 / 2;
-  }
-  .app .rr > .dt {
-    justify-self: end;
-  }
-  .app .rr > .record-actions {
-    grid-row: 3;
-  }
-  .app .sec {
-    height: auto;
-    min-height: 72px;
-    padding: 14px 16px;
-    gap: 12px;
-  }
-  .app .sec > * {
-    flex-shrink: 0;
-  }
-  .app .sec > div:not(.c) {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .app .doctor-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .app .doctor-filters > .fi {
-    min-width: 0;
-    padding: 0 12px;
-  }
-  .app .doctor-filters > :is(:first-child, .text-button) {
-    grid-column: 1 / -1;
-  }
-  .app .tbar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .app .tbar .tp {
-    font-size: 13px;
-  }
   /* A booked appointment: the photo stands beside the doctor's name. */
-  .app .ac {
-    grid-template-columns: 68px minmax(0, 1fr);
-    gap: 12px;
-    padding: 10px;
-  }
-  .app .ac > :is(.dtile, .rt, .share-detail) {
-    grid-column: 1 / -1;
-  }
-  .app .ac .pa,
-  .app .ac .pa img,
-  .app .shr .pa,
-  .app .shr .pa img {
-    width: 68px;
-    height: 68px;
-  }
-  .app .shr {
-    grid-template-columns: 68px minmax(0, 1fr);
-  }
-  .app .shr .share-actions {
-    flex-direction: row;
-  }
-  .app .shr .share-actions .action-button {
-    flex: 1 1 0;
-    width: auto;
-  }
   .app .medical-disclaimer {
-    margin-top: 12px;
-  }
-  .app.page-settings .sv {
     margin-top: 12px;
   }
 
@@ -525,15 +429,13 @@
   }
 
   /* ---- Quick actions: four small tiles in one row ---- */
-  .app :is(.d-quick, .a-quick, .qg, .tg2),
-  .app .d-set-foot .d-tiles,
-  .app.page-settings .qb {
+  .app :is(.d-quick, .a-quick),
+  .app .d-set-foot .d-tiles {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 7px;
   }
-  .app :is(.d-quick, .a-quick, .qg, .tg2, .qa2 .g) button,
-  .app .d-set-foot .d-tiles button,
-  .app.page-settings .qb button {
+  .app :is(.d-quick, .a-quick) button,
+  .app .d-set-foot .d-tiles button {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -551,33 +453,20 @@
     line-height: 1.3;
     text-align: center;
   }
-  .app .qa2 .g button {
-    font-size: 13px;
-  }
-  .app .qa2 .g button.dk {
-    background: var(--fill);
-  }
   .app :is(.d-quick, .a-quick) span {
     flex: none;
   }
-  .app :is(.d-quick, .a-quick, .qg, .tg2, .d-tiles, .qb) button > .i:first-child {
+  .app :is(.d-quick, .a-quick, .d-tiles) button > .i:first-child {
     width: 23px;
     height: 23px;
   }
-  .app :is(.d-quick, .a-quick, .qg) button > .i:first-child {
+  .app :is(.d-quick, .a-quick) button > .i:first-child {
     width: 36px;
     height: 36px;
     padding: 8px;
   }
   .app :is(.d-quick, .a-quick) button > .i:last-child {
     display: none;
-  }
-  .app .folders {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .app .folders > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
   }
   .app .next {
     border-radius: 18px;
@@ -636,7 +525,7 @@
 
 /* "Appointments" is the longest word that has to fit in a tile or a tab. */
 @media screen and (max-width: 380px) {
-  .app :is(.d-quick, .a-quick, .qg, .tg2) {
+  .app :is(.d-quick, .a-quick) {
     gap: 6px;
     margin-inline: -7px;
   }
@@ -646,7 +535,7 @@
   .app .tabbar a {
     font-size: 11px;
   }
-  .app :is(.d-quick, .a-quick, .qg, .tg2) button {
+  .app :is(.d-quick, .a-quick) button {
     font-size: 10.5px;
     letter-spacing: -0.02em;
   }
@@ -669,9 +558,8 @@
     width: 28px;
     height: auto;
   }
-  .app :is(.d-quick, .a-quick, .qg, .tg2),
-  .app .d-set-foot .d-tiles,
-  .app.page-settings .qb {
+  .app :is(.d-quick, .a-quick),
+  .app .d-set-foot .d-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

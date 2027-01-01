@@ -6,11 +6,8 @@
 :where(body.mv-patient) button,
 :where(body.mv-patient) a,
 .card,
-.tile,
-.sc,
 .stat,
-.tab,
-.tp {
+.tab {
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease,
@@ -22,48 +19,32 @@
 [data-action] {
   cursor: pointer;
 }
-:where(body.mv-patient) button:active:not(:disabled):not(.dropdown-trigger):not(.tab):not(.tp) {
+:where(body.mv-patient) button:active:not(:disabled):not(.dropdown-trigger):not(.tab) {
   transform: scale(0.97);
 }
 .dropdown-trigger:active,
-.tab:active,
-.tp:active {
+.tab:active {
   transform: none;
 }
 .card:hover,
 .stat:hover {
   box-shadow: 0 10px 28px rgba(20, 90, 78, 0.13);
 }
-.stat:hover,
-.dc:hover,
-.ac:hover {
+.stat:hover {
   transform: translateY(-3px);
 }
-.vb:hover,
-.vd:hover,
-.vac:hover,
-.va:hover,
-.pb:hover,
-.tile:hover,
-.qg button:hover,
-.qa2 button:hover,
-.qb button:hover {
+.va:hover {
   background: var(--mint);
   border-color: var(--teal);
 }
 .btn:hover,
-.ba:hover,
-.sv:hover,
 .cf:hover {
   filter: brightness(1.12);
   transform: translateY(-1px);
 }
-.tab:hover:not(.on),
-.tp:hover:not(.on) {
+.tab:hover:not(.on) {
   background: var(--mint);
 }
-.rr:hover,
-.shr:hover,
 .row:hover {
   background: var(--tint);
 }
@@ -184,11 +165,6 @@
 .m-text {
   margin: 12px 0;
   line-height: 1.5;
-}
-.m-list {
-  margin: 0 0 4px 18px;
-  display: grid;
-  gap: 4px;
 }
 .modal .pill {
   display: inline-block;
@@ -395,12 +371,6 @@
 .booking-reason {
   margin-bottom: 14px;
 }
-.share-record {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
 .verification {
   display: inline-flex;
   align-items: center;
@@ -426,30 +396,6 @@
 }
 
 /* ---- Record requests ---- */
-.app .record-request {
-  grid-template-columns: 96px minmax(0, 1fr) 190px;
-  align-items: start;
-}
-.record-request p {
-  margin-top: 6px;
-  font-size: 14.5px;
-  overflow-wrap: anywhere;
-}
-.record-request small {
-  display: block;
-  margin-top: 8px;
-  color: var(--mute);
-}
-.request-side {
-  display: grid;
-  gap: 10px;
-}
-.request-side .btn,
-.request-side .vac {
-  width: 100%;
-  margin: 0;
-  justify-content: center;
-}
 .request-summary {
   padding: 12px 14px;
   border-radius: 12px;
@@ -457,7 +403,6 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-.share-prompt .text-button,
 .request-upload {
   min-height: 34px;
 }
@@ -466,26 +411,6 @@
 }
 .share-record-options small {
   color: var(--mute);
-}
-.share-prompt {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 14px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: var(--mint);
-  font-size: 14px;
-}
-@media (max-width: 760px) {
-  .app .record-request {
-    grid-template-columns: 72px minmax(0, 1fr);
-  }
-  .record-request .request-side {
-    grid-column: 1 / -1;
-  }
 }
 
 .ai-answer > div + div {

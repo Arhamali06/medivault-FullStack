@@ -25,43 +25,11 @@
 
 /* Tablet */
 @media (max-width: 1100px) {
-  .app .g2,
-  .app .g3,
-  .app .g4,
-  .app .g5,
-  .app .g7,
   .app .grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .app .stats {
     grid-template-columns: repeat(2, 1fr);
-  }
-  .app .dg,
-  .app .fb {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .app .doctor-filters > :first-child {
-    grid-column: 1 / -1;
-  }
-  .app .sh .art,
-  .app .hp .ecg,
-  .app .ai .ecg,
-  .app .sec svg.e,
-  .app .sb2 .art {
-    display: none;
-  }
-  .app .ac {
-    grid-template-columns: 96px 120px 1fr;
-  }
-  .app .ac .rt {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-  }
-  .app .ap2 .im {
-    display: none;
   }
 }
 
@@ -116,13 +84,6 @@
 .bell {
   flex: none;
 }
-.app .sh .btn {
-  flex: none;
-  white-space: nowrap;
-}
-.app :is(.record-filters, .doctor-filters) .text-button {
-  min-height: 40px;
-}
 @media (max-width: 900px) {
   .app .user {
     padding: 4px;
@@ -134,449 +95,55 @@
 
 /* Phone */
 @media (max-width: 640px) {
-  .app .tbar {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .app .tbar .tp {
-    justify-content: center;
-    gap: 6px;
-    min-width: 0;
-    padding: 0 6px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-  .app .tbar > .btn {
-    grid-column: 1 / -1;
-    width: 100%;
-    height: 44px !important;
-    margin-left: 0 !important;
-    padding: 0 16px !important;
-    justify-content: center;
-    font-size: 14px !important;
-  }
-  .app.page-settings .g7 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .app.page-settings .g7 > .col2 {
-    width: 100%;
-    min-width: 0;
-  }
-  .app.page-settings .emergency-actions .sv,
-  .app.page-settings .emergency-actions .cn {
-    padding-left: 18px;
-    padding-right: 18px;
-  }
-  .app.page-settings .dz button.db {
-    width: 100%;
-    max-width: 100%;
-  }
-  .app .hp,
   .app .ai {
     flex-wrap: wrap;
     height: auto;
     padding: 18px 16px;
     gap: 14px;
   }
-  .app .dg,
-  .app .fb,
-  .app .ff,
-  .app .t4 {
+  .app .ff {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .app .doctor-filters > :first-child {
-    grid-column: auto;
-  }
-  .app .fld.w {
-    grid-column: auto;
   }
   .app .row,
   .app .tabs {
     flex-wrap: wrap;
   }
-  .app .rr {
-    grid-template-columns: 44px minmax(0, 1fr);
-    row-gap: 8px;
-  }
-  .app .rr > .pill,
-  .app .rr > .dt,
-  .app .rr > .record-actions {
-    grid-column: 2;
-    grid-row: auto;
-    justify-self: start;
-  }
-  .app .record-filters {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .app .record-filters label:first-child {
-    grid-column: 1 / -1;
-  }
-  .app .record-filters .text-button {
-    grid-column: 1 / -1;
-  }
-  .app .record-filters input[type='date'] {
-    max-width: 100%;
-  }
-  .app .ac {
-    grid-template-columns: 1fr;
-  }
-  .app .dtile {
-    height: auto;
-    flex-direction: row;
-    gap: 8px;
-    padding: 10px;
-  }
-  .app .shr {
-    grid-template-columns: 72px 1fr;
-  }
-  .app .shr > .stc,
-  .app .shr > .share-actions {
-    grid-column: 1 / -1;
-  }
-  .app .stc {
-    height: auto;
-    border-right: 0;
-  }
-  .app .shr .mt {
-    flex-wrap: wrap;
-  }
-  .app .shr .share-actions {
-    width: 100%;
-    min-width: 0;
-    flex-direction: column;
-  }
-  .app .shr .share-actions .action-button {
-    flex: 0 0 auto;
-    width: 100%;
-  }
-  .app .ac .rt .bs {
-    width: 100%;
-    flex-wrap: wrap;
-  }
-  .app .ac .rt .bs .action-button {
-    flex: 1 0 auto;
-  }
-  .app .doctor-card-actions {
-    width: 100%;
-    flex-wrap: wrap;
-  }
-  .app .doctor-card-actions .action-button {
-    flex: 1 0 auto;
-  }
-  .app .ft {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-}
-
-/* ---- Layout corrections ---- */
-.app .g2 {
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
-}
-.app .qt .h {
-  flex-wrap: wrap;
-  row-gap: 10px;
-}
-.app .qt .sort {
-  margin-left: auto;
-}
-/* Record list: one line per record on desktop */
-.app .rr {
-  grid-template-columns: 44px minmax(0, 1fr) 120px 110px auto;
-}
-.app .rr > .pill,
-.app .rr > .dt,
-.app .rr > .record-actions {
-  grid-column: auto;
-  grid-row: auto;
-  justify-self: stretch;
-}
-.app .rr > .pill {
-  justify-self: start;
-}
-.app .record-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
 }
 /* Settings appearance card: keep the illustration clear of the controls */
-.app .ap2 .im {
-  width: min(262px, 36%);
-}
-
-.app .ap2 .ph {
-  max-width: 62%;
-}
-.app .ap2 .in {
-  max-width: min(346px, 62%);
-}
-.app .tc {
-  flex-wrap: wrap;
-}
-.app .tc > div,
-.app .rr > div {
-  min-width: 0;
-}
-@media (max-width: 1100px) {
-  .app .g2 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .app .dg {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 900px) {
-  .app .rr {
-    grid-template-columns: 44px minmax(0, 1fr) auto;
-    row-gap: 10px;
-  }
-  .app .rr > .pill {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .app .rr > .dt {
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
-  }
-  .app .rr > .record-actions {
-    grid-column: 2 / -1;
-    grid-row: 3;
-    justify-content: flex-start;
-  }
-}
-@media (max-width: 640px) {
-  .app .ap2 .im {
-    display: none;
-  }
-  .app .ap2 .in {
-    max-width: 100%;
-  }
-  .app .dg {
-    grid-template-columns: 1fr;
-  }
-  .app .rr {
-    grid-template-columns: 44px minmax(0, 1fr);
-  }
-  .app .rr > .dt {
-    grid-column: 2;
-    grid-row: auto;
-    justify-self: start;
-  }
-  .app .rr > .record-actions {
-    grid-column: 1 / -1;
-  }
-  .app .tc .vb,
-  .app .tc .va,
-  .app .tc button {
-    margin-left: 0;
-  }
-}
 
 /* ---- Filters, header and tiles on small screens ---- */
-.app .record-filters label {
-  min-width: 0;
-}
-.app .record-filters input[type='date'] {
-  width: 100%;
-  min-width: 0;
-}
-@media (max-width: 1100px) {
-  .app .record-filters label {
-    flex: 1 1 150px;
-  }
-}
-@media (max-width: 640px) {
-  .app .record-filters label:first-child {
-    flex-basis: 100%;
-  }
-  .app .tc {
-    padding: 12px;
-  }
-  .app .ti {
-    grid-template-columns: 28px 54px minmax(0, 1fr);
-    gap: 8px;
-  }
-  .app .tc {
-    min-width: 0;
-  }
-}
 
 /* ---- Overflow guards ---- */
-.app .g5 {
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 390px);
-}
-.app .as .t4 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.app .as .t4 > div,
-.app .tl .h {
-  min-width: 0;
-}
-.app .tl .h {
-  flex-wrap: wrap;
-}
 .app .va {
   max-width: 100%;
 }
-@media (max-width: 1100px) {
-  .app .g5 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@media (max-width: 640px) {
-  .app .ac {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .app .ac .dtile {
-    width: 100%;
-  }
-  .app .ac .pa {
-    justify-self: start;
-  }
-}
-.app .bs {
-  flex-wrap: wrap;
-}
-@media (max-width: 640px) {
-  .app .ac .rt {
-    align-items: flex-start;
-    gap: 12px;
-  }
-  .app .ac .bs,
-  .app .ac .rt {
-    flex-wrap: wrap;
-    min-width: 0;
-  }
-}
 
 /* ---- Long text and narrow layouts ---- */
-.app .rr b,
-.app .rr small,
 .app .row .t,
-.app .tc b,
-.app .share-detail,
 .modal {
   overflow-wrap: anywhere;
 }
-.app .row .t,
-.app .shr > div {
+.app .row .t {
   min-width: 0;
-}
-.app .record-filters .form-error {
-  flex-basis: 100%;
-  grid-column: 1 / -1;
-  margin: 0;
 }
 
 /* Records and Shared Records: one line per entry needs a wide list, so stack the details below that. */
-@media (min-width: 641px) and (max-width: 1560px) {
-  .app .rr {
-    grid-template-columns: 44px minmax(0, 1fr) auto;
-    row-gap: 10px;
-  }
-  .app .rr > .dt {
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
-  }
-  .app .rr > .pill {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .app .rr > .record-actions {
-    grid-column: 3;
-    grid-row: 2;
-  }
-  .app .shr {
-    grid-template-columns: 96px minmax(0, 1fr) auto;
-  }
-  .app .shr > .pa {
-    grid-row: 1 / span 2;
-  }
-  .app .shr > .stc {
-    height: auto;
-    padding-right: 0;
-    border-right: 0;
-  }
-  .app .shr > .share-actions {
-    grid-column: 2 / -1;
-    justify-self: start;
-  }
-  .app .shr > .share-detail {
-    grid-column: 1 / -1;
-  }
-}
 
 /* Appointments: the doctor's name needs the width, so the date, status and buttons go on their own line. */
-@media (min-width: 641px) and (max-width: 1560px) {
-  .app .ac {
-    grid-template-columns: 96px 120px minmax(0, 1fr);
-  }
-  .app .ac .rt {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-}
-@media (max-width: 1260px) {
-  .app .g4 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 @media (max-width: 1200px) {
   .app .grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (min-width: 641px) {
-  .app .tbar {
-    flex-wrap: wrap;
-  }
-  .app .tbar > button {
-    white-space: nowrap;
-  }
-}
 
 @media (max-width: 640px) {
-  .app .shr {
-    column-gap: 14px;
-  }
   .app .ds {
     height: auto;
   }
 }
 
-/* Doctor cards: let the two buttons wrap when the card is too narrow for both. */
-.app .doctor-card-actions {
-  flex-wrap: wrap;
-}
-.app .doctor-card-actions .action-button {
-  flex: 1 0 auto;
-}
-
 /* Very small phones */
 @media (max-width: 360px) {
-  .app .tc {
-    flex-wrap: wrap;
-  }
-  .app .tc > div {
-    flex: 1 1 100%;
-    min-width: 0;
-  }
-  .app .tc small {
-    flex-wrap: wrap;
-  }
-  .app .tc .history-view {
-    width: 100%;
-    min-width: 0;
-    padding: 0 6px;
-  }
   .app .card .h {
     flex-wrap: wrap;
   }

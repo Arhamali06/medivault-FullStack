@@ -95,12 +95,12 @@
   }
   .app .stat > .ic .i,
   .app .a-stat > .i,
-  .app :is(.qg, .d-quick, .a-quick) button .i:first-child {
+  .app :is(.d-quick, .a-quick) button .i:first-child {
     transition: transform 0.25s ease;
   }
   .app .stat:hover > .ic .i,
   .app .a-stat:hover > .i,
-  .app :is(.qg, .d-quick, .a-quick) button:hover .i:first-child {
+  .app :is(.d-quick, .a-quick) button:hover .i:first-child {
     transform: scale(1.14) rotate(-5deg);
   }
   .app :is(.va, .d-view, .ai button, .d-quick button, .a-quick button) .i:last-child {
@@ -121,20 +121,17 @@
 
 /* ---- Entrance, one after the other ---- */
 .app :is(.stats, .a-stats, .week) > *,
-.app :is(.rec .row, .d-schedule li, .a-recent li) {
+.app :is(.d-schedule li, .a-recent li) {
   animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
   animation-delay: calc(var(--at, 0) * 60ms);
 }
-.app :is(.stats, .a-stats, .week, .d-schedule, .a-recent) > :nth-child(2),
-.app .rec .row:nth-child(3) {
+.app :is(.stats, .a-stats, .week, .d-schedule, .a-recent) > :nth-child(2) {
   --at: 1;
 }
-.app :is(.stats, .a-stats, .week, .d-schedule, .a-recent) > :nth-child(3),
-.app .rec .row:nth-child(4) {
+.app :is(.stats, .a-stats, .week, .d-schedule, .a-recent) > :nth-child(3) {
   --at: 2;
 }
-.app :is(.stats, .a-stats, .week, .d-schedule, .a-recent) > :nth-child(4),
-.app .rec .row:nth-child(5) {
+.app :is(.stats, .a-stats, .week, .d-schedule, .a-recent) > :nth-child(4) {
   --at: 3;
 }
 .app :is(.stats, .a-stats, .week) > :nth-child(5) {
@@ -285,10 +282,6 @@
   color: var(--pri2);
 }
 
-.week-card {
-  margin-bottom: 16px;
-}
-
 /* ---- Banners ---- */
 .wave {
   display: inline-block;
@@ -297,28 +290,6 @@
 }
 .ai img {
   animation: float 4.5s ease-in-out infinite;
-}
-/* Takes the room between the text and the button, and gives way to the text. */
-.ai svg.ecg {
-  position: static;
-  flex: 0 100000 170px;
-  min-width: 0;
-  margin-left: auto;
-  opacity: 1;
-}
-.ai svg.ecg + button {
-  flex: none;
-  margin-left: 0;
-}
-.ai .ecg path {
-  opacity: 0.35;
-}
-.ai .ecg .beat {
-  opacity: 1;
-  stroke-linecap: round;
-  stroke-dasharray: 22 200;
-  stroke-dashoffset: 100;
-  animation: beat 3.2s linear infinite;
 }
 
 /* ---- Sign-in screens ---- */
@@ -352,8 +323,5 @@
   }
   .week-day b {
     font-size: 17px;
-  }
-  .week-card {
-    margin-bottom: 14px;
   }
 }

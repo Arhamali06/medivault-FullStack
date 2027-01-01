@@ -5,13 +5,6 @@ import { Icon } from '../icons/Icon';
 import { todayKey } from '../../../utils/dates';
 import * as rule from '../../../utils/validation/rules';
 
-interface ProfileFormProps {
-  /** Focus the first field on open. Only for dialogs: on a page it would steal focus. */
-  autoFocus?: boolean;
-  onDone?: () => void;
-  onCancel?: () => void;
-}
-
 /** Takes over newly saved values, but keeps every field the person has edited and not saved yet. */
 function mergeSaved(form: PatientProfile, before: PatientProfile, saved: PatientProfile) {
   const merged = { ...form };
@@ -21,7 +14,7 @@ function mergeSaved(form: PatientProfile, before: PatientProfile, saved: Patient
   return merged;
 }
 
-export function ProfileForm({ autoFocus, onDone, onCancel }: ProfileFormProps) {
+export function ProfileForm() {
   const { profile, saveProfile, notify } = useApp();
   const [form, setForm] = useState<PatientProfile>(profile);
   const [base, setBase] = useState(profile);
@@ -60,7 +53,6 @@ export function ProfileForm({ autoFocus, onDone, onCancel }: ProfileFormProps) {
     }
     setForm(saved);
     notify('Profile saved.');
-    onDone?.();
   };
   const genderOptions: DropdownOption[] = [
     // Only while it is missing, such as after signing in with Google.
@@ -86,7 +78,6 @@ export function ProfileForm({ autoFocus, onDone, onCancel }: ProfileFormProps) {
           <span>
             <small>Full Name</small>
             <input
-              autoFocus={autoFocus}
               required
               value={form.fullName}
               onChange={(event) => update('fullName', event.target.value)}
@@ -175,10 +166,9 @@ export function ProfileForm({ autoFocus, onDone, onCancel }: ProfileFormProps) {
           onClick={() => {
             setForm(profile);
             setError('');
-            onCancel?.();
           }}
         >
-          Cancel
+          Undo changes
         </button>
         <button type="submit" className="m-btn primary">
           Save Changes

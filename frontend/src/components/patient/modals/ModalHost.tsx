@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../../context/AppStore';
 import { Modal } from '../ui/Modal';
 import { VerificationBadge } from '../ui/VerificationBadge';
-import { ProfileForm } from '../profile/ProfileForm';
 import { PATIENT_ROUTES } from '../../../routes/paths';
 import { useStoredFile } from '../../../hooks/useStoredFile';
 import { showDay, showMoment } from '../../../utils/dates';
@@ -16,16 +15,6 @@ import { EditRecordModal } from './EditRecordModal';
 import { HistoryModal } from './HistoryModal';
 import { DeclineRequestModal, ShareModal } from './ShareModals';
 import { UploadModal } from './UploadModal';
-
-function EditProfileModal() {
-  const { closeModal } = useApp();
-  return (
-    <Modal title="Edit personal information" onClose={closeModal}>
-      <p className="m-text">Update the profile details used across your MediVault dashboard.</p>
-      <ProfileForm autoFocus onDone={closeModal} onCancel={closeModal} />
-    </Modal>
-  );
-}
 
 const loadFile = (id: string) => previewFile(recordFilePath('patient', id));
 
@@ -189,8 +178,6 @@ export function ModalHost() {
   switch (modal.kind) {
     case 'upload':
       return <UploadModal initialFiles={modal.files} answering={modal.answering} />;
-    case 'edit-profile':
-      return <EditProfileModal />;
     case 'record':
       return <RecordModal id={modal.id} />;
     case 'edit-record':

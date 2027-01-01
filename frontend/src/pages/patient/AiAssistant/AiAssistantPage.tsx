@@ -4,6 +4,7 @@ import { Icon } from '../../../components/patient/icons/Icon';
 import { useApp } from '../../../context/AppStore';
 import { useMood } from '../../../hooks/useMood';
 import { useSession } from '../../../services/clinic/clinicStore';
+import { greeting } from '../../../utils/greeting';
 import { suggestedQuestions } from '../../../utils/recordQuestions';
 import { ChatInput, ChatMessages } from './ChatParts';
 import { RecordShelf } from './RecordShelf';
@@ -18,12 +19,6 @@ const STATUS: Record<Mood, string> = {
   happy: 'Here you go',
   sorry: 'I could not answer that',
 };
-
-function greeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 5 || hour >= 17) return 'Good evening';
-  return hour < 12 ? 'Good morning' : 'Good afternoon';
-}
 
 export default function AiAssistantPage() {
   const { profile, records, history, messages, typing, sendMessage, clearChat } = useApp();

@@ -43,7 +43,6 @@ export type ModalState =
       files?: File[];
       answering?: { requestId: string; selected: string[] };
     }
-  | { kind: 'edit-profile' }
   | { kind: 'record'; id: string }
   | { kind: 'edit-record'; id: string }
   | {
