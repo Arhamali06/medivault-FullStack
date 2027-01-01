@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import { ProfileForm } from '../../../components/patient/profile/ProfileForm';
+import { PasswordForm } from '../../../components/settings/PasswordForm';
+import { SwitchRow } from '../../../components/settings/SwitchRow';
+import { ThemePicker } from '../../../components/settings/ThemePicker';
 import { useApp } from '../../../context/AppStore';
 import { useLogoutRequest } from '../../../hooks/useLogoutRequest';
-import { usePasswordChange } from '../../../hooks/usePasswordChange';
 import { Icon } from '../../../components/patient/icons/Icon';
 import { downloadCsv } from '../../../utils/downloadCsv';
 import { getInitials } from '../../../utils/initials';
 import { listOf, profileCompletion } from '../../../utils/profileCompletion';
 import * as rule from '../../../utils/validation/rules';
-import './SettingsPage.css';
+import '../../../styles/settings.css';
 
 const TOGGLES = [
   {
@@ -68,9 +70,6 @@ export default function SettingsPage() {
     const refused = await storeEmergency(emergency.name.trim(), rule.cleanPhone(emergency.phone));
     if (!refused) notify('Emergency contact saved.');
   };
-  const password = usePasswordChange(() =>
-    notify('Password changed. Use the new one the next time you sign in.'),
-  );
 
   useEffect(() => {
     setDisplayName(profile.displayName);
@@ -121,11 +120,6 @@ export default function SettingsPage() {
     notify('Medical records exported as CSV.');
   };
   const logout = useLogoutRequest();
-  const fields = {
-    current: 'Current password',
-    next: 'New password',
-    confirm: 'Repeat it',
-  } as const;
 
   return (
     <>
@@ -225,32 +219,7 @@ export default function SettingsPage() {
             ) : (
               <>
                 <p>Use at least 8 characters.</p>
-                <form className="setting-password" onSubmit={password.submit} noValidate>
-                  {(Object.keys(fields) as (keyof typeof fields)[]).map((key) => (
-                    <label className="fld" key={key}>
-                      <Icon name="lock" />
-                      <span>
-                        <small>{fields[key]}</small>
-                        <input
-                          type="password"
-                          autoComplete={key === 'current' ? 'current-password' : 'new-password'}
-                          value={password.form[key]}
-                          onChange={(event) => password.set(key, event.target.value)}
-                        />
-                      </span>
-                    </label>
-                  ))}
-                  {password.error && (
-                    <p className="form-error" role="alert">
-                      {password.error}
-                    </p>
-                  )}
-                  <div className="setting-actions">
-                    <button className="page-btn is-main" type="submit" disabled={password.saving}>
-                      {password.saving ? 'Changing...' : 'Change password'}
-                    </button>
-                  </div>
-                </form>
+                <PasswordForm notify={notify} />
               </>
             )}
           </section>
@@ -260,29 +229,7 @@ export default function SettingsPage() {
           <section className="card setting">
             <h2>Appearance</h2>
             <p>Used on every page of MediVault.</p>
-            <div className="themes">
-              {(['light', 'dark'] as const).map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  className={`theme-${name}`}
-                  aria-pressed={theme === name}
-                  onClick={() => setTheme(name)}
-                >
-                  {/* A small picture of the dashboard in this theme. */}
-                  <span aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  <b>
-                    <Icon name={name === 'light' ? 'sun' : 'moon'} />
-                    {name === 'light' ? 'Light' : 'Dark'}
-                  </b>
-                </button>
-              ))}
-            </div>
+            <ThemePicker theme={theme} onChange={setTheme} />
             <div className="setting-name">
               <label className="fld">
                 <Icon name="pen" />
@@ -312,18 +259,13 @@ export default function SettingsPage() {
           <section className="card setting">
             <h2>Notifications and privacy</h2>
             {TOGGLES.map(({ key, label, text }) => (
-              <label className="switch" key={key}>
-                <span>
-                  <b>{label}</b>
-                  <small>{text}</small>
-                </span>
-                <input
-                  type="checkbox"
-                  role="switch"
-                  checked={preferences[key]}
-                  onChange={(event) => setPreferences({ [key]: event.target.checked })}
-                />
-              </label>
+              <SwitchRow
+                key={key}
+                label={label}
+                text={text}
+                checked={preferences[key]}
+                onChange={(on) => setPreferences({ [key]: on })}
+              />
             ))}
           </section>
 

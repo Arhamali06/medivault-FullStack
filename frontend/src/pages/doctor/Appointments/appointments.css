@@ -1,0 +1,315 @@
+/* Appointments and hours of the doctor. */
+.bookings-today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-bottom: 22px;
+  padding: 10px 12px 10px 20px;
+  border-radius: 24px;
+  background: var(--mint);
+  color: var(--text2);
+  font-size: 15.5px;
+  animation: page-in 0.5s var(--ease) backwards;
+}
+.bookings-today > span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bookings-today i {
+  position: relative;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.bookings-today i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  animation: today-ping 2.4s ease-out infinite;
+}
+@keyframes today-ping {
+  to {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+.bookings-today.is-away {
+  background: var(--wa-soft);
+  color: var(--wat);
+}
+.bookings-today.is-away i {
+  background: var(--orange);
+}
+.bookings-today.is-away i::after {
+  display: none;
+}
+
+/* ---- Requests and visits beside each other ---- */
+.planned {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 22px;
+}
+.planned h2 {
+  margin-bottom: 14px;
+  font-size: 20px;
+  letter-spacing: -0.015em;
+}
+.planned h2 span {
+  margin-left: 4px;
+  color: var(--mute);
+  font-weight: 500;
+}
+.ticket .d-ava {
+  flex: none;
+  border-radius: 20px;
+}
+.ticket .ticket-reason {
+  margin-top: 12px;
+  color: var(--text2);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ticket .d-more {
+  align-self: flex-start;
+}
+
+/* ---- List of all ---- */
+.visit-rows li {
+  animation: page-in 0.4s var(--ease) backwards;
+  animation-delay: calc(var(--n) * 0.03s);
+}
+.rows-main > .visit-rows-when {
+  flex: 0 0 210px;
+}
+.visit-rows .d-tag {
+  justify-content: center;
+  min-width: 112px;
+  box-sizing: border-box;
+}
+
+/* ---- Hours of the week ---- */
+.hours {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  align-items: start;
+  gap: 18px;
+}
+.hours > section,
+.hours-side > section {
+  animation: page-in 0.5s var(--ease) backwards;
+}
+.hours-side {
+  display: grid;
+  gap: 18px;
+}
+.hours-side > section {
+  animation-delay: 0.1s;
+}
+.hours-week {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hours-week li {
+  display: grid;
+  grid-template-columns: 44px 104px minmax(0, 1fr) 42px 42px;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 0;
+}
+.hours-week li > .round + .round {
+  margin-left: -10px;
+}
+.hours-day :is(b, small) {
+  display: block;
+}
+.hours-day b {
+  font-size: 15.5px;
+}
+.hours-day small {
+  color: var(--mute);
+  font-size: 14px;
+}
+.hours-track {
+  position: relative;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--tint);
+  overflow: hidden;
+}
+.hours-track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line2);
+}
+.hours-track button {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  padding: 0 6px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 13px;
+  background: var(--fill2);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform-origin: left;
+  transition: background 0.2s;
+  animation: hours-in 0.6s var(--ease) backwards;
+  animation-delay: calc(0.1s + var(--n) * 0.05s);
+}
+@keyframes hours-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+}
+.hours-track button:hover {
+  background: var(--fill);
+}
+.hours-track button:focus-visible {
+  outline-offset: -3px;
+  outline-color: #fff;
+}
+.is-off .hours-track {
+  background: repeating-linear-gradient(-45deg, var(--soft) 0 6px, transparent 6px 14px);
+}
+.is-off .hours-track i,
+.is-off > .round {
+  visibility: hidden;
+}
+.hours .round:disabled {
+  opacity: 0.35;
+}
+.hours-scale {
+  position: relative;
+  height: 20px;
+  margin: 2px 102px 0 176px;
+  color: var(--mute);
+}
+.hours-scale small {
+  position: absolute;
+  font-size: 13px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.panel-head.has-switch {
+  flex-wrap: wrap;
+}
+.has-switch .d-switch {
+  margin-left: auto;
+}
+.hours-message,
+.hours-dates label {
+  display: block;
+  color: var(--text2);
+  font-size: 14.5px;
+}
+.hours-message textarea,
+.hours-dates input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 11px 14px;
+  border: 1.5px solid var(--line2);
+  border-radius: 16px;
+  outline: 0;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15.5px;
+  line-height: 1.5;
+  resize: vertical;
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.hours-message textarea:focus,
+.hours-dates input:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 16%, transparent);
+}
+.hours-message small {
+  display: block;
+  margin-top: 4px;
+  color: var(--mute);
+  font-size: 13px;
+  text-align: right;
+}
+.hours-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 1240px) {
+  .planned,
+  .hours {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hours-side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .hours-side {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .hours-week li {
+    grid-template-columns: 44px minmax(0, 1fr) 42px 42px;
+    gap: 8px 12px;
+    padding: 12px 0;
+  }
+  .hours-week li + li {
+    border-top: 1px solid var(--line);
+  }
+  .hours-track {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .hours-scale {
+    display: none;
+  }
+  .ticket .d-ava {
+    border-radius: 16px;
+  }
+  .visit-rows li {
+    flex-wrap: wrap;
+    padding: 12px 10px;
+  }
+  .visit-rows .rows-main {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+  .rows-main > .visit-rows-when {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    align-items: baseline;
+    padding-left: 57px;
+  }
+  .visit-rows-when b {
+    font-size: 14.5px;
+  }
+  .visit-rows .d-tag {
+    margin: 0 auto 0 57px;
+  }
+}

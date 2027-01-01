@@ -1,0 +1,493 @@
+/*
+ * Parts shared by the pages of doctors and administrators: panels, rows of people, numbers and
+ * tables. They build on patient/pages.css, which holds what all three dashboards use.
+ */
+
+/* ---- Panels ---- */
+.app .panel {
+  min-width: 0;
+  padding: 24px;
+}
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 36px;
+  margin-bottom: 10px;
+}
+.panel-head h2 {
+  font-size: 20px;
+  letter-spacing: -0.015em;
+}
+.panel-head p {
+  flex-basis: 100%;
+  color: var(--mute);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.panel-empty {
+  padding: 34px 10px;
+  color: var(--mute);
+  font-size: 15.5px;
+  text-align: center;
+}
+
+/* ---- Rows of people and events ---- */
+.rows,
+.app .d-activity {
+  margin: 0 -10px;
+  padding: 0;
+  list-style: none;
+}
+.rows li,
+.app .d-activity li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 62px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 16px;
+  transition: background 0.2s;
+}
+.app .d-activity li {
+  gap: 13px;
+}
+.rows li:hover {
+  background: var(--tint);
+}
+.rows-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+}
+.rows-main > span:not(.d-ava, .d-tag, .ic, .kind-icon) {
+  flex: 1;
+  min-width: 0;
+}
+.rows :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rows b,
+.app .d-activity b {
+  font-size: 15.5px;
+  font-weight: 650;
+}
+.rows small,
+.app .d-activity small {
+  margin-top: 1px;
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.app .d-activity .ic {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+}
+.app .d-activity .ic .i {
+  width: 20px;
+  height: 20px;
+}
+.app .d-activity time {
+  flex: none;
+  margin-left: auto;
+  color: var(--mute);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--mint);
+  color: var(--pri);
+  transition:
+    transform 0.25s var(--spring),
+    background 0.2s,
+    color 0.2s;
+}
+.round .i {
+  width: 19px;
+  height: 19px;
+}
+.round.is-no {
+  background: none;
+  color: var(--mute);
+}
+.round:hover:not(:disabled) {
+  transform: scale(1.08);
+}
+.round.is-yes:hover {
+  background: var(--fill);
+  color: #fff;
+}
+.round.is-no:hover {
+  background: var(--er);
+  color: var(--ert);
+}
+
+/* ---- Numbers in one strip ---- */
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.figures li {
+  flex: 1 1 0;
+  min-width: 150px;
+  padding: 0 24px;
+  border-left: 1px solid var(--line2);
+}
+.figures li:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.figures li > * {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.figures span:not(.count) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text2);
+  font-size: 15px;
+  font-weight: 550;
+}
+.figures .i {
+  width: 14px;
+  height: 14px;
+  color: var(--teal);
+  transition: transform 0.25s var(--ease);
+}
+.figures a:hover .i {
+  transform: translateX(4px);
+}
+.figures b {
+  display: block;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+.figures b small {
+  margin-left: 2px;
+  font-size: 20px;
+}
+.figures small {
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.figures .is-waiting b {
+  color: var(--wat);
+}
+
+@media (max-width: 960px) {
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 18px 14px;
+  }
+  .figures li {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+}
+@media (max-width: 767px) {
+  .app .panel {
+    padding: 18px 16px;
+  }
+  .figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .figures b {
+    font-size: 30px;
+  }
+}
+
+/* ---- Buttons beside the chips at the top of a page ---- */
+.head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* ---- Changes that are not saved yet ---- */
+.save-bar {
+  position: sticky;
+  z-index: 5;
+  bottom: 18px;
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 24px;
+  border-radius: 30px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--mint-line2),
+    0 16px 40px -12px rgba(16, 80, 68, 0.4);
+  animation: page-in 0.4s var(--ease);
+}
+.save-bar p {
+  flex: 1 1 220px;
+  margin: 0;
+  font-size: 15.5px;
+}
+@media (max-width: 767px) {
+  .head-actions {
+    width: 100%;
+  }
+  .head-actions .page-btn,
+  .save-bar .page-btn {
+    flex: 1;
+    padding: 0 12px;
+  }
+  /* Above the navigation at the bottom. */
+  .save-bar {
+    bottom: 92px;
+    padding: 14px;
+    border-radius: 24px;
+  }
+}
+
+/* ---- One patient ---- */
+.person-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+.person-head > .d-ava {
+  flex: none;
+}
+.person-head > div {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.person-head h2 {
+  font-size: 23px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.person-head p {
+  margin-top: 3px;
+  color: var(--mute);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.person-head .d-tag {
+  align-self: flex-start;
+}
+.person-parts {
+  animation: page-fade 0.35s ease-out;
+}
+.part {
+  padding: 20px 0;
+}
+.part + .part {
+  border-top: 1px solid var(--line);
+}
+.part:last-child {
+  padding-bottom: 0;
+}
+.part h3 {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.part > h3 {
+  margin-bottom: 8px;
+}
+.part .panel-head {
+  margin-bottom: 4px;
+}
+.part > p {
+  color: var(--text2);
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.contact,
+.tags,
+.past {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contact li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+  color: var(--text2);
+  font-size: 15.5px;
+  overflow-wrap: anywhere;
+}
+.contact a {
+  color: inherit;
+}
+.contact .i {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  color: var(--teal);
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 4px 0 10px;
+}
+.tags li {
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: var(--info);
+  color: var(--infot);
+  font-size: 14px;
+  font-weight: 600;
+}
+/* Dots on a line, newest first. */
+.past li {
+  position: relative;
+  padding: 0 0 14px 26px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.past li:last-child {
+  padding-bottom: 0;
+}
+.past li::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.past li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 20px;
+  bottom: -1px;
+  left: 6px;
+  width: 2px;
+  background: var(--mint2);
+}
+.past small {
+  display: block;
+  color: var(--mute);
+  font-size: 13.5px;
+}
+.told-group {
+  margin-top: 16px;
+}
+.told-group h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+.told-group h4 .i {
+  width: 18px;
+  height: 18px;
+  color: var(--teal);
+}
+.told-group > div {
+  display: grid;
+  gap: 1px;
+  padding: 8px 0 8px 27px;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.told-group > small {
+  padding-left: 27px;
+}
+.told-group small {
+  color: var(--mute);
+  font-size: 13.5px;
+}
+.request {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  margin-top: 10px;
+  padding: 15px 18px;
+  border: 1.5px solid var(--line2);
+  border-radius: 18px;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.request > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  width: 100%;
+}
+.request p {
+  color: var(--text2);
+}
+.request small {
+  color: var(--mute);
+  font-size: 13.5px;
+}
+.request .page-btn {
+  margin-top: 6px;
+}
+.kind-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--kind);
+  color: var(--kind-ink);
+}
+.kind-icon .i {
+  width: 20px;
+  height: 20px;
+}
+.patients .page-empty .page-btn {
+  margin-top: 14px;
+}
+
+/* ---- Pages of a list ---- */
+.app .panel > .d-pager {
+  margin-top: 14px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+}

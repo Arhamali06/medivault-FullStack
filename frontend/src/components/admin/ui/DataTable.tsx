@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ROWS_PER_PAGE } from '../../../config/preferences';
 import { useAdmin } from '../../../context/AdminStore';
-import { EmptyState } from '../../doctor/ui/Bits';
 import { Pagination, paginate } from '../../doctor/ui/Pagination';
 import { Dropdown } from '../../patient/ui/Dropdown';
 
@@ -39,7 +38,7 @@ export function DataTable<T extends { id: string }>(props: DataTableProps<T>) {
     );
 
   return (
-    <div className="card d-table-card a-table-card">
+    <div className="card panel table-card">
       <div className="d-table-wrap">
         <table className="d-table a-table">
           <thead>
@@ -98,17 +97,18 @@ export function DataTable<T extends { id: string }>(props: DataTableProps<T>) {
         </table>
       </div>
       {!rows.length && (
-        <EmptyState text={props.empty}>
+        <div className="panel-empty">
+          <p>{props.empty}</p>
           {props.onClearFilters && (
-            <button type="button" className="va" onClick={props.onClearFilters}>
-              Clear filters
+            <button type="button" className="page-btn small" onClick={props.onClearFilters}>
+              Show everything
             </button>
           )}
-        </EmptyState>
+        </div>
       )}
-      <div className="a-table-foot">
-        <div className="a-rows">
-          Rows per page
+      <div className="table-foot">
+        <div className="table-size">
+          Rows
           <Dropdown
             ariaLabel="Rows per page"
             value={String(pageSize)}

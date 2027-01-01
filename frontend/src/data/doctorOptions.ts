@@ -1,4 +1,4 @@
-/** Choices for the professional details in Account Settings. */
+/** Choices for the professional details in Settings. */
 export const SPECIALIZATION_OPTIONS = [
   'Cardiologist',
   'Dermatologist',

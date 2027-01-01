@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { AdminRoute } from '../../../config/adminNavigation';
+import { NOTICE_LOOK } from '../../../config/noticeLook';
 import { useAdmin, type AdminModal } from '../../../context/AdminStore';
 import { useAdminActions } from '../../../hooks/useAdminActions';
 import { ADMIN_ROUTES } from '../../../routes/paths';
 import { markAdminNotices } from '../../../services/clinic/admin';
 import type { AdminUser } from '../../../types/admin';
-import { formatAgo, formatDay } from '../../../utils/schedule';
+import { formatDay } from '../../../utils/schedule';
+import { NotificationPanel } from '../../common/NotificationPanel';
 import { Icon } from '../../patient/icons/Icon';
 import { HeaderLogo } from '../../patient/layout/HeaderLogo';
 import { AdminPhoto } from '../ui/AdminPhoto';
@@ -99,27 +101,23 @@ export function AdminHeader(props: { route: AdminRoute; onMenuClick: () => void 
   };
 
   return (
-    <header className={route.title ? 'top' : 'top d-top-wide'}>
+    <header className="top">
       <button className="menu-btn" type="button" aria-label="Open menu" onClick={props.onMenuClick}>
         <Icon name="menu" />
       </button>
       <HeaderLogo home={ADMIN_ROUTES.home} />
 
-      {route.title && (
-        <div className="ttl">
-          Dashboard
-          <h1>{route.title}</h1>
-          <p>{route.subtitle}</p>
-        </div>
-      )}
+      <div className="ttl">
+        Dashboard
+        <h1>{route.label}</h1>
+        {route.subtitle && <p>{route.subtitle}</p>}
+      </div>
 
       <label className="search" data-panel="search">
         <Icon name="search" />
         <input
           aria-label="Search users, doctors, or appointments"
-          placeholder={
-            route.title ? 'Search MediVault...' : 'Search users, doctors, or appointments...'
-          }
+          placeholder="Search people, visits..."
           value={query}
           onFocus={() => setPanel('search')}
           onChange={(event) => {
@@ -163,40 +161,19 @@ export function AdminHeader(props: { route: AdminRoute; onMenuClick: () => void 
           {unread > 0 && <i className="d-badge">{unread > 9 ? '9+' : unread}</i>}
         </button>
         {panel === 'notifications' && (
-          <div className="notifications-panel">
-            <div className="notifications-head">
-              <b>Notifications</b>
-              <button type="button" onClick={() => void markAdminNotices(true)}>
-                Mark all read
-              </button>
-            </div>
-            {notices.slice(0, 5).map((item) => (
-              <button
-                type="button"
-                className={item.read ? 'notification-item read' : 'notification-item'}
-                key={item.id}
-                onClick={() => {
-                  setPanel(null);
-                  openNotice(item);
-                }}
-              >
-                <b>{item.title}</b>
-                <span>{item.text}</span>
-                <small>{formatAgo(item.createdAt)}</small>
-              </button>
-            ))}
-            {!notices.length && <p className="notification-empty">No notifications yet.</p>}
-            <button
-              type="button"
-              className="notification-item a-all"
-              onClick={() => {
-                setPanel(null);
-                navigate(ADMIN_ROUTES.notifications);
-              }}
-            >
-              View all notifications
-            </button>
-          </div>
+          <NotificationPanel
+            notices={notices.map((item) => ({ ...item, ...NOTICE_LOOK[item.topic] }))}
+            onOpen={(id) => {
+              const notice = notices.find((item) => item.id === id);
+              setPanel(null);
+              if (notice) openNotice(notice);
+            }}
+            onReadAll={() => void markAdminNotices(true)}
+            onViewAll={() => {
+              setPanel(null);
+              navigate(ADMIN_ROUTES.notifications);
+            }}
+          />
         )}
       </div>
 

@@ -16,6 +16,8 @@ import './styles/modern.css';
 import './styles/skeleton.css';
 import './components/assistant/assistant.css';
 import './styles/patient/pages.css';
+import './styles/staff.css';
+import './styles/dialogs.css';
 
 export default function App() {
   return (

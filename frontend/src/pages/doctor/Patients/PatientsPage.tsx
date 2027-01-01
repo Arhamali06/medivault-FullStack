@@ -1,42 +1,40 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ActionMenu, type MenuItem } from '../../../components/doctor/ui/ActionMenu';
 import { PatientAvatar } from '../../../components/doctor/ui/Avatars';
-import {
-  Banner,
-  BannerIcon,
-  EmptyState,
-  PatientStatusTag,
-} from '../../../components/doctor/ui/Bits';
+import { PatientStatusTag } from '../../../components/doctor/ui/Bits';
 import { Pagination, paginate } from '../../../components/doctor/ui/Pagination';
 import { Icon } from '../../../components/patient/icons/Icon';
+import { Chips } from '../../../components/patient/ui/Chips';
 import { Dropdown } from '../../../components/patient/ui/Dropdown';
 import { useDoctor } from '../../../context/DoctorStore';
 import { DOCTOR_ROUTES } from '../../../routes/paths';
 import type { DoctorPatient } from '../../../types/doctor';
 import { ageOf, formatDay, lastVisitOf, nextVisitOf } from '../../../utils/schedule';
 import { PatientPanel } from './PatientPanel';
+import './patients.css';
 
-const PAGE_SIZE = 6;
-const ALL_PATIENTS = 'All Patients';
-const ALL_CONDITIONS = 'All Conditions';
+const PAGE_SIZE = 8;
+const ALL = 'All';
+const ALL_CONDITIONS = 'All conditions';
+const STATUSES = ['Active', 'Follow-up', 'Inactive'] as const;
 
 export default function PatientsPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const { patients, visits, saveNote, openModal, notify } = useDoctor();
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState(ALL_PATIENTS);
+  const [status, setStatus] = useState(ALL);
   const [condition, setCondition] = useState(ALL_CONDITIONS);
   const [page, setPage] = useState(1);
 
   const term = query.trim().toLowerCase();
-  const matching = patients.filter(
+  const found = patients.filter(
     (patient) =>
-      (status === ALL_PATIENTS || patient.status === status) &&
       (condition === ALL_CONDITIONS || patient.conditions.includes(condition)) &&
       `${patient.name} ${patient.pid} ${patient.conditions.join(' ')}`.toLowerCase().includes(term),
   );
+  const matching = found.filter((patient) => status === ALL || patient.status === status);
   const { current, rows } = paginate(matching, page, PAGE_SIZE);
   // Only My Patients: an id of anybody else in the address is ignored.
   const requested = params.get('patient');
@@ -45,7 +43,7 @@ export default function PatientsPage() {
 
   const select = (patient: DoctorPatient) => {
     setParams({ patient: patient.id }, { replace: true, preventScrollReset: true });
-    // On narrow screens the profile is below the table, so bring it into view.
+    // On narrow screens the profile is below the list, so bring it into view.
     if (window.matchMedia('(max-width: 1100px)').matches) {
       document.getElementById('patient-panel')?.scrollIntoView({ behavior: 'smooth' });
     }
@@ -65,7 +63,7 @@ export default function PatientsPage() {
         onSelect: () => navigate(`${DOCTOR_ROUTES.records}?patient=${patient.id}`),
       },
       {
-        label: 'Book next visit',
+        label: 'Book a visit',
         icon: 'cal',
         onSelect: () => openModal({ kind: 'book', patientId: patient.id }),
       },
@@ -86,154 +84,128 @@ export default function PatientsPage() {
       },
     ];
   };
+  const visitText = (patient: DoctorPatient) => {
+    const next = nextVisitOf(patient.id, visits);
+    if (next) return { title: formatDay(next.date), text: `Next visit, ${next.time}` };
+    const last = lastVisitOf(patient.id, visits);
+    return last ? { title: formatDay(last), text: 'Last visit' } : { title: '-', text: 'No visit' };
+  };
 
+  if (!patients.length) {
+    return (
+      <p className="page-empty">
+        You have no patients yet. Everybody whose appointment request you accept appears here.
+      </p>
+    );
+  }
   return (
     <>
-      <Banner
-        heading
-        icon={<BannerIcon name="users" />}
-        title="My Patients"
-        text="People whose appointment request you accepted."
-      >
-        <div className="d-total">
-          <Icon name="users" />
-          <span>
-            Total Patients
-            <b>{patients.length}</b>
-          </span>
-        </div>
-      </Banner>
-
-      <section className="d-filters">
-        <label className="d-field">
+      <div className="card tools">
+        <label className="tool tool-search">
           <Icon name="search" />
           <input
             aria-label="Search patients"
-            placeholder="Search patients by name, ID or condition..."
+            placeholder="Search by name, ID or condition"
             value={query}
             onChange={(event) => filter(() => setQuery(event.target.value))}
           />
         </label>
-        <div className="d-field d-select">
-          <Dropdown
-            ariaLabel="Patient status"
-            value={status}
-            options={[ALL_PATIENTS, 'Active', 'Follow-up', 'Inactive'].map((value) => ({
-              label: value,
-              value,
-            }))}
-            onChange={(value) => filter(() => setStatus(value))}
-          />
-        </div>
-        <div className="d-field d-select">
-          <Dropdown
-            ariaLabel="Condition"
-            value={condition}
-            options={[ALL_CONDITIONS, ...conditions].map((value) => ({ label: value, value }))}
-            onChange={(value) => filter(() => setCondition(value))}
-          />
-        </div>
-      </section>
-
-      <section className="d-side-grid wide-side">
-        <div className="card d-table-card">
-          <div className="d-table-wrap">
-            <table className="d-table">
-              <thead>
-                <tr>
-                  <th>Patient</th>
-                  <th>Age / Gender</th>
-                  <th>Last Visit</th>
-                  <th>Next Appointment</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((patient) => {
-                  const next = nextVisitOf(patient.id, visits);
-                  return (
-                    <tr key={patient.id} className={patient === selected ? 'on' : undefined}>
-                      <td>
-                        <div className="d-cell-person">
-                          <PatientAvatar patient={patient} size={42} />
-                          <span>
-                            <b>{patient.name}</b>
-                            <small>{patient.pid}</small>
-                          </span>
-                        </div>
-                      </td>
-                      <td data-label="Age / Gender">
-                        {ageOf(patient.dateOfBirth)} • {patient.gender}
-                      </td>
-                      <td data-label="Last visit">{formatDay(lastVisitOf(patient.id, visits))}</td>
-                      <td data-label="Next appointment">
-                        {next ? (
-                          <>
-                            {formatDay(next.date)}
-                            <br />
-                            {next.time}
-                          </>
-                        ) : (
-                          '-'
-                        )}
-                      </td>
-                      <td data-label="Status">
-                        <PatientStatusTag status={patient.status} />
-                      </td>
-                      <td>
-                        <div className="d-cell-actions">
-                          <button type="button" className="d-plain" onClick={() => select(patient)}>
-                            <Icon name="eye" /> View Profile
-                          </button>
-                          <ActionMenu
-                            label={`More actions for ${patient.name}`}
-                            items={menuFor(patient)}
-                          />
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+        {conditions.length > 0 && (
+          <div className="tool">
+            <Dropdown
+              ariaLabel="Condition"
+              value={condition}
+              options={[ALL_CONDITIONS, ...conditions].map((value) => ({ label: value, value }))}
+              onChange={(value) => filter(() => setCondition(value))}
+            />
           </div>
-          {!rows.length && (
-            <EmptyState
-              text={
-                patients.length
-                  ? 'No patients match these filters.'
-                  : 'No patients yet. Accept an appointment request to add the first one.'
+        )}
+        <Chips
+          label="Patient status"
+          value={status}
+          options={[
+            { value: ALL, count: found.length },
+            ...STATUSES.map((value) => ({
+              value,
+              count: found.filter((patient) => patient.status === value).length,
+            })),
+          ]}
+          onChange={(value) => filter(() => setStatus(value))}
+        />
+      </div>
+
+      <div className="patients">
+        {rows.length ? (
+          <section className="card panel" aria-label="Patients">
+            <ul className="rows patient-rows" key={`${status} ${condition} ${current}`}>
+              {rows.map((patient, index) => {
+                const visit = visitText(patient);
+                return (
+                  <li
+                    key={patient.id}
+                    className={patient === selected ? 'is-on' : undefined}
+                    style={{ '--n': index } as CSSProperties}
+                  >
+                    <button
+                      type="button"
+                      className="rows-main"
+                      aria-pressed={patient === selected}
+                      onClick={() => select(patient)}
+                    >
+                      <PatientAvatar patient={patient} size={48} />
+                      <span>
+                        <b>{patient.name}</b>
+                        <small>
+                          {ageOf(patient.dateOfBirth)} years, {patient.pid}
+                        </small>
+                      </span>
+                      <span className="patient-visit">
+                        <b>{visit.title}</b>
+                        <small>{visit.text}</small>
+                      </span>
+                    </button>
+                    <span className="patient-tag">
+                      {patient.status !== 'Active' && <PatientStatusTag status={patient.status} />}
+                    </span>
+                    <ActionMenu
+                      label={`More actions for ${patient.name}`}
+                      items={menuFor(patient)}
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+            <Pagination
+              page={current}
+              pageSize={PAGE_SIZE}
+              total={matching.length}
+              noun="patients"
+              onChange={(next) => {
+                setPage(next);
+                setParams({}, { replace: true, preventScrollReset: true });
+              }}
+            />
+          </section>
+        ) : (
+          <div className="page-empty">
+            <p>No patient matches your search.</p>
+            <button
+              type="button"
+              className="page-btn small"
+              onClick={() =>
+                filter(() => {
+                  setQuery('');
+                  setStatus(ALL);
+                  setCondition(ALL_CONDITIONS);
+                })
               }
             >
-              <button
-                type="button"
-                className="va"
-                onClick={() =>
-                  filter(() => {
-                    setQuery('');
-                    setStatus(ALL_PATIENTS);
-                    setCondition(ALL_CONDITIONS);
-                  })
-                }
-              >
-                Clear filters
-              </button>
-            </EmptyState>
-          )}
-          <Pagination
-            page={current}
-            pageSize={PAGE_SIZE}
-            total={matching.length}
-            noun="patients"
-            onChange={(next) => {
-              setPage(next);
-              setParams({}, { replace: true, preventScrollReset: true });
-            }}
-          />
-        </div>
+              Show everybody
+            </button>
+          </div>
+        )}
         {selected && <PatientPanel key={selected.id} patient={selected} />}
-      </section>
+      </div>
     </>
   );
 }

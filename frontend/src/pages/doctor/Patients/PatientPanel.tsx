@@ -1,179 +1,153 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { PatientAvatar } from '../../../components/doctor/ui/Avatars';
 import { PatientStatusTag } from '../../../components/doctor/ui/Bits';
+import { DoctorNotes } from '../../../components/doctor/ui/DoctorNotes';
 import { RecordRequests } from '../../../components/doctor/ui/RecordRequests';
 import { SharedHistory } from '../../../components/doctor/ui/SharedHistory';
 import { Timeline } from '../../../components/doctor/ui/Timeline';
 import { Icon } from '../../../components/patient/icons/Icon';
-import type { IconName } from '../../../components/patient/icons/iconNames';
+import { Chips } from '../../../components/patient/ui/Chips';
 import { useDoctor } from '../../../context/DoctorStore';
 import { DOCTOR_ROUTES } from '../../../routes/paths';
 import type { DoctorPatient } from '../../../types/doctor';
 import { requestStatusOf } from '../../../utils/careStatus';
-import { ageOf, byTime, formatDay, nextVisitOf, statusOf } from '../../../utils/schedule';
+import { showDay, untilDay } from '../../../utils/dates';
+import { recordIcon } from '../../../utils/recordQuestions';
+import { ageOf, nextVisitOf } from '../../../utils/schedule';
 
-type Tab = 'profile' | 'history' | 'records';
-const TABS: { id: Tab; label: string; icon: IconName }[] = [
-  { id: 'profile', label: 'Patient Profile', icon: 'person' },
-  { id: 'history', label: 'Medical History', icon: 'hist' },
-  { id: 'records', label: 'Recent Records', icon: 'folder' },
-];
+type View = 'profile' | 'history' | 'records';
+const SHOWN = 5;
 
+/** Everything about the patient who is chosen in the list. */
 export function PatientPanel({ patient }: { patient: DoctorPatient }) {
-  const navigate = useNavigate();
   const { records, requests, visits, openModal } = useDoctor();
-  const [tab, setTab] = useState<Tab>('profile');
+  const [view, setView] = useState<View>('profile');
   const own = records
     .filter((record) => record.patientId === patient.id)
     .sort((a, b) => b.recordDate.localeCompare(a.recordDate));
-  const past = visits
-    .filter((visit) => visit.patientId === patient.id && statusOf(visit) === 'Completed')
-    .sort((a, b) => byTime(b, a));
-
   const next = nextVisitOf(patient.id, visits);
-
   const waiting = requests.some(
     (item) => item.patientId === patient.id && requestStatusOf(item, visits) === 'Pending',
   );
-  const askForRecords = () => {
-    setTab('records');
-    if (!waiting) openModal({ kind: 'request-records', patientId: patient.id });
-  };
 
   return (
-    <aside className="card d-panel" id="patient-panel" aria-label={`Profile of ${patient.name}`}>
-      <div className="d-tabs small" role="tablist" aria-label="Patient details">
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.id}
-            className={tab === item.id ? 'on' : undefined}
-            onClick={() => setTab(item.id)}
-          >
-            <Icon name={item.icon} /> {item.label}
-          </button>
-        ))}
-      </div>
-      <div className="d-panel-person">
-        <PatientAvatar patient={patient} size={112} />
+    <aside
+      className="card panel person"
+      id="patient-panel"
+      aria-label={`Profile of ${patient.name}`}
+    >
+      <header className="person-head">
+        <PatientAvatar patient={patient} size={76} />
         <div>
-          <h2>
-            {patient.name} <PatientStatusTag status={patient.status} />
-          </h2>
-          <p>PID: {patient.pid}</p>
+          <h2>{patient.name}</h2>
           <p>
-            <Icon name="cal" /> {ageOf(patient.dateOfBirth)} Years • {patient.gender}
-          </p>
-          <p>
-            <Icon name="pin" /> {patient.address || '-'}
+            {ageOf(patient.dateOfBirth)} years, {patient.gender || 'gender not provided'},{' '}
+            {patient.pid}
           </p>
         </div>
-      </div>
+        <PatientStatusTag status={patient.status} />
+      </header>
 
-      {tab === 'profile' && (
-        <>
-          <div className="d-block">
-            <h3>Contact Information</h3>
-            <p>
-              <Icon name="phone" />{' '}
-              {patient.phone ? (
-                <a href={`tel:${patient.phone.replace(/\s/g, '')}`}>{patient.phone}</a>
-              ) : (
-                'No phone number yet'
-              )}
-            </p>
-            <p>
-              <Icon name="mail" /> <a href={`mailto:${patient.email}`}>{patient.email}</a>
-            </p>
-          </div>
-          <div className="d-block">
-            <Timeline patientId={patient.id} />
-          </div>
-        </>
-      )}
-      {tab === 'history' && (
-        <>
-          <SharedHistory patientId={patient.id} />
-          <div className="d-block">
-            <h3>Conditions (your notes)</h3>
-            <div className="d-chips">
-              {patient.conditions.map((item) => (
-                <span key={item}>{item}</span>
-              ))}
-              {!patient.conditions.length && 'None recorded'}
-            </div>
-            <p className="d-summary">{patient.summary}</p>
-          </div>
-          <div className="d-block">
-            <h3>Past Visits</h3>
-            {past.slice(0, 5).map((visit) => (
-              <p key={visit.id}>
-                <Icon name="steth" /> {formatDay(visit.date)} – {visit.type}
-              </p>
-            ))}
-            {!past.length && <p>No visits recorded yet.</p>}
-          </div>
-        </>
-      )}
-      {tab === 'records' && (
-        <>
-          <div className="d-block">
-            <h3>Records shared with you</h3>
-            <div className="d-mini-records">
-              {own.slice(0, 5).map((record) => (
-                <button
-                  key={record.id}
-                  type="button"
-                  onClick={() => openModal({ kind: 'record', id: record.id })}
-                >
-                  <Icon name="file" />
-                  <span>
-                    <b>{record.title}</b>
-                    <small>
-                      {record.category} • {formatDay(record.recordDate)}
-                    </small>
-                  </span>
-                  <Icon name="chv" />
-                </button>
-              ))}
-            </div>
-            {!own.length && <p>This patient has not shared any records with you.</p>}
-          </div>
-          <RecordRequests patientId={patient.id} />
-        </>
-      )}
-
-      {next && (
-        <p className="d-next-visit">
-          <Icon name="cal" />
-          <span>
-            Next visit: <b>{`${formatDay(next.date)}, ${next.time}`}</b>
-          </span>
-        </p>
-      )}
-      <div className="d-panel-actions">
+      <p className={next ? 'person-next' : 'person-next is-none'}>
+        <Icon name="cal" />
+        <span>
+          {next ? (
+            <>
+              <b>
+                {untilDay(next.date)}, {next.time}
+              </b>{' '}
+              {next.type}
+            </>
+          ) : (
+            'No visit is planned.'
+          )}
+        </span>
         <button
           type="button"
-          className="d-outline"
+          className="page-btn small"
           onClick={() => openModal({ kind: 'book', patientId: patient.id })}
         >
-          <Icon name="cal" /> Book Next Visit
+          Book a visit
         </button>
-        {tab !== 'records' && (
-          <button type="button" className="d-outline d-ask" onClick={askForRecords}>
-            <Icon name="file" /> {waiting ? 'View Record Request' : 'Request Records'}
-          </button>
+      </p>
+
+      <Chips<View>
+        label="Patient details"
+        value={view}
+        options={[
+          { value: 'profile', label: 'Profile' },
+          { value: 'history', label: 'Medical history' },
+          { value: 'records', label: 'Records', count: own.length, waiting },
+        ]}
+        onChange={setView}
+      />
+
+      <div className="person-parts" key={view}>
+        {view === 'profile' && (
+          <>
+            <section className="part">
+              <h3>Contact</h3>
+              <ul className="contact">
+                <li>
+                  <Icon name="phone" />
+                  {patient.phone ? (
+                    <a href={`tel:${patient.phone.replace(/\s/g, '')}`}>{patient.phone}</a>
+                  ) : (
+                    'No phone number yet'
+                  )}
+                </li>
+                <li>
+                  <Icon name="mail" />
+                  <a href={`mailto:${patient.email}`}>{patient.email}</a>
+                </li>
+                <li>
+                  <Icon name="pin" />
+                  {patient.address || 'No address yet'}
+                </li>
+              </ul>
+            </section>
+            <DoctorNotes patient={patient} />
+            <Timeline patientId={patient.id} />
+          </>
         )}
-        <button
-          type="button"
-          className="btn"
-          onClick={() => navigate(`${DOCTOR_ROUTES.records}?patient=${patient.id}`)}
-        >
-          <Icon name="folder" /> View Records
-        </button>
+        {view === 'history' && <SharedHistory patientId={patient.id} />}
+        {view === 'records' && (
+          <>
+            <section className="part">
+              <div className="panel-head">
+                <h3>Shared with you</h3>
+                <Link className="page-link" to={`${DOCTOR_ROUTES.records}?patient=${patient.id}`}>
+                  Open all <Icon name="arr" />
+                </Link>
+              </div>
+              {own.length ? (
+                <ul className="rows">
+                  {own.slice(0, SHOWN).map((record) => (
+                    <li key={record.id} data-kind={record.category}>
+                      <button
+                        type="button"
+                        className="rows-main"
+                        onClick={() => openModal({ kind: 'record', id: record.id })}
+                      >
+                        <span className="kind-icon">
+                          <Icon name={recordIcon(record.category)} />
+                        </span>
+                        <span>
+                          <b>{record.title}</b>
+                          <small>{showDay(record.recordDate)}</small>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>This patient has not shared any records with you.</p>
+              )}
+            </section>
+            <RecordRequests patientId={patient.id} />
+          </>
+        )}
       </div>
     </aside>
   );

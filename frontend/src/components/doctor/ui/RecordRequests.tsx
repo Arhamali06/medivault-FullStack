@@ -11,7 +11,7 @@ const TONES: Record<ReturnType<typeof requestStatusOf>, string> = {
   Cancelled: 'off',
   Expired: 'off',
 };
-const SHOWN = 3;
+const SHOWN = 4;
 
 /** What this doctor asked one patient for, with a button to ask again once it was answered. */
 export function RecordRequests({ patientId }: { patientId: string }) {
@@ -32,18 +32,16 @@ export function RecordRequests({ patientId }: { patientId: string }) {
     });
 
   return (
-    <div className="d-block d-requests">
-      <div className="d-head">
-        <div>
-          <h3>Record Requests</h3>
-        </div>
+    <section className="part">
+      <div className="panel-head">
+        <h3>Record requests</h3>
         {!waiting && (
           <button
             type="button"
-            className="va"
+            className="page-link"
             onClick={() => openModal({ kind: 'request-records', patientId })}
           >
-            <Icon name="plus" /> Request Records
+            <Icon name="plus" /> Ask for records
           </button>
         )}
       </div>
@@ -51,7 +49,7 @@ export function RecordRequests({ patientId }: { patientId: string }) {
         const status = requestStatusOf(request, visits);
         const visit = visits.find((item) => item.id === request.appointmentId);
         return (
-          <article className="d-request" key={request.id}>
+          <article className="request" key={request.id}>
             <div>
               <b>{request.categories.join(', ')}</b>
               <span className={`d-tag ${TONES[status]}`}>{status}</span>
@@ -66,7 +64,7 @@ export function RecordRequests({ patientId }: { patientId: string }) {
             {status === 'Pending' && (
               <button
                 type="button"
-                className="text-button danger-text"
+                className="page-btn small danger"
                 onClick={() => withdraw(request)}
               >
                 Withdraw
@@ -76,6 +74,6 @@ export function RecordRequests({ patientId }: { patientId: string }) {
         );
       })}
       {!own.length && <p>You have not asked this patient for records yet.</p>}
-    </div>
+    </section>
   );
 }

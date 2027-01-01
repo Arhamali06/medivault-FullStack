@@ -49,7 +49,7 @@
   .app .main {
     padding: max(12px, env(safe-area-inset-top)) 12px calc(116px + env(safe-area-inset-bottom));
   }
-  .app :is(.card, .stat, .a-stat) {
+  .app .card {
     border-radius: 18px;
     box-shadow:
       inset 0 0 0 1px var(--phone-line),
@@ -152,14 +152,6 @@
   .app .hero::before {
     display: none;
   }
-  .app .ava {
-    width: 66px;
-    height: 66px;
-  }
-  .app .ava > .i {
-    width: 36px;
-    height: 36px;
-  }
   .app .hero :is(h1, h2),
   .app .up b {
     font-size: 18px;
@@ -171,192 +163,17 @@
     font-size: 13px;
     line-height: 1.4;
   }
-  .app .up .btn,
-  .app .d-edit {
-    grid-column: 1 / -1;
-    justify-content: center;
-    width: auto;
-    height: 44px;
-    margin: 0 -90px 0 0;
-    font-size: 14px;
-  }
   .app .up img {
     width: 58px;
     height: auto;
   }
-  .app .d-hero-photo .d-ava {
-    width: 78px !important;
-    height: 78px !important;
-  }
-  .app .d-hero-photo s {
-    right: -2px;
-    bottom: 0;
-    width: 24px;
-    height: 24px;
-  }
-  .app .d-hero-bot {
-    height: 84px;
-    margin: 0;
-  }
-  /* A banner with a control becomes two cards: the picture is drawn behind the first row only. */
-  .app .hero:has(.d-hero-side) {
-    gap: 0 14px;
-    padding: 0;
-    border: 0;
-    overflow: visible;
-    background: none !important;
-  }
-  .app .hero:has(.d-hero-side)::before {
-    content: '';
-    display: block;
-    position: static;
-    grid-area: 1 / 1 / 2 / 3;
-    align-self: stretch;
-    width: auto;
-    min-height: 112px;
-    aspect-ratio: auto;
-    border: 1px solid var(--mint-line);
-    border-radius: 20px;
-    background: var(--phone-banner);
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-  .app .hero:has(.d-hero-side) > :first-child {
-    grid-area: 1 / 1;
-    margin: 14px 0 14px 14px;
-  }
-  .app .hero:has(.d-hero-side) > .d-hero-text {
-    grid-area: 1 / 2;
-    padding: 14px 104px 14px 0;
-  }
-  .app .d-hero-side {
-    grid-area: 2 / 1 / 3 / 3;
-    width: auto;
-    margin: 8px 0 0;
-    padding: 12px 16px;
-    border: 1px solid var(--mint-line);
-    border-radius: 18px;
-    background: linear-gradient(90deg, var(--mint-strong), var(--mint));
-  }
-  .app .d-total > span {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    flex: 1;
-  }
-  .app .d-total b {
-    grid-area: 1 / 2;
-  }
-
-  /* ---- Statistic cards: icon, then number and label, trend line in the corner ---- */
-  .app :is(.stats, .a-stats) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  .app :is(.stat, .a-stat) {
-    display: grid;
-    grid-template-columns: 38px minmax(0, 1fr);
-    align-content: center;
-    align-items: start;
-    gap: 0 9px;
-    height: auto;
-    min-height: 92px;
-    padding: 12px 10px;
-  }
-  .app .a-stats > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-  .app .a-stat:is(.g, .b, .o, .v, .r) {
-    border: 0;
-    background: var(--card);
-  }
-  .app .stat > .ic,
-  .app .a-stat > .i {
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-  }
-  .app .stat > .ic .i {
-    width: 20px;
-    height: 20px;
-  }
-  .app .a-stat > .i {
-    grid-row: 1 / span 4;
-    padding: 9px;
-  }
-  .app .a-stat > :not(.i, .sp) {
-    grid-column: 2;
-  }
-  .app .a-stat.g > .i {
-    background: var(--mint-strong);
-  }
-  .app .a-stat.b > .i {
-    background: var(--info);
-  }
-  .app .a-stat.o > .i {
-    background: var(--wa);
-  }
-  .app .a-stat.v > .i {
-    background: var(--vio);
-  }
-  .app .a-stat.r > .i {
-    background: var(--er);
-  }
-  .app .stat > div:not(.ic) {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .app .stat .n {
-    order: -1;
-    margin: 0;
-  }
-  .app .stat .n b,
-  .app .stat .d-num,
-  .app .a-stat > b {
-    margin: 0;
-    font-size: 22px;
-    line-height: 1.2;
-  }
-  .app .stat small,
-  .app .a-stat > span {
-    margin-top: 2px;
-    color: var(--text2);
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1.3;
-  }
-  .app .stat .d-trend,
-  .app .a-stat > small {
-    margin-top: 3px;
-    font-size: 11.5px;
-    line-height: 1.3;
-  }
-  .app :is(.stat, .a-stat) svg.sp {
-    display: block;
-    position: absolute;
-    top: 12px;
-    right: 10px;
-    bottom: auto;
-    width: 52px;
-    height: 24px;
-  }
 
   /* ---- Cards ---- */
-  .app :is(.d-head, .card .h) {
+  .app :is(.card .h) {
     gap: 10px;
   }
-  .app :is(.d-head h3, .card .h h3) {
+  .app :is(.card .h h3) {
     font-size: 16.5px !important;
-  }
-  .app .va {
-    flex: none;
-    height: 32px;
-    padding: 0 12px;
-    background: var(--tint);
-    font-size: 12.5px;
-    white-space: nowrap;
   }
   .app input {
     text-overflow: ellipsis;
@@ -378,15 +195,6 @@
     font-size: 11.5px;
     white-space: nowrap;
   }
-  .app .a-notice-actions {
-    flex-wrap: nowrap;
-    gap: 6px;
-  }
-  .app .a-notice-actions button:not(.d-more) {
-    padding: 0 11px;
-    font-size: 12.5px;
-    white-space: nowrap;
-  }
   /* A booked appointment: the photo stands beside the doctor's name. */
   .app .medical-disclaimer {
     margin-top: 12px;
@@ -397,86 +205,13 @@
     margin-left: auto;
   }
 
-  /* Schedule: a green line with a dot at every visit. */
-  .app .d-schedule li {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: 1px 6px;
-    margin-left: 28px;
-    padding: 10px 0;
-  }
-  .app .d-schedule::before {
-    left: 7px;
-    background: var(--mint-line2);
-  }
-  .app .d-schedule li::before {
-    top: 14px;
-    left: -26px;
-  }
-  .app .d-schedule time {
-    grid-column: 1;
-    font-size: 13px;
-  }
-  .app .d-schedule li > span:not(.d-tag) {
-    grid-area: 2 / 1;
-  }
-  .app .d-schedule .d-tag {
-    grid-area: 1 / 2 / span 2;
-    padding: 6px 10px;
-    font-size: 12px;
-  }
-  .app .d-schedule li > :last-child {
-    grid-area: 1 / 3 / span 2;
-  }
-
   /* ---- Quick actions: four small tiles in one row ---- */
-  .app :is(.d-quick, .a-quick),
-  .app .d-set-foot .d-tiles {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 7px;
-  }
-  .app :is(.d-quick, .a-quick) button,
-  .app .d-set-foot .d-tiles button {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 7px;
-    height: auto;
-    min-height: 82px;
-    padding: 12px 2px 10px;
-    border: 1px solid var(--line2);
-    border-radius: 16px;
-    background: var(--card);
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    line-height: 1.3;
-    text-align: center;
-  }
-  .app :is(.d-quick, .a-quick) span {
-    flex: none;
-  }
-  .app :is(.d-quick, .a-quick, .d-tiles) button > .i:first-child {
-    width: 23px;
-    height: 23px;
-  }
-  .app :is(.d-quick, .a-quick) button > .i:first-child {
-    width: 36px;
-    height: 36px;
-    padding: 8px;
-  }
-  .app :is(.d-quick, .a-quick) button > .i:last-child {
-    display: none;
-  }
   .app .next {
     border-radius: 18px;
     padding: 16px;
   }
   .app :is(.split, .next.wide) {
     margin-bottom: 14px;
-  }
-  .app .next-actions button {
-    padding: 0 12px;
   }
 
   /* ---- Floating tab bar ---- */
@@ -525,19 +260,11 @@
 
 /* "Appointments" is the longest word that has to fit in a tile or a tab. */
 @media screen and (max-width: 380px) {
-  .app :is(.d-quick, .a-quick) {
-    gap: 6px;
-    margin-inline: -7px;
-  }
   .app .tabbar {
     gap: 2px;
   }
   .app .tabbar a {
     font-size: 11px;
-  }
-  .app :is(.d-quick, .a-quick) button {
-    font-size: 10.5px;
-    letter-spacing: -0.02em;
   }
 }
 
@@ -547,9 +274,6 @@
     font-size: 10.5px;
     letter-spacing: -0.02em;
   }
-  .app .a-notice-actions {
-    flex-wrap: wrap;
-  }
   .app .top-logo {
     margin-left: 0;
     font-size: 17px;
@@ -557,9 +281,5 @@
   .app .top-logo img {
     width: 28px;
     height: auto;
-  }
-  .app :is(.d-quick, .a-quick),
-  .app .d-set-foot .d-tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

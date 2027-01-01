@@ -7,6 +7,7 @@ import type { Appointment } from '../../../types/clinic';
 import { bySoonest, isOpenRequest, isUpcoming, statusOf } from '../../../utils/careStatus';
 import { BookingPanel } from './BookingPanel';
 import { VisitCard } from './VisitCard';
+import '../../../styles/tickets.css';
 import './AppointmentsPage.css';
 
 type Tab = 'Upcoming' | 'Requested' | 'Past' | 'Closed';

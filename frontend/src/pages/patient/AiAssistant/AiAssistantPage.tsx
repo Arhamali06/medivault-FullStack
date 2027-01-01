@@ -1,13 +1,15 @@
 import { useMemo, useState, type CSSProperties } from 'react';
+import { ChatInput, ChatMessages } from '../../../components/assistant/Chat';
+import { RecordShelf } from '../../../components/assistant/RecordShelf';
 import { Robot, type Mood } from '../../../components/assistant/Robot';
+import { Link } from 'react-router-dom';
 import { Icon } from '../../../components/patient/icons/Icon';
 import { useApp } from '../../../context/AppStore';
 import { useMood } from '../../../hooks/useMood';
+import { PATIENT_ROUTES } from '../../../routes/paths';
 import { useSession } from '../../../services/clinic/clinicStore';
 import { greeting } from '../../../utils/greeting';
-import { suggestedQuestions } from '../../../utils/recordQuestions';
-import { ChatInput, ChatMessages } from './ChatParts';
-import { RecordShelf } from './RecordShelf';
+import { questionAbout, suggestedQuestions } from '../../../utils/recordQuestions';
 
 const AT_START = 4;
 const AFTER_ANSWER = 3;
@@ -21,7 +23,8 @@ const STATUS: Record<Mood, string> = {
 };
 
 export default function AiAssistantPage() {
-  const { profile, records, history, messages, typing, sendMessage, clearChat } = useApp();
+  const { profile, records, history, messages, typing, sendMessage, clearChat, openModal } =
+    useApp();
   const { hasAi } = useSession();
   const [text, setText] = useState('');
   const mood = useMood(messages, typing, Boolean(text.trim()));
@@ -35,6 +38,8 @@ export default function AiAssistantPage() {
     [newest],
   );
 
+  const readable = records.filter(({ status }) => status === 'Processed').length;
+  const openRecord = (id: string) => openModal({ kind: 'record', id });
   const started = messages.length > 0;
   const hasNothing = !records.length && !history.length;
   const asked = new Set(messages.map((message) => message.text));
@@ -80,7 +85,12 @@ export default function AiAssistantPage() {
           </div>
 
           {started ? (
-            <ChatMessages />
+            <ChatMessages
+              messages={messages}
+              typing={typing}
+              whose="your records"
+              openRecord={openRecord}
+            />
           ) : (
             <ul className="chat-start">
               {(hasNothing ? [] : questions.slice(0, AT_START)).map((question, index) => (
@@ -114,7 +124,14 @@ export default function AiAssistantPage() {
                 ))}
               </div>
             )}
-            <ChatInput value={text} onChange={setText} />
+            <ChatInput
+              value={text}
+              placeholder="Ask about your records"
+              disabled={!hasAi}
+              typing={typing}
+              onChange={setText}
+              onSend={sendMessage}
+            />
           </div>
         </div>
         <RecordShelf
@@ -122,7 +139,22 @@ export default function AiAssistantPage() {
           reading={typing && last?.kind !== 'friendly'}
           used={used ?? []}
           canAsk={hasAi && !typing}
-        />
+          intro={
+            records.length
+              ? `${readable} of your ${records.length} ${records.length === 1 ? 'record' : 'records'}. Press one to ask about it.`
+              : 'Your records appear here after you upload them.'
+          }
+          historyCount={history.length}
+          onAskHistory={() => sendMessage('Summarize my medical history')}
+          onAsk={(record) => sendMessage(questionAbout(record))}
+          onOpen={(record) => openRecord(record.id)}
+        >
+          {!records.length && (
+            <Link className="shelf-add" to={PATIENT_ROUTES.records}>
+              <Icon name="plus" /> Add a record
+            </Link>
+          )}
+        </RecordShelf>
       </section>
       <p className="medical-disclaimer">
         Informational only. The assistant is an AI and can be wrong or miss something. It is not a

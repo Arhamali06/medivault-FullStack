@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { AppRoute } from '../../../config/patientNavigation';
+import { TOPIC_LOOK } from '../../../config/noticeLook';
 import { useApp } from '../../../context/AppStore';
 import { useLogoutRequest } from '../../../hooks/useLogoutRequest';
+import { NotificationPanel } from '../../common/NotificationPanel';
 import { Icon } from '../icons/Icon';
 import { HeaderLogo } from './HeaderLogo';
 import { PATIENT_ROUTES } from '../../../routes/paths';
 import { MEDICAL_HISTORY } from '../../../utils/careStatus';
-import { showDay, showMoment } from '../../../utils/dates';
+import { showDay } from '../../../utils/dates';
 import { getInitials } from '../../../utils/initials';
 
 interface HeaderProps {
@@ -126,6 +128,16 @@ export function Header({ route, onMenuClick }: HeaderProps) {
     }
   };
 
+  const openNotification = (id: string) => {
+    markNotificationRead(id);
+    const item = notifications.find((entry) => entry.id === id);
+    if (!item?.requestId && item?.topic !== 'appointment') return;
+    setPanel(null);
+    navigate(
+      item.requestId ? `${PATIENT_ROUTES.shared}?tab=requests` : PATIENT_ROUTES.appointments,
+    );
+  };
+
   return (
     <header className="top">
       <button className="menu-btn" type="button" aria-label="Open menu" onClick={onMenuClick}>
@@ -208,34 +220,11 @@ export function Header({ route, onMenuClick }: HeaderProps) {
           {unread > 0 && <i className="d-badge">{unread > 9 ? '9+' : unread}</i>}
         </button>
         {panel === 'notifications' && (
-          <div className="notifications-panel">
-            <div className="notifications-head">
-              <b>Notifications</b>
-              <button type="button" onClick={markAllNotificationsRead}>
-                Mark all read
-              </button>
-            </div>
-            {notifications.length ? (
-              notifications.slice(0, 8).map((notification) => (
-                <button
-                  type="button"
-                  className={notification.read ? 'notification-item read' : 'notification-item'}
-                  key={notification.id}
-                  onClick={() => {
-                    markNotificationRead(notification.id);
-                    if (!notification.requestId) return;
-                    setPanel(null);
-                    navigate(`${PATIENT_ROUTES.shared}?tab=requests`);
-                  }}
-                >
-                  <span>{notification.text}</span>
-                  <small>{showMoment(notification.createdAt)}</small>
-                </button>
-              ))
-            ) : (
-              <p className="notification-empty">No notifications yet.</p>
-            )}
-          </div>
+          <NotificationPanel
+            notices={notifications.map((item) => ({ ...item, ...TOPIC_LOOK[item.topic] }))}
+            onOpen={openNotification}
+            onReadAll={markAllNotificationsRead}
+          />
         )}
       </div>
 

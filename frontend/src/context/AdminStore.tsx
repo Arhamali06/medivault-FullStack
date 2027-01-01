@@ -24,7 +24,6 @@ export type AdminModal =
   | { kind: 'changes'; id: string }
   | { kind: 'document'; id: string; index: number }
   | { kind: 'visit'; id: string }
-  | { kind: 'edit-profile' }
   | {
       kind: 'confirm';
       title: string;

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../../context/AppStore';
+import { useSend } from '../../../hooks/useSend';
 import { PATIENT_ROUTES } from '../../../routes/paths';
 import {
   HISTORY_CATEGORY,
@@ -8,9 +9,19 @@ import {
   REQUEST_CLOSED,
 } from '../../../services/clinic/requests';
 import { MEDICAL_HISTORY, requestStatusOf } from '../../../utils/careStatus';
+import { recordIcon } from '../../../utils/recordQuestions';
 import { dateKeyFromToday, showDay } from '../../../utils/dates';
+import { Field, FormActions, FormError, Pick } from '../../dialog/Form';
+import { Chips } from '../ui/Chips';
+import { Icon } from '../icons/Icon';
 import { Dropdown } from '../ui/Dropdown';
 import { Modal } from '../ui/Modal';
+
+const PERIODS = [
+  { days: 7, label: '1 week' },
+  { days: 30, label: '30 days' },
+  { days: 90, label: '90 days' },
+];
 
 interface ShareModalProps {
   recordId?: string;
@@ -41,32 +52,34 @@ export function ShareModal({ recordId, doctorId: chosenId, requestId, selected }
     selected ?? (recordId ? [recordId] : []),
   );
   const toggle = (id: string, checked: boolean) => {
-    setError('');
     setSelectedIds((current) =>
       checked ? [...current, id] : current.filter((item) => item !== id),
     );
   };
   const [permission, setPermission] = useState<'View Only' | 'View and Download'>('View Only');
   const [expiresAt, setExpiresAt] = useState(() => dateKeyFromToday(30));
-  const [error, setError] = useState('');
-  const submit = async () => {
+  const { error, busy, submit, clearError } = useSend(async () => {
     const result = await addShare(doctorId, selectedIds, permission, expiresAt, requestId);
-    if (result.error) {
-      setError(result.error);
-      return;
-    }
+    if (result.error) return result.error;
     notify(
       result.updated
         ? 'This was already shared with this doctor. The sharing settings were updated.'
         : 'Record access shared.',
     );
     closeModal();
-  };
+    return null;
+  });
 
   if (requestId && (!request || requestStatusOf(request, appointments) !== 'Pending')) {
     return (
-      <Modal title="Share medical records" onClose={closeModal}>
-        <p className="m-text">{REQUEST_CLOSED} Nothing was shared.</p>
+      <Modal
+        title="Share medical records"
+        note={`${REQUEST_CLOSED} Nothing was shared.`}
+        icon="share"
+        size="small"
+        ask="plain"
+        onClose={closeModal}
+      >
         <div className="m-actions">
           <button type="button" className="m-btn" onClick={closeModal}>
             Close
@@ -77,10 +90,14 @@ export function ShareModal({ recordId, doctorId: chosenId, requestId, selected }
   }
   if (!myDoctors.length) {
     return (
-      <Modal title="Share medical records" onClose={closeModal}>
-        <p className="m-text">
-          You can share records with a doctor after they have accepted an appointment with you.
-        </p>
+      <Modal
+        title="Share medical records"
+        note="You can share records with a doctor after they have accepted an appointment with you."
+        icon="share"
+        size="small"
+        ask="plain"
+        onClose={closeModal}
+      >
         <div className="m-actions">
           <button type="button" className="m-btn" onClick={closeModal}>
             Close
@@ -104,129 +121,135 @@ export function ShareModal({ recordId, doctorId: chosenId, requestId, selected }
   const listed = [...records].sort((a, b) => Number(asked(b.category)) - Number(asked(a.category)));
 
   return (
-    <Modal title="Share medical records" onClose={closeModal}>
-      {request ? (
-        <div className="request-summary">
-          <b>{request.doctorName} asks for:</b> {request.categories.join(', ')}
-          {request.detail && ` (${request.detail})`}
-          <br />
-          <b>Reason:</b> {request.reason}
-        </div>
-      ) : (
-        <div className="m-field">
-          <span>Choose doctor</span>
-          <Dropdown
-            className="dropdown-modal"
-            ariaLabel="Choose doctor"
-            value={doctorId}
-            options={myDoctors.map((doctor) => ({
-              label: `${doctor.name} · ${doctor.specialty}`,
-              value: doctor.id,
-            }))}
-            onChange={setDoctorId}
-          />
-        </div>
-      )}
-      <fieldset className="share-record-options">
-        <legend>Select what to share</legend>
-        <label>
-          <input
-            type="checkbox"
-            disabled={!history.length}
-            checked={selectedIds.includes(MEDICAL_HISTORY)}
-            onChange={(event) => toggle(MEDICAL_HISTORY, event.target.checked)}
-          />
-          <span>
-            My medical history{' '}
-            <small>
-              {history.length
-                ? '(diagnoses, allergies and medications, including later changes)'
-                : '(nothing added yet)'}
-              {asked(HISTORY_CATEGORY) && ' • asked for'}
-            </small>
-          </span>
-        </label>
-        {listed.length ? (
-          listed.map((record) => (
-            <label key={record.id}>
-              <input
-                type="checkbox"
-                checked={selectedIds.includes(record.id)}
-                onChange={(event) => toggle(record.id, event.target.checked)}
-              />
-              <span>
-                {record.title} ({showDay(record.recordDate)})
-                {asked(record.category) && <small> • {record.category}, asked for</small>}
-              </span>
-            </label>
-          ))
+    <Modal
+      title="Share medical records"
+      note="The doctor sees only what you select, and you can end access at any time."
+      icon="share"
+      size="wide"
+      onClose={closeModal}
+    >
+      <form onSubmit={submit} onChange={clearError} noValidate>
+        {request ? (
+          <div className="request-summary">
+            <b>{request.doctorName} asks for:</b> {request.categories.join(', ')}
+            {request.detail && ` (${request.detail})`}
+            <br />
+            <b>Reason:</b> {request.reason}
+          </div>
         ) : (
-          <p>No records available to share.</p>
+          <Field label="Doctor" hint="Doctors who accepted an appointment with you." group>
+            <Dropdown
+              className="dropdown-modal"
+              ariaLabel="Choose doctor"
+              value={doctorId}
+              options={myDoctors.map((doctor) => ({
+                label: `${doctor.name} · ${doctor.specialty}`,
+                value: doctor.id,
+              }))}
+              onChange={(value) => {
+                setDoctorId(value);
+                clearError();
+              }}
+            />
+          </Field>
         )}
-      </fieldset>
-      {request && (
-        <button
-          type="button"
-          className="text-button request-upload"
-          onClick={() =>
-            openModal({
-              kind: 'upload',
-              answering: { requestId: request.id, selected: selectedIds },
-            })
-          }
-        >
-          Upload a missing record
-        </button>
-      )}
-      <div className="m-field">
-        <span>Permission</span>
-        <Dropdown
-          className="dropdown-modal"
-          ariaLabel="Sharing permission"
-          value={permission}
-          options={[
-            { label: 'View Only', value: 'View Only' },
-            { label: 'View and Download', value: 'View and Download' },
-          ]}
-          onChange={(value) => {
-            if (value === 'View Only' || value === 'View and Download') setPermission(value);
-          }}
-        />
-      </div>
-      <label className="m-field">
-        Expiration date
-        <input
-          type="date"
-          min={dateKeyFromToday(1)}
-          value={expiresAt}
-          onChange={(event) => {
-            setExpiresAt(event.target.value);
-            setError('');
-          }}
-        />
-      </label>
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
-      <p className="m-text">
-        {!request && 'Only doctors who accepted an appointment with you are listed. '}
-        The doctor sees only what you select, and you can revoke access at any time.
-      </p>
-      <div className="m-actions">
-        <button type="button" className="m-btn" onClick={closeModal}>
-          Cancel
-        </button>
-        <button
-          type="button"
-          className="m-btn primary"
+        <Field label="What to share" group>
+          <div className="picks is-long">
+            <Pick
+              icon="heart"
+              title="My medical history"
+              text={`${
+                history.length
+                  ? 'Diagnoses, allergies and medications, with later changes'
+                  : 'Nothing added yet'
+              }${asked(HISTORY_CATEGORY) ? ' • Asked for' : ''}`}
+              disabled={!history.length}
+              checked={selectedIds.includes(MEDICAL_HISTORY)}
+              onChange={(checked) => toggle(MEDICAL_HISTORY, checked)}
+            />
+            {listed.map((record) => (
+              <Pick
+                key={record.id}
+                icon={recordIcon(record.category)}
+                kind={record.category}
+                title={record.title}
+                text={`${showDay(record.recordDate)}${asked(record.category) ? ' • Asked for' : ''}`}
+                checked={selectedIds.includes(record.id)}
+                onChange={(checked) => toggle(record.id, checked)}
+              />
+            ))}
+          </div>
+          {!listed.length && <p className="m-meta">You have no records to share yet.</p>}
+          {request && (
+            <button
+              type="button"
+              className="m-btn small"
+              onClick={() =>
+                openModal({
+                  kind: 'upload',
+                  answering: { requestId: request.id, selected: selectedIds },
+                })
+              }
+            >
+              <Icon name="up" />
+              Upload a missing record
+            </button>
+          )}
+        </Field>
+        <Field label="The doctor can" group>
+          <div className="picks">
+            <Pick
+              type="radio"
+              name="permission"
+              icon="eye"
+              title="Only view"
+              text="Read it in MediVault"
+              checked={permission === 'View Only'}
+              onChange={() => setPermission('View Only')}
+            />
+            <Pick
+              type="radio"
+              name="permission"
+              icon="dl"
+              title="View and download"
+              text="Also keep a copy"
+              checked={permission === 'View and Download'}
+              onChange={() => setPermission('View and Download')}
+            />
+          </div>
+        </Field>
+        <Field label="Access ends" group>
+          <div className="m-until">
+            <Chips
+              label="Length of access"
+              value={expiresAt}
+              options={PERIODS.map(({ days, label }) => ({ value: dateKeyFromToday(days), label }))}
+              onChange={(value) => {
+                setExpiresAt(value);
+                clearError();
+              }}
+            />
+            <input
+              type="date"
+              aria-label="Last day of access"
+              min={dateKeyFromToday(1)}
+              value={expiresAt}
+              onChange={(event) => setExpiresAt(event.target.value)}
+            />
+          </div>
+        </Field>
+        <FormError text={error} />
+        <FormActions
+          submit="Share"
+          busy={busy}
           disabled={!records.length && !history.length}
-          onClick={submit}
+          onCancel={closeModal}
         >
-          Confirm sharing
-        </button>
-      </div>
+          <p className="m-sum" aria-live="polite">
+            {selectedIds.length > 0 && `${selectedIds.length} selected`}
+          </p>
+        </FormActions>
+      </form>
     </Modal>
   );
 }
@@ -234,38 +257,39 @@ export function ShareModal({ recordId, doctorId: chosenId, requestId, selected }
 export function DeclineRequestModal({ id }: { id: string }) {
   const { requests, declineRequest, closeModal, notify } = useApp();
   const [message, setMessage] = useState('');
+  const { busy, submit } = useSend(async () => {
+    notify((await declineRequest(id, message)) ?? 'Request declined.');
+    closeModal();
+    return null;
+  });
   const request = requests.find((item) => item.id === id);
   if (!request) return null;
   return (
-    <Modal title="Decline this request?" onClose={closeModal}>
-      <p className="m-text">
-        {request.doctorName} will be told that you declined. Your appointment does not change.
-      </p>
-      <label className="m-field">
-        Message to the doctor (optional)
-        <textarea
-          rows={3}
-          maxLength={MAX_REQUEST_TEXT}
-          placeholder="For example: I do not have this report"
-          value={message}
-          onChange={(event) => setMessage(event.target.value)}
+    <Modal
+      title="Decline this request?"
+      note={`${request.doctorName} will be told that you declined. Your appointment does not change.`}
+      icon="ban"
+      kind="Blood Tests"
+      onClose={closeModal}
+    >
+      <form onSubmit={submit} noValidate>
+        <Field label="Message to the doctor" optional count={[message.length, MAX_REQUEST_TEXT]}>
+          <textarea
+            rows={3}
+            maxLength={MAX_REQUEST_TEXT}
+            placeholder="For example: I do not have this report"
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+          />
+        </Field>
+        <FormActions
+          submit="Decline request"
+          danger
+          busy={busy}
+          cancel="Keep request"
+          onCancel={closeModal}
         />
-      </label>
-      <div className="m-actions">
-        <button type="button" className="m-btn" onClick={closeModal}>
-          Keep request
-        </button>
-        <button
-          type="button"
-          className="m-btn danger"
-          onClick={async () => {
-            notify((await declineRequest(id, message)) ?? 'Request declined.');
-            closeModal();
-          }}
-        >
-          Decline request
-        </button>
-      </div>
+      </form>
     </Modal>
   );
 }

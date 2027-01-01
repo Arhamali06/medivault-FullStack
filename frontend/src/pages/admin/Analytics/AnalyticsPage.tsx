@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { SelectField, StatGrid, Tabs } from '../../../components/admin/ui/Bits';
+import { SelectField } from '../../../components/admin/ui/Bits';
 import {
   BarList,
   Donut,
@@ -8,9 +8,10 @@ import {
   type Series,
 } from '../../../components/admin/ui/Charts';
 import { PeriodPicker, usePeriod } from '../../../components/admin/ui/PeriodPicker';
-import { CardHead } from '../../../components/doctor/ui/Bits';
 import { Icon } from '../../../components/patient/icons/Icon';
 import type { IconName } from '../../../components/patient/icons/iconNames';
+import { Chips } from '../../../components/patient/ui/Chips';
+import { Figures } from '../../../components/staff/Figures';
 import { useAdmin } from '../../../context/AdminStore';
 import { CHART } from '../../../data/adminOptions';
 import {
@@ -30,34 +31,34 @@ import { createReport, type ReportKind } from './reports';
 import { accountSlices, verificationSlices, visitSlices } from './slices';
 
 type Tab = 'users' | 'appointments' | 'doctors' | 'reports';
-const TABS: { value: Tab; label: string; icon: IconName }[] = [
-  { value: 'users', label: 'Users', icon: 'users' },
-  { value: 'appointments', label: 'Appointments', icon: 'cal' },
-  { value: 'doctors', label: 'Doctors', icon: 'steth' },
-  { value: 'reports', label: 'Reports', icon: 'file' },
+const TABS: { value: Tab; label: string }[] = [
+  { value: 'users', label: 'Users' },
+  { value: 'appointments', label: 'Appointments' },
+  { value: 'doctors', label: 'Doctors' },
+  { value: 'reports', label: 'Reports' },
 ];
 const REPORTS: { kind: ReportKind; label: string; text: string; icon: IconName }[] = [
   {
     kind: 'users',
-    label: 'User Statistics',
+    label: 'Users',
     text: 'Registrations and account status',
     icon: 'users',
   },
   {
     kind: 'appointments',
-    label: 'Appointment Statistics',
+    label: 'Appointments',
     text: 'Bookings by period and status',
     icon: 'cal',
   },
   {
     kind: 'verification',
-    label: 'Doctor Verification',
+    label: 'Doctor verification',
     text: 'Applications and decisions',
     icon: 'shk',
   },
   {
     kind: 'activity',
-    label: 'Platform Activity',
+    label: 'Activity',
     text: 'Events from the audit log',
     icon: 'pulse',
   },
@@ -139,17 +140,17 @@ export default function AnalyticsPage() {
 
   return (
     <>
-      <div className="a-bar">
-        <Tabs<Tab> label="Analytics" value={tab} onChange={setTab} tabs={TABS} />
-        <div className="a-analytics-filter">
+      <div className="page-head">
+        <Chips<Tab> label="Analytics" value={tab} options={TABS} onChange={setTab} />
+        <div className="head-actions">
           <PeriodPicker value={period} />
           <SelectField
             label="Group by"
             value={group}
             options={[
               { value: 'auto', label: 'Group: automatic' },
-              { value: 'month', label: 'Group: monthly' },
-              { value: 'year', label: 'Group: yearly' },
+              { value: 'month', label: 'By month' },
+              { value: 'year', label: 'By year' },
             ]}
             onChange={setGroup}
           />
@@ -158,34 +159,31 @@ export default function AnalyticsPage() {
 
       {tab === 'users' && (
         <>
-          <StatGrid
-            stats={[
-              { icon: 'users', tone: 'g', value: patients.length, label: 'Total Patients' },
-              { icon: 'steth', tone: 'b', value: doctors.length, label: 'Total Doctors' },
-              {
-                icon: 'plus',
-                tone: 'v',
-                value: sum(newPatients) + sum(newDoctors),
-                label: 'New Registrations',
-                hint: 'In this period',
-              },
-              {
-                icon: 'okc',
-                tone: 'g',
-                value: `${percent(active, users.length)}%`,
-                label: 'Active Accounts',
-              },
-            ]}
-          />
-          <section className="a-two">
-            <div className="card d-pad a-span">
-              <CardHead
-                icon="pulse"
-                title="Registered Users"
-                text="Total at the end of each period"
-              >
+          <section className="card panel figures-card">
+            <Figures
+              figures={[
+                { value: patients.length, label: 'Patients' },
+                { value: doctors.length, label: 'Doctors' },
+                {
+                  value: sum(newPatients) + sum(newDoctors),
+                  label: 'New people',
+                  hint: 'in this period',
+                },
+                {
+                  value: percent(active, users.length),
+                  unit: '%',
+                  label: 'Active accounts',
+                },
+              ]}
+            />
+          </section>
+          <section className="charts">
+            <div className="card panel is-wide">
+              <div className="panel-head">
+                <h2>Registered users</h2>
                 <Legend series={growthSeries} />
-              </CardHead>
+                <p>All together at the end of each period</p>
+              </div>
               <TimeChart
                 kind="line"
                 label="Registered patients and doctors"
@@ -193,20 +191,25 @@ export default function AnalyticsPage() {
                 series={growthSeries}
               />
             </div>
-            <div className="card d-pad">
-              <CardHead icon="user" title="Patient Registrations" text="New patients per period" />
+            <div className="card panel">
+              <div className="panel-head">
+                <h2>New patients</h2>
+                <p>In each period</p>
+              </div>
               {chart('New patients', 'New patients', CHART.green, newPatients)}
             </div>
-            <div className="card d-pad">
-              <CardHead icon="steth" title="Doctor Registrations" text="New doctors per period" />
+            <div className="card panel">
+              <div className="panel-head">
+                <h2>New doctors</h2>
+                <p>In each period</p>
+              </div>
               {chart('New doctors', 'New doctors', CHART.blue, newDoctors)}
             </div>
-            <div className="card d-pad a-span">
-              <CardHead
-                icon="shield"
-                title="Active and Suspended Users"
-                text="All accounts today"
-              />
+            <div className="card panel is-wide">
+              <div className="panel-head">
+                <h2>Active and suspended</h2>
+                <p>All accounts today</p>
+              </div>
               <Donut
                 slices={accountSlices(users)}
                 value={users.length.toLocaleString()}
@@ -219,40 +222,43 @@ export default function AnalyticsPage() {
 
       {tab === 'appointments' && (
         <>
-          <StatGrid
-            stats={[
-              { icon: 'cal', tone: 'v', value: visits.length, label: 'Total Appointments' },
-              {
-                icon: 'plus',
-                tone: 'b',
-                value: booked.length,
-                label: 'Booked',
-                hint: 'In this period',
-              },
-              {
-                icon: 'okc',
-                tone: 'g',
-                value: `${percent(completed, booked.length)}%`,
-                label: 'Completed',
-                hint: 'Of those booked',
-              },
-              {
-                icon: 'ban',
-                tone: 'r',
-                value: booked.filter((visit) => ['Cancelled', 'Rejected'].includes(visit.status))
-                  .length,
-                label: 'Cancelled or Rejected',
-                hint: 'Of those booked',
-              },
-            ]}
-          />
-          <section className="a-two">
-            <div className="card d-pad">
-              <CardHead icon="bars" title="Booked Appointments" text="By the day of booking" />
+          <section className="card panel figures-card">
+            <Figures
+              figures={[
+                { value: visits.length, label: 'Appointments' },
+                {
+                  value: booked.length,
+                  label: 'Booked',
+                  hint: 'in this period',
+                },
+                {
+                  value: percent(completed, booked.length),
+                  unit: '%',
+                  label: 'Completed',
+                  hint: 'of those booked',
+                },
+                {
+                  value: booked.filter((visit) => ['Cancelled', 'Rejected'].includes(visit.status))
+                    .length,
+                  label: 'Cancelled or rejected',
+                  hint: 'of those booked',
+                },
+              ]}
+            />
+          </section>
+          <section className="charts">
+            <div className="card panel">
+              <div className="panel-head">
+                <h2>Booked</h2>
+                <p>By the day of booking</p>
+              </div>
               {chart('Booked appointments', 'Booked', CHART.violet, countIn(bookedDays, buckets))}
             </div>
-            <div className="card d-pad">
-              <CardHead icon="okc" title="Completed Appointments" text="By the appointment date" />
+            <div className="card panel">
+              <div className="panel-head">
+                <h2>Completed</h2>
+                <p>By the appointment date</p>
+              </div>
               {chart(
                 'Completed appointments',
                 'Completed',
@@ -260,16 +266,22 @@ export default function AnalyticsPage() {
                 countIn(heldDays, buckets),
               )}
             </div>
-            <div className="card d-pad">
-              <CardHead icon="cal" title="Status Distribution" text="Booked in this period" />
+            <div className="card panel">
+              <div className="panel-head">
+                <h2>What became of them</h2>
+                <p>Booked in this period</p>
+              </div>
               <Donut
                 slices={visitSlices(booked)}
                 value={booked.length.toLocaleString()}
                 caption="Booked"
               />
             </div>
-            <div className="card d-pad">
-              <CardHead icon="steth" title="Appointments per Doctor" text="Booked in this period" />
+            <div className="card panel">
+              <div className="panel-head">
+                <h2>Busiest doctors</h2>
+                <p>Booked in this period</p>
+              </div>
               <BarList bars={busiest} color={CHART.violet} />
             </div>
           </section>
@@ -278,45 +290,55 @@ export default function AnalyticsPage() {
 
       {tab === 'doctors' && (
         <>
-          <StatGrid
-            stats={[
-              { icon: 'steth', tone: 'b', value: doctors.length, label: 'Total Doctors' },
-              { icon: 'shk', tone: 'g', value: verified, label: 'Verified Doctors' },
-              {
-                icon: 'okc',
-                tone: 'v',
-                value: approved.length,
-                label: 'Approved',
-                hint: 'In this period',
-              },
-              {
-                icon: 'ban',
-                tone: 'r',
-                value: rejected.length,
-                label: 'Rejected',
-                hint: 'In this period',
-              },
-            ]}
-          />
-          <section className="a-two">
-            <div className="card d-pad">
-              <CardHead icon="bars" title="Doctors by Specialization" text="All doctors today" />
+          <section className="card panel figures-card">
+            <Figures
+              figures={[
+                { value: doctors.length, label: 'Doctors' },
+                { value: verified, label: 'Verified' },
+                {
+                  value: approved.length,
+                  label: 'Approved',
+                  hint: 'in this period',
+                },
+                {
+                  value: rejected.length,
+                  label: 'Rejected',
+                  hint: 'in this period',
+                },
+              ]}
+            />
+          </section>
+          <section className="charts">
+            <div className="card panel">
+              <div className="panel-head">
+                <h2>Specializations</h2>
+                <p>All doctors today</p>
+              </div>
               <BarList bars={specialties} color={CHART.blue} />
             </div>
-            <div className="card d-pad">
-              <CardHead icon="shk" title="Verification Status" text="All doctors today" />
+            <div className="card panel">
+              <div className="panel-head">
+                <h2>Verification</h2>
+                <p>All doctors today</p>
+              </div>
               <Donut
                 slices={verificationSlices(doctors)}
                 value={`${percent(verified, doctors.length)}%`}
                 caption="Verified"
               />
             </div>
-            <div className="card d-pad">
-              <CardHead icon="steth" title="Doctor Registrations" text="New doctors per period" />
+            <div className="card panel">
+              <div className="panel-head">
+                <h2>New doctors</h2>
+                <p>In each period</p>
+              </div>
               {chart('New doctors', 'New doctors', CHART.blue, newDoctors)}
             </div>
-            <div className="card d-pad">
-              <CardHead icon="okc" title="Approved Doctors" text="By the day of the decision" />
+            <div className="card panel">
+              <div className="panel-head">
+                <h2>Approved doctors</h2>
+                <p>By the day of the decision</p>
+              </div>
               {chart(
                 'Approved doctors',
                 'Approved',
@@ -350,7 +372,7 @@ export default function AnalyticsPage() {
               </button>
             ))}
           </section>
-          <section className="card d-pad a-report">
+          <section className="card panel a-report">
             <div className="a-report-head">
               <div>
                 <h2>{report.title}</h2>
@@ -361,11 +383,16 @@ export default function AnalyticsPage() {
                 </small>
               </div>
               <div className="a-report-tools">
-                <button type="button" className="d-yes" disabled={!valid} onClick={exportCsv}>
-                  <Icon name="dl" /> Export CSV
+                <button
+                  type="button"
+                  className="page-btn is-main"
+                  disabled={!valid}
+                  onClick={exportCsv}
+                >
+                  <Icon name="dl" /> Save as CSV
                 </button>
-                <button type="button" className="d-plain" disabled={!valid} onClick={print}>
-                  <Icon name="file" /> Export PDF
+                <button type="button" className="page-btn" disabled={!valid} onClick={print}>
+                  <Icon name="file" /> Save as PDF
                 </button>
               </div>
             </div>
@@ -404,12 +431,15 @@ export default function AnalyticsPage() {
                     </tbody>
                   </table>
                 </div>
-                {!report.rows.length && <p className="empty">Nothing happened in this period.</p>}
+                {!report.rows.length && (
+                  <p className="panel-empty">Nothing happened in this period.</p>
+                )}
               </>
             )}
           </section>
-          <p className="d-note a-gap">
-            Export PDF opens the print window of your browser: choose &quot;Save as PDF&quot; there.
+          <p className="page-note">
+            <Icon name="info" />
+            “Save as PDF” opens the print window of your browser: choose “Save as PDF” there.
             Reports hold counts and account data, never medical data.
           </p>
         </>

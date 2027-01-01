@@ -15,18 +15,16 @@ const GROUPS: { kind: HistoryKind; title: string; icon: IconName }[] = [
 export function SharedHistory({ patientId }: { patientId: string }) {
   const entries = useDoctor().histories.get(patientId);
   return (
-    <div className="d-block">
-      <h3>Medical history from the patient</h3>
-      {!entries && (
-        <p>Not shared with you. You can ask for it with a record request (Medical History).</p>
-      )}
+    <section className="part">
+      <h3>Written by the patient</h3>
+      {!entries && <p>Not shared with you. You can ask for it with a record request.</p>}
       {entries?.length === 0 && <p>The patient has not entered anything yet.</p>}
       {entries &&
         GROUPS.map(({ kind, title, icon }) => {
           const list = entries.filter((entry) => entry.kind === kind);
           return (
             entries.length > 0 && (
-              <div className="d-history" key={kind}>
+              <div className="told-group" key={kind}>
                 <h4>
                   <Icon name={icon} /> {title}
                 </h4>
@@ -47,6 +45,6 @@ export function SharedHistory({ patientId }: { patientId: string }) {
             )
           );
         })}
-    </div>
+    </section>
   );
 }

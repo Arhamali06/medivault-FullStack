@@ -6,7 +6,6 @@
 :where(body.mv-patient) button,
 :where(body.mv-patient) a,
 .card,
-.stat,
 .tab {
   transition:
     transform 0.18s ease,
@@ -26,21 +25,8 @@
 .tab:active {
   transform: none;
 }
-.card:hover,
-.stat:hover {
+.card:hover {
   box-shadow: 0 10px 28px rgba(20, 90, 78, 0.13);
-}
-.stat:hover {
-  transform: translateY(-3px);
-}
-.va:hover {
-  background: var(--mint);
-  border-color: var(--teal);
-}
-.btn:hover,
-.cf:hover {
-  filter: brightness(1.12);
-  transform: translateY(-1px);
 }
 .tab:hover:not(.on) {
   background: var(--mint);
@@ -298,25 +284,6 @@
   color: var(--pri2);
   font-weight: 600;
 }
-.summary-choice {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin-top: 14px;
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--soft);
-  font-size: 14px;
-  cursor: pointer;
-}
-.summary-choice input {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin: 1px 0 0;
-  accent-color: var(--pri2);
-}
-.summary-choice small,
 .summary-start small,
 .ai-summary small {
   display: block;
@@ -408,9 +375,6 @@
 }
 .request-upload {
   margin-top: 10px;
-}
-.share-record-options small {
-  color: var(--mute);
 }
 
 .ai-answer > div + div {

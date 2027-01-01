@@ -279,6 +279,11 @@
 .tool .dropdown-trigger {
   color: var(--ink);
 }
+/* The box around it already shows the focus. */
+.app .tool .dropdown-trigger:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
 .tools .form-error {
   flex-basis: 100%;
   margin: 0;

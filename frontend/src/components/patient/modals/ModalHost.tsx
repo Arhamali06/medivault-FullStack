@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../../context/AppStore';
+import { ConfirmDialog } from '../../dialog/ConfirmDialog';
+import { recordIcon } from '../../../utils/recordQuestions';
+import { Icon } from '../icons/Icon';
 import { Modal } from '../ui/Modal';
 import { VerificationBadge } from '../ui/VerificationBadge';
 import { PATIENT_ROUTES } from '../../../routes/paths';
@@ -11,12 +14,27 @@ import { useSession } from '../../../services/clinic/clinicStore';
 import { AiSummary, SUMMARY_PRIVACY } from '../../common/AiSummary';
 import { previewFile } from '../../../services/api';
 import { downloadRecord, recordFilePath } from '../../../utils/downloadRecord';
+import type { RecordStatus } from '../../../types/clinic';
 import { EditRecordModal } from './EditRecordModal';
 import { HistoryModal } from './HistoryModal';
 import { DeclineRequestModal, ShareModal } from './ShareModals';
 import { UploadModal } from './UploadModal';
 
 const loadFile = (id: string) => previewFile(recordFilePath('patient', id));
+
+/** What the state of a record means for its summary. */
+const SUMMARY_STATE: Record<RecordStatus, string> = {
+  Processed: 'Summary ready',
+  Processing: 'Summary is being written',
+  'Not Processed': 'No summary yet',
+  Failed: 'Summary failed',
+};
+const SUMMARY_TONE: Record<RecordStatus, string> = {
+  Processed: 'is-ok',
+  Processing: 'is-wa',
+  'Not Processed': '',
+  Failed: 'is-er',
+};
 
 function RecordModal({ id }: { id: string }) {
   const { records, closeModal, notify, openModal, removeRecord, summarizeRecord } = useApp();
@@ -45,18 +63,20 @@ function RecordModal({ id }: { id: string }) {
     });
 
   return (
-    <Modal title={record.title} onClose={closeModal}>
-      <p className="m-meta">
-        {record.provider} • {record.fileType} • {record.category}
-      </p>
-      <p className="m-meta">
-        Record date: {showDay(record.recordDate)} • Uploaded: {showMoment(record.uploadedAt)}
-      </p>
-      <span
-        className={`pill ${record.status === 'Processed' ? 'p-ok' : record.status === 'Failed' ? 'p-er' : 'p-wa'}`}
-      >
-        {record.status}
-      </span>
+    <Modal
+      title={record.title}
+      note={record.provider}
+      icon={recordIcon(record.category)}
+      kind={record.category}
+      size="wide"
+      onClose={closeModal}
+    >
+      <ul className="m-tags">
+        <li>{record.category}</li>
+        <li>{showDay(record.recordDate)}</li>
+        <li>{record.fileType}</li>
+        <li className={SUMMARY_TONE[record.status]}>{SUMMARY_STATE[record.status]}</li>
+      </ul>
       {previewUrl && record.fileType === 'PDF' ? (
         <iframe className="record-preview" title={`${record.title} preview`} src={previewUrl} />
       ) : previewUrl && (record.fileType === 'JPG' || record.fileType === 'PNG') ? (
@@ -86,8 +106,10 @@ function RecordModal({ id }: { id: string }) {
             <small>{SUMMARY_PRIVACY}</small>
           </div>
         )}
-      <div className="m-actions">
-        <button type="button" className="m-btn danger" onClick={requestDelete}>
+      <p className="m-meta">Uploaded {showMoment(record.uploadedAt)}</p>
+      <div className="m-actions d-wrap">
+        <button type="button" className="m-btn is-red" onClick={requestDelete}>
+          <Icon name="trash" />
           Delete
         </button>
         <button
@@ -95,6 +117,7 @@ function RecordModal({ id }: { id: string }) {
           className="m-btn"
           onClick={() => openModal({ kind: 'edit-record', id: record.id })}
         >
+          <Icon name="pen" />
           Edit
         </button>
         <button
@@ -102,6 +125,7 @@ function RecordModal({ id }: { id: string }) {
           className="m-btn"
           onClick={() => openModal({ kind: 'share', recordId: record.id })}
         >
+          <Icon name="share" />
           Share
         </button>
         <button
@@ -113,6 +137,7 @@ function RecordModal({ id }: { id: string }) {
             if (problem) notify(problem);
           }}
         >
+          <Icon name="dl" />
           Download
         </button>
       </div>
@@ -127,27 +152,34 @@ function DoctorModal({ id }: { id: string }) {
   if (!doctor) return null;
 
   return (
-    <Modal title={`${doctor.name} profile`} onClose={closeModal}>
-      <div className="doctor-modal-profile">
+    <Modal
+      title={doctor.name}
+      note={`${doctor.specialty}, ${doctor.hospital}`}
+      icon="steth"
+      onClose={closeModal}
+    >
+      <div className="m-doctor">
         <img src={doctorPhoto(doctor)} alt="" />
         <div>
-          <h3>{doctor.name}</h3>
-          <p>
-            {doctor.specialty} · {doctor.hospital}
-          </p>
-          <p>
-            {doctor.qualifications} · {doctor.experience} years of experience
-          </p>
-          <p>
-            Consultation fee:{' '}
-            {doctor.fee === null ? 'not provided' : `Rs. ${doctor.fee.toLocaleString()}`}
-          </p>
-          <p>
-            License: {doctor.licenseNumber} · Next free day: {doctor.availability}
-          </p>
           <VerificationBadge status={doctor.verification} />
+          <p>{doctor.qualifications}</p>
+          <small>PMDC number {doctor.licenseNumber}</small>
         </div>
       </div>
+      <dl className="m-numbers">
+        <div>
+          <dt>Experience</dt>
+          <dd>{doctor.experience} years</dd>
+        </div>
+        <div>
+          <dt>Fee</dt>
+          <dd>{doctor.fee === null ? 'Not listed' : `Rs. ${doctor.fee.toLocaleString()}`}</dd>
+        </div>
+        <div>
+          <dt>Next free day</dt>
+          <dd>{doctor.availability}</dd>
+        </div>
+      </dl>
       {doctor.about && <p className="m-text">{doctor.about}</p>}
       {!doctor.listed && <p className="m-text">This doctor cannot be booked at the moment.</p>}
       <div className="m-actions">
@@ -191,25 +223,6 @@ export function ModalHost() {
     case 'history':
       return <HistoryModal kind={modal.entry} id={modal.id} />;
     case 'confirm':
-      return (
-        <Modal title={modal.title} onClose={closeModal}>
-          <p className="m-text">{modal.message}</p>
-          <div className="m-actions">
-            <button type="button" className="m-btn" onClick={closeModal}>
-              {modal.cancelLabel ?? 'Cancel'}
-            </button>
-            <button
-              type="button"
-              className={modal.danger ? 'm-btn danger' : 'm-btn primary'}
-              onClick={() => {
-                closeModal();
-                modal.onConfirm();
-              }}
-            >
-              {modal.confirmLabel}
-            </button>
-          </div>
-        </Modal>
-      );
+      return <ConfirmDialog question={modal} onClose={closeModal} />;
   }
 }

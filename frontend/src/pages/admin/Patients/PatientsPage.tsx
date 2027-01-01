@@ -1,14 +1,9 @@
 import { useState } from 'react';
-import {
-  AccountTag,
-  SearchField,
-  SelectField,
-  StatGrid,
-  UserCell,
-} from '../../../components/admin/ui/Bits';
+import { AccountTag, SearchField, SelectField, UserCell } from '../../../components/admin/ui/Bits';
 import { DataTable, type Column } from '../../../components/admin/ui/DataTable';
 import { ActionMenu } from '../../../components/doctor/ui/ActionMenu';
 import { Icon } from '../../../components/patient/icons/Icon';
+import { Chips } from '../../../components/patient/ui/Chips';
 import { useAdmin } from '../../../context/AdminStore';
 import { useAdminActions } from '../../../hooks/useAdminActions';
 import type { AdminPatient } from '../../../types/admin';
@@ -16,7 +11,8 @@ import { dayOf } from '../../../utils/analytics';
 import { dateKeyFromToday } from '../../../utils/dates';
 import { formatAgo, formatDay } from '../../../utils/schedule';
 
-const ANY_STATUS = 'All Statuses';
+const ANY_STATUS = 'All';
+const STATUSES = ['Active', 'Inactive', 'Suspended'];
 const PERIODS = [
   { value: '0', label: 'Registered any time' },
   { value: '7', label: 'Last 7 days' },
@@ -30,12 +26,12 @@ const COLUMNS: Column<AdminPatient>[] = [
   { label: 'Patient ID', render: (patient) => patient.pid },
   {
     label: 'Phone',
-    render: (patient) => <span className="a-nowrap">{patient.phone || 'Not added'}</span>,
+    render: (patient) => <span className="table-nowrap">{patient.phone || 'Not added'}</span>,
   },
   { label: 'Registered', render: (patient) => formatDay(dayOf(patient.registeredAt)) },
   { label: 'Status', render: (patient) => <AccountTag status={patient.status} /> },
   {
-    label: 'Last Login',
+    label: 'Last sign-in',
     render: (patient) => (patient.lastLoginAt ? formatAgo(patient.lastLoginAt) : 'Never'),
   },
 ];
@@ -48,15 +44,15 @@ export default function PatientsPage() {
   const [period, setPeriod] = useState('0');
   const [sort, setSort] = useState('newest');
 
-  const count = (test: (patient: AdminPatient) => boolean) => patients.filter(test).length;
-  const registeredIn = (patient: AdminPatient, days: number) =>
-    dayOf(patient.registeredAt) > dateKeyFromToday(-days);
+  const since = dateKeyFromToday(-Number(period));
+  const inPeriod = patients.filter(
+    (patient) => period === '0' || dayOf(patient.registeredAt) > since,
+  );
   const term = query.trim().toLowerCase();
-  const shown = patients
+  const shown = inPeriod
     .filter(
       (patient) =>
         (status === ANY_STATUS || patient.status === status) &&
-        (period === '0' || registeredIn(patient, Number(period))) &&
         `${patient.name} ${patient.email} ${patient.pid}`.toLowerCase().includes(term),
     )
     .sort((a, b) =>
@@ -67,38 +63,22 @@ export default function PatientsPage() {
 
   return (
     <>
-      <StatGrid
-        stats={[
-          { icon: 'users', tone: 'g', value: patients.length, label: 'Total Patients' },
-          {
-            icon: 'okc',
-            tone: 'b',
-            value: count((patient) => patient.status === 'Active'),
-            label: 'Active Patients',
-          },
-          {
-            icon: 'ban',
-            tone: 'r',
-            value: count((patient) => patient.status === 'Suspended'),
-            label: 'Suspended Patients',
-          },
-          {
-            icon: 'user',
-            tone: 'v',
-            value: count((patient) => registeredIn(patient, 30)),
-            label: 'New Registrations',
-            hint: 'In the last 30 days',
-          },
-        ]}
-      />
-      <section className="d-filters">
-        <SearchField label="Search by name, email or ID" value={query} onChange={setQuery} />
-        <SelectField
+      <div className="page-head">
+        <Chips
           label="Account status"
           value={status}
-          options={[ANY_STATUS, 'Active', 'Inactive', 'Suspended']}
           onChange={setStatus}
+          options={[
+            { value: ANY_STATUS, label: 'All', count: inPeriod.length },
+            ...STATUSES.map((value) => ({
+              value,
+              count: inPeriod.filter((patient) => patient.status === value).length,
+            })),
+          ]}
         />
+      </div>
+      <section className="card tools">
+        <SearchField label="Search by name, email or ID" value={query} onChange={setQuery} />
         <SelectField
           label="Registration period"
           value={period}
@@ -116,10 +96,6 @@ export default function PatientsPage() {
           onChange={setSort}
         />
       </section>
-      <p className="d-note a-privacy">
-        <Icon name="lock" /> You manage accounts here. Medical records, prescriptions, diagnoses and
-        allergies are not available to administrators.
-      </p>
       <DataTable
         key={[status, period, term, sort].join('|')}
         noun="patients"
@@ -135,15 +111,20 @@ export default function PatientsPage() {
           <>
             <button
               type="button"
-              className="d-plain"
+              className="page-btn small"
               onClick={() => openModal({ kind: 'user', id: patient.id })}
             >
-              <Icon name="eye" /> View Profile
+              View
             </button>
             <ActionMenu label={`More actions for ${patient.name}`} items={menuFor(patient)} />
           </>
         )}
       />
+      <p className="page-note">
+        <Icon name="lock" />
+        You manage accounts here. Medical records, prescriptions and allergies are not visible to
+        administrators.
+      </p>
     </>
   );
 }

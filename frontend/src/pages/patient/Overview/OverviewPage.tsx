@@ -23,7 +23,7 @@ import { recordIcon, suggestedQuestions } from '../../../utils/recordQuestions';
 import { AskBox } from './AskBox';
 import { HealthLine, type LineEvent } from './HealthLine';
 import { RecentRecords } from './RecentRecords';
-import './overview.css';
+import '../../../styles/home.css';
 
 const HEALTH: { kind: HistoryKind; label: string; icon: IconName }[] = [
   { kind: 'allergy', label: 'Allergies', icon: 'warn' },

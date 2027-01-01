@@ -1,16 +1,16 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { ActionMenu } from '../../../components/doctor/ui/ActionMenu';
 import { PatientAvatar } from '../../../components/doctor/ui/Avatars';
-import { CardHead, EmptyState, VisitStatusTag } from '../../../components/doctor/ui/Bits';
+import { VisitStatusTag } from '../../../components/doctor/ui/Bits';
 import { Pagination, paginate } from '../../../components/doctor/ui/Pagination';
 import { Icon } from '../../../components/patient/icons/Icon';
-import { Dropdown } from '../../../components/patient/ui/Dropdown';
+import { Chips } from '../../../components/patient/ui/Chips';
 import { useDoctor } from '../../../context/DoctorStore';
 import { useVisitActions } from '../../../hooks/useVisitActions';
 import { byTime, formatDay, statusOf } from '../../../utils/schedule';
 
+const ALL = 'All';
 const STATUSES = [
-  'All statuses',
   'Requested',
   'Confirmed',
   'Completed',
@@ -19,48 +19,37 @@ const STATUSES = [
   'No-show',
   'Expired',
 ];
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 10;
 
-interface AllAppointmentsProps {
-  /** Opens the list with only the open requests. */
-  pendingOnly?: boolean;
-  onBack: () => void;
-}
-
-export function AllAppointments({ pendingOnly, onBack }: AllAppointmentsProps) {
-  const { visits, patientById } = useDoctor();
+/** Every appointment of this doctor, newest first. `pendingOnly` starts with the open requests. */
+export function AllAppointments({ pendingOnly }: { pendingOnly?: boolean }) {
+  const { visits, patientById, openModal } = useDoctor();
   const { menuFor } = useVisitActions();
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState(pendingOnly ? 'Requested' : STATUSES[0]);
+  const [status, setStatus] = useState(pendingOnly ? 'Requested' : ALL);
   const [page, setPage] = useState(1);
 
   const term = query.trim().toLowerCase();
-  const matching = visits
-    .filter((visit) => {
-      const patient = patientById(visit.patientId);
-      return (
-        (status === STATUSES[0] || statusOf(visit) === status) &&
-        `${patient?.name} ${patient?.pid} ${visit.type} ${visit.reason} ${formatDay(visit.date)}`
-          .toLowerCase()
-          .includes(term)
-      );
-    })
+  const found = visits.filter((visit) => {
+    const patient = patientById(visit.patientId);
+    return `${patient?.name} ${patient?.pid} ${visit.type} ${visit.reason} ${formatDay(visit.date)}`
+      .toLowerCase()
+      .includes(term);
+  });
+  const countOf = (value: string) => found.filter((visit) => statusOf(visit) === value).length;
+  const matching = found
+    .filter((visit) => status === ALL || statusOf(visit) === status)
     .sort((a, b) => byTime(b, a));
   const { current, rows } = paginate(matching, page, PAGE_SIZE);
 
   return (
-    <div className="d-card d-pad">
-      <CardHead icon="list" title="All Appointments" text="Past, upcoming and requested visits.">
-        <button type="button" className="va" onClick={onBack}>
-          <Icon name="left" /> Back
-        </button>
-      </CardHead>
-      <div className="d-filter-row">
-        <label className="d-field">
+    <>
+      <div className="card tools">
+        <label className="tool tool-search">
           <Icon name="search" />
           <input
             aria-label="Search appointments"
-            placeholder="Search by patient, visit type or date..."
+            placeholder="Search by patient, visit type or date"
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -68,58 +57,67 @@ export function AllAppointments({ pendingOnly, onBack }: AllAppointmentsProps) {
             }}
           />
         </label>
-        <div className="d-field d-select">
-          <Dropdown
-            ariaLabel="Status"
-            value={status}
-            options={STATUSES.map((value) => ({ label: value, value }))}
-            onChange={(value) => {
-              setStatus(value);
-              setPage(1);
-            }}
-          />
-        </div>
+        <Chips
+          label="Status"
+          value={status}
+          options={[
+            { value: ALL, count: found.length },
+            // Only what is there, so the row stays short.
+            ...STATUSES.map((value) => ({ value, count: countOf(value) })).filter(
+              ({ value, count }) => count || value === status,
+            ),
+          ]}
+          onChange={(value) => {
+            setStatus(value);
+            setPage(1);
+          }}
+        />
       </div>
       {rows.length ? (
-        <ul className="d-visits">
-          {rows.map((visit) => {
-            const patient = patientById(visit.patientId);
-            return (
-              patient && (
-                <li className="d-visit compact" key={visit.id}>
-                  <PatientAvatar patient={patient} size={44} />
-                  <div className="d-visit-who">
-                    <b>{patient.name}</b>
-                    <small>Patient ID: {patient.pid}</small>
-                  </div>
-                  <div className="d-visit-when">
-                    <span>
-                      <Icon name="cal" /> {formatDay(visit.date)} • {visit.time}
-                    </span>
-                    <span>
-                      <Icon name="steth" /> {visit.type}
-                    </span>
-                    {visit.reason && <span className="d-reason">Reason: {visit.reason}</span>}
-                  </div>
-                  <VisitStatusTag visit={visit} />
-                  <div className="d-visit-actions">
+        <div className="card panel">
+          <ul className="rows visit-rows" key={`${status} ${current}`}>
+            {rows.map((visit, index) => {
+              const patient = patientById(visit.patientId);
+              return (
+                patient && (
+                  <li key={visit.id} style={{ '--n': index } as CSSProperties}>
+                    <button
+                      type="button"
+                      className="rows-main"
+                      onClick={() => openModal({ kind: 'visit', id: visit.id })}
+                    >
+                      <PatientAvatar patient={patient} size={44} />
+                      <span>
+                        <b>{patient.name}</b>
+                        <small>{visit.reason || visit.type}</small>
+                      </span>
+                      <span className="visit-rows-when">
+                        <b>{formatDay(visit.date)}</b>
+                        <small>
+                          {visit.time}, {visit.type}
+                        </small>
+                      </span>
+                    </button>
+                    <VisitStatusTag visit={visit} />
                     <ActionMenu label={`Actions for ${patient.name}`} items={menuFor(visit)} />
-                  </div>
-                </li>
-              )
-            );
-          })}
-        </ul>
+                  </li>
+                )
+              );
+            })}
+          </ul>
+          <Pagination
+            page={current}
+            pageSize={PAGE_SIZE}
+            total={matching.length}
+            noun="appointments"
+            onChange={setPage}
+          />
+        </div>
       ) : (
-        <EmptyState text="No appointments match these filters." />
+        <p className="page-empty">
+          {visits.length ? 'No appointment matches your search.' : 'You have no appointments yet.'}
+        </p>
       )}
-      <Pagination
-        page={current}
-        pageSize={PAGE_SIZE}
-        total={matching.length}
-        noun="appointments"
-        onChange={setPage}
-      />
-    </div>
+    </>
   );
 }

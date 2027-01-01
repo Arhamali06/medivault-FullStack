@@ -28,9 +28,6 @@
   .app .grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .app .stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 /* Sidebar becomes an off-canvas drawer */
@@ -113,11 +110,6 @@
 
 /* ---- Filters, header and tiles on small screens ---- */
 
-/* ---- Overflow guards ---- */
-.app .va {
-  max-width: 100%;
-}
-
 /* ---- Long text and narrow layouts ---- */
 .app .row .t,
 .modal {
@@ -133,12 +125,6 @@
 @media (max-width: 1200px) {
   .app .grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
-  .app .ds {
-    height: auto;
   }
 }
 

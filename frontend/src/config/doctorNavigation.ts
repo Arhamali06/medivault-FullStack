@@ -7,8 +7,6 @@ export interface DoctorRoute {
   icon: IconName;
   /** Class added to the app shell so each page can scope its own styles. */
   pageClass: string;
-  /** Header title. Pages without one show their title in the hero banner instead. */
-  title?: string;
   subtitle?: string;
 }
 
@@ -19,7 +17,6 @@ export const DOCTOR_MENU: DoctorRoute[] = [
     label: 'Appointments',
     icon: 'cal',
     pageClass: 'doc-appointments',
-    title: 'Appointments',
     subtitle: 'Manage appointment requests and your schedule.',
   },
   { path: DOCTOR_ROUTES.patients, label: 'My Patients', icon: 'users', pageClass: 'doc-patients' },
@@ -35,10 +32,9 @@ export const DOCTOR_MENU: DoctorRoute[] = [
 export const DOCTOR_ACCOUNT: DoctorRoute[] = [
   {
     path: DOCTOR_ROUTES.settings,
-    label: 'Account Settings',
+    label: 'Settings',
     icon: 'gear',
     pageClass: 'doc-settings',
-    title: 'Settings',
     subtitle: 'Manage your profile, professional details and account settings.',
   },
 ];

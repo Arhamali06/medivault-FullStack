@@ -1,12 +1,9 @@
 import { usePatientDocumentScope } from '../hooks/usePatientDocumentScope';
 import type { Role } from '../types/auth';
 
-/** What differs between the dashboards: the menu items and the number cards. */
-const SHAPE: Record<Role, { menu: number; cards: number }> = {
-  patient: { menu: 7, cards: 3 },
-  doctor: { menu: 5, cards: 4 },
-  admin: { menu: 8, cards: 6 },
-};
+/** Number of items in the menu of each dashboard. */
+const MENU: Record<Role, number> = { patient: 7, doctor: 5, admin: 8 };
+const CARDS = 3;
 
 const times = (count: number) => Array.from({ length: count }, (_, index) => index);
 
@@ -39,7 +36,6 @@ const Rows = ({ count }: { count: number }) => (
 /** The outline of a dashboard, in the same frame as the real one, while its data is loading. */
 export function DashboardSkeleton({ role }: { role: Role }) {
   usePatientDocumentScope(); // switches on the shared dashboard styles (body.mv-patient)
-  const { menu, cards } = SHAPE[role];
   return (
     <div className="app sk-app" role="status">
       <span className="sk-label">Loading your dashboard</span>
@@ -51,7 +47,7 @@ export function DashboardSkeleton({ role }: { role: Role }) {
             <i className="sk sk-line" />
           </div>
         </div>
-        <MenuLines count={menu} />
+        <MenuLines count={MENU[role]} />
         <MenuLines count={2} />
       </aside>
       <div className="main" aria-hidden="true">
@@ -63,9 +59,9 @@ export function DashboardSkeleton({ role }: { role: Role }) {
           <i className="sk sk-bell" />
           <i className="sk sk-user" />
         </div>
-        <div className="sk sk-hero" data-role={role} />
-        <div className="sk-cards" data-count={cards}>
-          {times(cards).map((index) => (
+        <div className="sk sk-hero" />
+        <div className="sk-cards">
+          {times(CARDS).map((index) => (
             <div className="card sk-card sk-stat" key={index}>
               <i className="sk sk-round" />
               <div>

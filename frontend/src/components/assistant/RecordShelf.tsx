@@ -1,20 +1,26 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
-import { Icon } from '../../../components/patient/icons/Icon';
-import { useApp } from '../../../context/AppStore';
-import { PATIENT_ROUTES } from '../../../routes/paths';
-import { ASSISTANT_PRIVACY } from '../../../services/clinic/assistant';
-import type { MedicalRecord } from '../../../types/clinic';
-import { showDay } from '../../../utils/dates';
-import { questionAbout, recordIcon } from '../../../utils/recordQuestions';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { ASSISTANT_PRIVACY } from '../../services/clinic/assistant';
+import type { MedicalRecord } from '../../types/clinic';
+import { showDay } from '../../utils/dates';
+import { recordIcon } from '../../utils/recordQuestions';
+import { Icon } from '../patient/icons/Icon';
 
 interface Props {
+  /** Short text at the top. */
+  intro: string;
   /** Newest first. */
   records: MedicalRecord[];
   reading: boolean;
   /** Ids of the records the last answer comes from; '' = the medical history. */
   used: string[];
   canAsk: boolean;
+  /** Number of entries in the medical history; 0 leaves it out. */
+  historyCount: number;
+  onAskHistory: () => void;
+  onAsk: (record: MedicalRecord) => void;
+  onOpen: (record: MedicalRecord) => void;
+  /** Shown below the list, such as a link to add a record. */
+  children?: ReactNode;
 }
 
 const WHY_NOT: Record<string, string> = {
@@ -24,9 +30,8 @@ const WHY_NOT: Record<string, string> = {
 };
 
 /** What the assistant can read. It lights up while it searches, and marks what the answer is from. */
-export function RecordShelf({ records, reading, used, canAsk }: Props) {
-  const { history, sendMessage, openModal } = useApp();
-  const readable = records.filter(({ status }) => status === 'Processed').length;
+export function RecordShelf(props: Props) {
+  const { records, reading, used, canAsk, historyCount } = props;
   const look = (canRead: boolean, id: string) =>
     `shelf-item${canRead ? '' : ' is-off'}${used.includes(id) && !reading ? ' is-used' : ''}`;
   const list = useRef<HTMLUListElement>(null);
@@ -47,20 +52,16 @@ export function RecordShelf({ records, reading, used, canAsk }: Props) {
     <aside className="card shelf">
       <header>
         <h3>What I can read</h3>
-        <p>
-          {records.length
-            ? `${readable} of your ${records.length} ${records.length === 1 ? 'record' : 'records'}. Press one to ask about it.`
-            : 'Your records appear here after you upload them.'}
-        </p>
+        <p>{props.intro}</p>
       </header>
       <ul ref={list} className={reading ? 'is-reading' : undefined}>
-        {history.length > 0 && (
+        {historyCount > 0 && (
           <li style={place(0)}>
             <button
               type="button"
               className={look(true, '')}
               disabled={!canAsk}
-              onClick={() => sendMessage('Summarize my medical history')}
+              onClick={props.onAskHistory}
             >
               <span className="shelf-icon">
                 <Icon name="shield" />
@@ -68,7 +69,7 @@ export function RecordShelf({ records, reading, used, canAsk }: Props) {
               <span className="shelf-text">
                 <b>Medical history</b>
                 <small>
-                  {history.length} {history.length === 1 ? 'entry' : 'entries'}
+                  {historyCount} {historyCount === 1 ? 'entry' : 'entries'}
                 </small>
               </span>
               <Icon name="check" className="shelf-used" />
@@ -84,11 +85,7 @@ export function RecordShelf({ records, reading, used, canAsk }: Props) {
                 className={look(canRead, record.id)}
                 data-kind={record.category}
                 disabled={canRead && !canAsk}
-                onClick={() =>
-                  canRead
-                    ? sendMessage(questionAbout(record))
-                    : openModal({ kind: 'record', id: record.id })
-                }
+                onClick={() => (canRead ? props.onAsk(record) : props.onOpen(record))}
               >
                 <span className="shelf-icon">
                   <Icon name={recordIcon(record.category)} />
@@ -103,11 +100,7 @@ export function RecordShelf({ records, reading, used, canAsk }: Props) {
           );
         })}
       </ul>
-      {!records.length && (
-        <Link className="shelf-add" to={PATIENT_ROUTES.records}>
-          <Icon name="plus" /> Add a record
-        </Link>
-      )}
+      {props.children}
       <p className="shelf-privacy">
         <Icon name="lock" />
         <span>

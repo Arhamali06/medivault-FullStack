@@ -1,31 +1,50 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { useApp } from '../../../context/AppStore';
+import { useSend } from '../../../hooks/useSend';
 import type { HistoryKind } from '../../../types/clinic';
+import { Field, FormActions, FormError } from '../../dialog/Form';
+import type { IconName } from '../icons/iconNames';
 import { Modal } from '../ui/Modal';
 
-const FORMS: Record<HistoryKind, { noun: string; title: string; detail: string; hint: string }> = {
+interface EntryForm {
+  noun: string;
+  icon: IconName;
+  title: string;
+  example: string;
+  detail: string;
+  hint: string;
+}
+const FORMS: Record<HistoryKind, EntryForm> = {
   diagnosis: {
     noun: 'diagnosis',
+    icon: 'clip',
+    example: 'Asthma',
     title: 'Diagnosis',
-    detail: 'Details (optional)',
+    detail: 'Details',
     hint: 'Diagnosed 2025',
   },
   allergy: {
     noun: 'allergy',
+    icon: 'shk',
+    example: 'Penicillin',
     title: 'Allergy',
-    detail: 'Reaction (optional)',
+    detail: 'Reaction',
     hint: 'Skin rash',
   },
   'current-medication': {
     noun: 'current medication',
+    icon: 'pill',
+    example: 'Metformin',
     title: 'Medication',
-    detail: 'Dose and frequency (optional)',
+    detail: 'Dose and frequency',
     hint: '500 mg twice a day',
   },
   'past-medication': {
     noun: 'past medication',
+    icon: 'hist',
+    example: 'Amoxicillin',
     title: 'Medication',
-    detail: 'Period or reason (optional)',
+    detail: 'Period or reason',
     hint: '2024, for an infection',
   },
 };
@@ -36,60 +55,49 @@ export function HistoryModal({ kind, id }: { kind: HistoryKind; id?: string }) {
   const entry = history.find((item) => item.id === id);
   const [title, setTitle] = useState(entry?.title ?? '');
   const [detail, setDetail] = useState(entry?.detail ?? '');
-  const [error, setError] = useState('');
   const form = FORMS[kind];
-  if (id && !entry) return null;
-
-  const save = async (event: FormEvent) => {
-    event.preventDefault();
+  const { error, busy, submit, clearError } = useSend(async () => {
     const problem = await saveHistoryEntry({ kind, title, detail }, id);
-    if (problem) {
-      setError(problem);
-      return;
-    }
+    if (problem) return problem;
     notify(id ? 'Entry updated.' : 'Entry added.');
     closeModal();
-  };
+    return null;
+  });
+  if (id && !entry) return null;
 
   return (
-    <Modal title={`${id ? 'Edit' : 'Add'} ${form.noun}`} onClose={closeModal}>
-      <form onSubmit={save} onChange={() => setError('')} noValidate>
-        <label className="m-field">
-          {form.title}
+    <Modal
+      title={`${id ? 'Edit' : 'Add'} ${form.noun}`}
+      note={
+        entry?.verifiedBy
+          ? 'A doctor verified this entry. After your change it will be shown as entered by you.'
+          : 'This entry will be shown as entered by you. Only a doctor can verify it.'
+      }
+      icon={form.icon}
+      kind={kind}
+      size="small"
+      onClose={closeModal}
+    >
+      <form onSubmit={submit} onChange={clearError} noValidate>
+        <Field label={form.title}>
           <input
             autoFocus
             maxLength={100}
+            placeholder={`For example: ${form.example}`}
             value={title}
             onChange={(event) => setTitle(event.target.value)}
           />
-        </label>
-        <label className="m-field">
-          {form.detail}
+        </Field>
+        <Field label={form.detail} optional>
           <input
             maxLength={200}
-            placeholder={form.hint}
+            placeholder={`For example: ${form.hint}`}
             value={detail}
             onChange={(event) => setDetail(event.target.value)}
           />
-        </label>
-        <p className="m-text">
-          {entry?.verifiedBy
-            ? 'A doctor verified this entry. After your change it will be shown as entered by you.'
-            : 'This entry will be shown as entered by you. Only a doctor can verify it.'}
-        </p>
-        {error && (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="m-actions">
-          <button type="button" className="m-btn" onClick={closeModal}>
-            Cancel
-          </button>
-          <button type="submit" className="m-btn primary">
-            {id ? 'Save changes' : 'Add'}
-          </button>
-        </div>
+        </Field>
+        <FormError text={error} />
+        <FormActions submit={id ? 'Save changes' : 'Add'} busy={busy} onCancel={closeModal} />
       </form>
     </Modal>
   );

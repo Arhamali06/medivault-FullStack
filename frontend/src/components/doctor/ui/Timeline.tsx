@@ -1,39 +1,35 @@
 import { useState } from 'react';
 import { usePatientTimeline } from '../../../hooks/usePatientTimeline';
 import { formatDay } from '../../../utils/schedule';
-import { Icon } from '../../patient/icons/Icon';
-import type { IconName } from '../../patient/icons/iconNames';
 
-const PREVIEW = 3;
+const PREVIEW = 4;
 
-/** "Recent Activity" of one patient. */
-export function Timeline({ patientId, icon }: { patientId: string; icon?: IconName }) {
+/** What happened with one patient, newest first. */
+export function Timeline({ patientId }: { patientId: string }) {
   const items = usePatientTimeline(patientId);
   const [all, setAll] = useState(false);
   return (
-    <div className="d-timeline">
-      <div className="d-head">
-        {icon && <Icon name={icon} />}
-        <div>
-          <h3>Recent Activity</h3>
-        </div>
+    <section className="part">
+      <div className="panel-head">
+        <h3>What happened so far</h3>
         {items.length > PREVIEW && (
-          <button type="button" className="d-link" onClick={() => setAll(!all)}>
-            {all ? 'Show less' : 'View All'} <Icon name="arr" />
+          <button type="button" className="page-link" onClick={() => setAll(!all)}>
+            {all ? 'Show less' : `Show all ${items.length}`}
           </button>
         )}
       </div>
       {items.length ? (
-        <ul>
+        <ul className="past">
           {items.slice(0, all ? undefined : PREVIEW).map((item) => (
             <li key={item.id}>
-              {formatDay(item.date)} – {item.text}
+              <small>{formatDay(item.date)}</small>
+              {item.text}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="booking-hint">No activity yet.</p>
+        <p>Nothing yet.</p>
       )}
-    </div>
+    </section>
   );
 }

@@ -5,13 +5,12 @@ import {
   ApplicationTag,
   SearchField,
   SelectField,
-  StatGrid,
-  Tabs,
   UserCell,
 } from '../../../components/admin/ui/Bits';
 import { DataTable, type Column } from '../../../components/admin/ui/DataTable';
 import { ActionMenu, type MenuItem } from '../../../components/doctor/ui/ActionMenu';
 import { Icon } from '../../../components/patient/icons/Icon';
+import { Chips } from '../../../components/patient/ui/Chips';
 import { VerificationBadge } from '../../../components/patient/ui/VerificationBadge';
 import { missingDocuments, requiredDocuments } from '../../../config/doctorDocuments';
 import { useAdmin } from '../../../context/AdminStore';
@@ -22,9 +21,9 @@ import type { AdminDoctor } from '../../../types/admin';
 import { dayOf } from '../../../utils/analytics';
 import { formatDay } from '../../../utils/schedule';
 
-const ANY_SPECIALTY = 'All Specializations';
-const ANY_VERIFICATION = 'Any Verification';
-const ANY_ACCOUNT = 'Any Account Status';
+const ANY_SPECIALTY = 'Any specialization';
+const ANY_VERIFICATION = 'Verified or not';
+const ANY_ACCOUNT = 'Any account status';
 const TABS = ['all', 'pending', 'reviewed'] as const;
 type Tab = (typeof TABS)[number];
 
@@ -37,14 +36,14 @@ const specialty: Column<AdminDoctor> = {
   render: (doctor) => doctor.specialty,
 };
 const hospital: Column<AdminDoctor> = {
-  label: 'Hospital / Clinic',
+  label: 'Hospital or clinic',
   render: (doctor) => doctor.hospital,
 };
 const experience: Column<AdminDoctor> = {
   label: 'Experience',
   render: (doctor) => `${doctor.experience} years`,
 };
-const day = (iso: string) => <span className="a-nowrap">{formatDay(dayOf(iso))}</span>;
+const day = (iso: string) => <span className="table-nowrap">{formatDay(dayOf(iso))}</span>;
 
 const COLUMNS: Record<Tab, Column<AdminDoctor>[]> = {
   all: [
@@ -66,7 +65,7 @@ const COLUMNS: Record<Tab, Column<AdminDoctor>[]> = {
       render: (doctor) => (
         <>
           {doctor.specialty}
-          <small className="a-line">{doctor.qualifications}</small>
+          <small className="table-line">{doctor.qualifications}</small>
         </>
       ),
     },
@@ -79,7 +78,7 @@ const COLUMNS: Record<Tab, Column<AdminDoctor>[]> = {
         const needed = requiredDocuments(title).length;
         const missing = missingDocuments(title, application).length;
         return (
-          <span className={missing ? 'a-docs-count missing' : 'a-docs-count'}>
+          <span className={missing ? 'docs-count is-missing' : 'docs-count'}>
             <Icon name={missing ? 'warn' : 'file'} />
             {needed - missing} of {needed}
           </span>
@@ -98,10 +97,10 @@ const COLUMNS: Record<Tab, Column<AdminDoctor>[]> = {
       label: 'Decision',
       render: (doctor) => <ApplicationTag status={applicationStatusOf(doctor)} />,
     },
-    { label: 'Review Date', render: (doctor) => day(doctor.application.reviewedAt) },
+    { label: 'Decided on', render: (doctor) => day(doctor.application.reviewedAt) },
     {
-      label: 'Rejection Reason',
-      render: (doctor) => <span className="a-reason">{doctor.application.reason || '-'}</span>,
+      label: 'Reason',
+      render: (doctor) => <span className="table-text">{doctor.application.reason || '-'}</span>,
     },
     { label: 'Account', render: (doctor) => <AccountTag status={doctor.status} /> },
   ],
@@ -179,36 +178,24 @@ export default function DoctorsPage() {
 
   return (
     <>
-      <StatGrid
-        stats={[
-          { icon: 'steth', tone: 'b', value: doctors.length, label: 'Total Doctors' },
-          {
-            icon: 'clock',
-            tone: 'o',
-            value: pending.length,
-            label: 'Pending Verification',
-            onClick: () => setTab('pending'),
-          },
-          { icon: 'shk', tone: 'g', value: verified.length, label: 'Verified Doctors' },
-          { icon: 'ban', tone: 'r', value: rejected.length, label: 'Rejected Applications' },
-        ]}
-      />
-      <Tabs<Tab>
-        label="Doctors"
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { value: 'all', label: 'All Doctors', icon: 'steth', count: doctors.length },
-          { value: 'pending', label: 'Pending Verification', icon: 'clock', count: pending.length },
-          {
-            value: 'reviewed',
-            label: 'Verified / Rejected',
-            icon: 'shk',
-            count: verified.length + rejected.length,
-          },
-        ]}
-      />
-      <section className="d-filters">
+      <div className="page-head">
+        <Chips<Tab>
+          label="Doctors"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: 'all', label: 'All', count: doctors.length },
+            {
+              value: 'pending',
+              label: 'To verify',
+              count: pending.length,
+              waiting: pending.length > 0,
+            },
+            { value: 'reviewed', label: 'Decided', count: verified.length + rejected.length },
+          ]}
+        />
+      </div>
+      <section className="card tools">
         <SearchField
           label="Search by name, email, hospital or license"
           value={query}
@@ -268,18 +255,18 @@ export default function DoctorsPage() {
             {doctor.verification === 'Pending' ? (
               <button
                 type="button"
-                className="d-yes"
+                className="page-btn small is-main"
                 onClick={() => openModal({ kind: 'review', id: doctor.id })}
               >
-                <Icon name="clip" /> Review
+                Review
               </button>
             ) : (
               <button
                 type="button"
-                className="d-plain"
+                className="page-btn small"
                 onClick={() => openModal({ kind: 'user', id: doctor.id })}
               >
-                <Icon name="eye" /> View
+                View
               </button>
             )}
             <ActionMenu

@@ -1,0 +1,360 @@
+/* Overview of the doctor: one day as a heartbeat, with its visits below. */
+
+/* ---- Days ---- */
+.days {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+}
+.days button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 11px 0 10px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: var(--ink);
+  transition:
+    background 0.25s,
+    color 0.25s,
+    transform 0.3s var(--spring);
+}
+.days small {
+  color: var(--mute);
+  font-size: 13px;
+}
+.days b {
+  font-size: 21px;
+  line-height: 1.25;
+}
+/* One dot for each visit, up to five. */
+.days span {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+}
+.days i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.days button:hover {
+  background: var(--mint);
+}
+.days button[aria-pressed='true'] {
+  background: var(--fill);
+  color: #fff;
+  transform: translateY(-3px);
+}
+.days button[aria-pressed='true'] small {
+  color: rgba(255, 255, 255, 0.85);
+}
+.days button[aria-pressed='true'] i {
+  background: #7fdcc4;
+}
+
+/* ---- The day as a heartbeat ---- */
+.day-line {
+  margin: 20px -6px 0;
+  padding: 0 30px;
+}
+.day-track {
+  position: relative;
+  height: 146px;
+}
+.day-track svg:not(.i) {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  width: 100%;
+  height: 80px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.day-track .day-base {
+  stroke: var(--line2);
+}
+.day-track .day-draw {
+  stroke-dasharray: 1;
+  animation: line-draw 1.3s 0.1s cubic-bezier(0.5, 0, 0.3, 1) backwards;
+}
+.day-track ol {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.day-track li {
+  position: absolute;
+  color: var(--mute);
+  font-size: 13px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.day-now {
+  position: absolute;
+  bottom: 26px;
+  height: 92px;
+  border-left: 2px dashed var(--orange);
+}
+.day-now small {
+  position: absolute;
+  bottom: 100%;
+  left: -1px;
+  padding: 2px 9px;
+  border-radius: 10px;
+  background: var(--wa);
+  color: var(--wat);
+  font-size: 12px;
+  font-weight: 650;
+  transform: translateX(-50%);
+}
+.day-pin {
+  position: absolute;
+  bottom: 92px;
+  width: 42px;
+  height: 42px;
+  margin-left: -21px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  transition: transform 0.25s var(--spring);
+  animation: pin-in 0.5s var(--spring) backwards;
+  animation-delay: calc(0.25s + var(--n) * 0.09s);
+}
+.day-pin .d-ava {
+  display: grid;
+  box-sizing: border-box;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--teal);
+}
+.day-pin.is-over .d-ava {
+  box-shadow: 0 0 0 2px var(--line2);
+}
+.day-pin:is(:hover, :focus-visible) {
+  z-index: 2;
+  transform: scale(1.12);
+}
+.day-tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  display: grid;
+  gap: 1px;
+  width: max-content;
+  max-width: 240px;
+  padding: 8px 13px;
+  border-radius: 12px;
+  background: var(--deep);
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-align: left;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -6px);
+  transition:
+    opacity 0.18s,
+    transform 0.25s var(--ease);
+}
+.day-tip b {
+  font-size: 13.5px;
+}
+.at-start .day-tip {
+  left: 0;
+  transform: translateY(-6px);
+}
+.at-end .day-tip {
+  right: 0;
+  left: auto;
+  transform: translateY(-6px);
+}
+.day-pin:is(:hover, :focus-visible) .day-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.day-pin:is(.at-start, .at-end):is(:hover, :focus-visible) .day-tip {
+  transform: none;
+}
+
+/* ---- Visits of the day ---- */
+.agenda-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin: 18px 0 4px;
+}
+.agenda-head h3 {
+  font-size: 18px;
+  letter-spacing: -0.015em;
+}
+.agenda {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 34px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+.agenda li {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  animation: page-in 0.45s var(--ease) backwards;
+  animation-delay: calc(var(--n) * 0.05s);
+}
+.agenda time {
+  flex: none;
+  width: 76px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.agenda li > span:not(.d-ava, .d-tag) {
+  flex: 1;
+  min-width: 0;
+}
+.agenda :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agenda b {
+  font-size: 15.5px;
+}
+.agenda small {
+  color: var(--mute);
+  font-size: 14px;
+}
+.agenda-free {
+  padding: 10px 0 14px;
+  color: var(--mute);
+  font-size: 15.5px;
+  animation: page-fade 0.4s ease-out;
+}
+.visit-reason {
+  display: -webkit-box;
+  margin-top: 14px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* ---- Numbers ---- */
+.parts {
+  margin-top: 22px;
+}
+.parts p {
+  color: var(--mute);
+  font-size: 14.5px;
+}
+.parts-bar {
+  display: flex;
+  gap: 4px;
+  height: 14px;
+  margin: 10px 0 12px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: var(--soft);
+}
+.parts-bar i {
+  flex: var(--part) 1 0;
+  transform-origin: left;
+  animation: grow-x 0.8s var(--ease) backwards;
+}
+.parts ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  list-style: none;
+}
+.parts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.parts li i {
+  width: 11px;
+  height: 11px;
+  border-radius: 4px;
+}
+[data-tone='green'] {
+  background: var(--chart-green, #1a8f7a);
+}
+[data-tone='blue'] {
+  background: var(--chart-blue, #2f7de1);
+}
+[data-tone='red'] {
+  background: var(--chart-red, #e5484d);
+}
+
+@media (max-width: 1000px) {
+  .agenda {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .days {
+    gap: 2px;
+    margin: 0 -8px;
+  }
+  .days button {
+    border-radius: 14px;
+  }
+  .days small {
+    font-size: 12px;
+  }
+  .days b {
+    font-size: 18px;
+  }
+  .days i {
+    width: 4px;
+    height: 4px;
+  }
+  .days span {
+    gap: 2px;
+  }
+  /* The line keeps its size and is moved with the finger. */
+  .day-line {
+    margin: 8px -18px 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .day-track {
+    width: 680px;
+  }
+  .day-tip {
+    display: none;
+  }
+  .agenda li {
+    gap: 10px;
+  }
+  .agenda li > .d-ava {
+    display: none;
+  }
+  .agenda time {
+    width: 70px;
+  }
+}

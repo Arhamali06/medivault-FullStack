@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { DoctorRoute } from '../../../config/doctorNavigation';
+import { TOPIC_LOOK } from '../../../config/noticeLook';
 import { useDoctor } from '../../../context/DoctorStore';
 import { useDoctorLogout } from '../../../hooks/useDoctorLogout';
 import { DOCTOR_ROUTES } from '../../../routes/paths';
-import { formatAgo } from '../../../utils/schedule';
+import { NotificationPanel } from '../../common/NotificationPanel';
 import { Icon } from '../../patient/icons/Icon';
 import { HeaderLogo } from '../../patient/layout/HeaderLogo';
 import { DoctorPhoto, PatientAvatar } from '../ui/Avatars';
@@ -106,20 +107,31 @@ export function DoctorHeader({ route, onMenuClick }: DoctorHeaderProps) {
     if (result.recordId) openModal({ kind: 'record', id: result.recordId });
   };
 
+  const openNotification = (id: string) => {
+    markNotificationRead(id);
+    const item = notifications.find((entry) => entry.id === id);
+    const request = requests.find((entry) => entry.id === item?.requestId);
+    if (!request && item?.topic !== 'appointment') return;
+    setPanel(null);
+    navigate(
+      request
+        ? `${DOCTOR_ROUTES.records}?patient=${encodeURIComponent(request.patientId)}`
+        : DOCTOR_ROUTES.appointments,
+    );
+  };
+
   return (
-    <header className={route.title ? 'top' : 'top d-top-wide'}>
+    <header className="top">
       <button className="menu-btn" type="button" aria-label="Open menu" onClick={onMenuClick}>
         <Icon name="menu" />
       </button>
       <HeaderLogo home={DOCTOR_ROUTES.home} />
 
-      {route.title && (
-        <div className="ttl">
-          Dashboard
-          <h1>{route.title}</h1>
-          <p>{route.subtitle}</p>
-        </div>
-      )}
+      <div className="ttl">
+        Dashboard
+        <h1>{route.label}</h1>
+        {route.subtitle && <p>{route.subtitle}</p>}
+      </div>
 
       <label className="search" data-panel="search">
         <Icon name="search" />
@@ -173,34 +185,11 @@ export function DoctorHeader({ route, onMenuClick }: DoctorHeaderProps) {
           {unread > 0 && <i className="d-badge">{unread > 9 ? '9+' : unread}</i>}
         </button>
         {panel === 'notifications' && (
-          <div className="notifications-panel">
-            <div className="notifications-head">
-              <b>Notifications</b>
-              <button type="button" onClick={markAllNotificationsRead}>
-                Mark all read
-              </button>
-            </div>
-            {notifications.slice(0, 8).map((item) => (
-              <button
-                type="button"
-                className={item.read ? 'notification-item read' : 'notification-item'}
-                key={item.id}
-                onClick={() => {
-                  markNotificationRead(item.id);
-                  const request = requests.find((entry) => entry.id === item.requestId);
-                  if (!request) return;
-                  setPanel(null);
-                  navigate(
-                    `${DOCTOR_ROUTES.records}?patient=${encodeURIComponent(request.patientId)}`,
-                  );
-                }}
-              >
-                <span>{item.text}</span>
-                <small>{formatAgo(item.createdAt)}</small>
-              </button>
-            ))}
-            {!notifications.length && <p className="notification-empty">No notifications yet.</p>}
-          </div>
+          <NotificationPanel
+            notices={notifications.map((item) => ({ ...item, ...TOPIC_LOOK[item.topic] }))}
+            onOpen={openNotification}
+            onReadAll={markAllNotificationsRead}
+          />
         )}
       </div>
 
@@ -228,7 +217,7 @@ export function DoctorHeader({ route, onMenuClick }: DoctorHeaderProps) {
                 navigate(DOCTOR_ROUTES.settings);
               }}
             >
-              <Icon name="gear" /> Account Settings
+              <Icon name="gear" /> Settings
             </button>
             <button
               type="button"

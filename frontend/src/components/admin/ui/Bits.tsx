@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { patientPhotos } from '../../../assets/doctor';
 import { AUDIT_KINDS } from '../../../data/adminOptions';
 import type {
@@ -10,10 +10,7 @@ import type {
 import type { AuditEntry } from '../../../types/clinic';
 import { getInitials } from '../../../utils/initials';
 import { formatAgo } from '../../../utils/schedule';
-import { Sparkline } from '../../doctor/ui/Sparkline';
 import { Icon } from '../../patient/icons/Icon';
-import type { IconName } from '../../patient/icons/iconNames';
-import { CountUp } from '../../patient/ui/CountUp';
 import { Dropdown } from '../../patient/ui/Dropdown';
 
 /** Photo or initials of a user. Decorative: the name is always beside it. */
@@ -81,62 +78,18 @@ export const VisitTag = ({ status }: { status: VisitStatus }) => (
 
 export type Tone = 'g' | 'b' | 'o' | 'v' | 'r';
 
-export interface Stat {
-  icon: IconName;
-  tone: Tone;
-  value: number | string;
-  label: string;
-  /** Small line below the label. */
-  hint?: ReactNode;
-  trend?: { values: number[]; color: string };
-  onClick?: () => void;
-}
-
-/** A row of coloured statistic cards. */
-export function StatGrid({ stats }: { stats: Stat[] }) {
-  return (
-    <section className="a-stats" style={{ '--count': stats.length } as CSSProperties}>
-      {stats.map((stat) => {
-        const content = (
-          <>
-            <Icon name={stat.icon} />
-            <b>{typeof stat.value === 'number' ? <CountUp value={stat.value} /> : stat.value}</b>
-            <span>{stat.label}</span>
-            {stat.hint && <small>{stat.hint}</small>}
-            {stat.trend && <Sparkline {...stat.trend} />}
-          </>
-        );
-        return stat.onClick ? (
-          <button
-            key={stat.label}
-            type="button"
-            className={`a-stat ${stat.tone}`}
-            onClick={stat.onClick}
-          >
-            {content}
-          </button>
-        ) : (
-          <div key={stat.label} className={`a-stat ${stat.tone}`}>
-            {content}
-          </div>
-        );
-      })}
-    </section>
-  );
-}
-
 export function SearchField(props: {
   label: string;
   value: string;
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="d-field">
+    <label className="tool tool-search">
       <Icon name="search" />
       <input
         type="search"
         aria-label={props.label}
-        placeholder={`${props.label}...`}
+        placeholder={props.label}
         value={props.value}
         onChange={(event) => props.onChange(event.target.value)}
       />
@@ -152,7 +105,7 @@ export function SelectField(props: {
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="d-field d-select">
+    <div className="tool">
       <Dropdown
         ariaLabel={props.label}
         value={props.value}
@@ -173,7 +126,7 @@ export function DateField(props: {
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="d-field a-date">
+    <label className="tool">
       <span>{props.label}</span>
       <input
         type="date"
@@ -183,31 +136,6 @@ export function DateField(props: {
         onChange={(event) => props.onChange(event.target.value)}
       />
     </label>
-  );
-}
-
-export function Tabs<T extends string>(props: {
-  label: string;
-  tabs: { value: T; label: string; icon?: IconName; count?: number }[];
-  value: T;
-  onChange: (value: T) => void;
-}) {
-  return (
-    <div className="d-tabs" role="group" aria-label={props.label}>
-      {props.tabs.map((tab) => (
-        <button
-          key={tab.value}
-          type="button"
-          className={tab.value === props.value ? 'on' : undefined}
-          aria-pressed={tab.value === props.value}
-          onClick={() => props.onChange(tab.value)}
-        >
-          {tab.icon && <Icon name={tab.icon} />}
-          {tab.label}
-          {tab.count !== undefined && <span className="a-count">{tab.count}</span>}
-        </button>
-      ))}
-    </div>
   );
 }
 
@@ -221,9 +149,9 @@ export function AuditIcon({ entry }: { entry: AuditEntry }) {
 }
 
 export function AuditList({ entries }: { entries: AuditEntry[] }) {
-  if (!entries.length) return <p className="empty">No activity yet.</p>;
+  if (!entries.length) return <p className="panel-empty">No activity yet.</p>;
   return (
-    <ul className="d-activity a-audit">
+    <ul className="d-activity">
       {entries.map((entry) => (
         <li key={entry.id}>
           <AuditIcon entry={entry} />

@@ -356,7 +356,7 @@
   margin-top: auto;
   padding-top: 20px;
 }
-.visit-actions a {
+.visit-actions :is(a, button) {
   display: inline-flex;
   flex: 1;
   align-items: center;
@@ -374,16 +374,16 @@
     transform 0.25s var(--ease),
     background 0.2s;
 }
-.visit-actions a:hover {
+.visit-actions :is(a, button):hover {
   background: rgba(255, 255, 255, 0.14);
   transform: translateY(-2px);
 }
-.visit-actions a:first-child {
+.visit-actions :is(a, button):first-child {
   border-color: #fff;
   background: #fff;
   color: #0f5a4b;
 }
-.visit-actions a:first-child:hover {
+.visit-actions :is(a, button):first-child:hover {
   background: #e6f6f2;
 }
 

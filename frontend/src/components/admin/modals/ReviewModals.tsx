@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { CHECKS, DOCUMENTS, missingDocuments } from '../../../config/doctorDocuments';
 import { useAdmin } from '../../../context/AdminStore';
 import {
@@ -13,14 +13,26 @@ import {
   setCheck,
   startReview,
 } from '../../../services/clinic/admin';
+import { useSend } from '../../../hooks/useSend';
 import { useStoredFile } from '../../../hooks/useStoredFile';
 import { applicationStatusOf } from '../../../services/clinic/adminView';
 import type { AdminDoctor } from '../../../types/admin';
 import type { DocumentKind } from '../../../types/clinic';
 import { showDay, showMoment } from '../../../utils/dates';
+import { Field, FormActions, FormError, Pick } from '../../dialog/Form';
 import { Icon } from '../../patient/icons/Icon';
+import type { IconName } from '../../patient/icons/iconNames';
 import { Modal } from '../../patient/ui/Modal';
 import { AccountTag, ApplicationTag, Facts, UserAvatar } from '../ui/Bits';
+
+const DOCUMENT_ICONS: Record<DocumentKind, IconName> = {
+  'CNIC front': 'person',
+  'CNIC back': 'person',
+  'Medical license': 'seal',
+  'Degree certificate': 'bkm',
+  'Specialization certificate': 'steth',
+  'Experience letter': 'bld',
+};
 
 const useApplicant = (id: string): AdminDoctor | undefined =>
   useAdmin().doctors.find((doctor) => doctor.id === id);
@@ -46,7 +58,13 @@ export function ReviewModal({ id }: { id: string }) {
     });
 
   return (
-    <Modal title="Doctor application" onClose={closeModal}>
+    <Modal
+      title="Doctor application"
+      note="Compare the details with the documents before you decide."
+      icon="shield"
+      size="wide"
+      onClose={closeModal}
+    >
       <div className="d-person">
         <UserAvatar user={doctor} size={72} />
         <div>
@@ -91,22 +109,27 @@ export function ReviewModal({ id }: { id: string }) {
       />
       {verification === 'Pending' && application.stage === 'Changes Requested' && (
         <p className="d-note a-gap">
-          Waiting for the doctor to send: {application.requested.join(', ')}. Your message: “
-          {application.reason}”
+          <Icon name="hg" />
+          <span>
+            Waiting for the doctor to send: {application.requested.join(', ')}. Your message: “
+            {application.reason}”
+          </span>
         </p>
       )}
       <h3 className="a-sub">Submitted documents</h3>
       <ul className="a-docs">
         {application.documents.map((item, index) => (
           <li key={item.kind}>
-            <Icon name="file" />
+            <span className="pick-mark">
+              <Icon name={DOCUMENT_ICONS[item.kind]} />
+            </span>
             <span>
               <b>{item.kind}</b>
               <small>{item.fileName}</small>
             </span>
             <button
               type="button"
-              className="d-view"
+              className="m-btn small"
               aria-label={`View ${item.kind.toLowerCase()}`}
               onClick={() => openModal({ kind: 'document', id, index })}
             >
@@ -116,7 +139,9 @@ export function ReviewModal({ id }: { id: string }) {
         ))}
         {missing.map((kind) => (
           <li key={kind} className="missing">
-            <Icon name="warn" />
+            <span className="pick-mark">
+              <Icon name="warn" />
+            </span>
             <span>
               <b>{kind}</b>
               <small>Not submitted</small>
@@ -126,23 +151,24 @@ export function ReviewModal({ id }: { id: string }) {
       </ul>
       {verification === 'Pending' && (
         <>
-          <fieldset className="a-checks">
-            <legend>Checklist</legend>
+          <h3 className="a-sub">
+            Checklist
+            <small>
+              {application.checks.length} of {CHECKS.length} confirmed
+            </small>
+          </h3>
+          <div className="picks is-one" role="group" aria-label="Checklist">
             {CHECKS.map((check) => (
-              <label key={check.id}>
-                <input
-                  type="checkbox"
-                  checked={application.checks.includes(check.id)}
-                  onChange={(event) =>
-                    void setCheck(id, check.id, event.target.checked).then(
-                      (failed) => failed && notify(failed),
-                    )
-                  }
-                />
-                {check.text}
-              </label>
+              <Pick
+                key={check.id}
+                title={check.text}
+                checked={application.checks.includes(check.id)}
+                onChange={(checked) =>
+                  void setCheck(id, check.id, checked).then((failed) => failed && notify(failed))
+                }
+              />
             ))}
-          </fieldset>
+          </div>
           <p className="a-hint" id="approve-hint">
             {problem ?? 'Everything is confirmed. You can approve this doctor.'}{' '}
             <a href="https://pmdc.pk" target="_blank" rel="noreferrer">
@@ -156,7 +182,7 @@ export function ReviewModal({ id }: { id: string }) {
           <>
             <button
               type="button"
-              className="m-btn danger"
+              className="m-btn is-red"
               onClick={() => openModal({ kind: 'reject', id })}
             >
               Reject
@@ -209,27 +235,24 @@ export function RejectModal({ id }: { id: string }) {
   const { openModal, closeModal, notify } = useAdmin();
   const doctor = useApplicant(id);
   const [reason, setReason] = useState('');
-  const [error, setError] = useState('');
-  if (!doctor) return null;
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const { error, busy, submit, clearError } = useSend(async () => {
     const problem = await rejectDoctor(id, reason);
-    if (problem) {
-      setError(problem);
-      return;
-    }
+    if (problem) return problem;
     closeModal();
-    notify(`The application of ${doctor.name} was rejected.`);
-  };
+    notify(`The application of ${doctor?.name} was rejected.`);
+    return null;
+  });
+  if (!doctor) return null;
   return (
-    <Modal title={`Reject ${doctor.name}?`} onClose={closeModal}>
-      <form onSubmit={submit} noValidate>
-        <p className="m-text">
-          The doctor stays hidden from patients and cannot sign in. You can review the application
-          again later.
-        </p>
-        <label className="m-field">
-          Reason for the rejection
+    <Modal
+      title={`Reject ${doctor.name}?`}
+      note="The doctor stays hidden from patients and cannot sign in. You can review the application again later."
+      icon="ban"
+      kind="Blood Tests"
+      onClose={closeModal}
+    >
+      <form onSubmit={submit} onChange={clearError} noValidate>
+        <Field label="Reason for the rejection" count={[reason.length, MAX_REJECTION_REASON]}>
           <textarea
             rows={4}
             autoFocus
@@ -237,25 +260,17 @@ export function RejectModal({ id }: { id: string }) {
             aria-invalid={Boolean(error)}
             placeholder="For example: the license could not be verified."
             value={reason}
-            onChange={(event) => {
-              setReason(event.target.value);
-              setError('');
-            }}
+            onChange={(event) => setReason(event.target.value)}
           />
-        </label>
-        {error && (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="m-actions">
-          <button type="button" className="m-btn" onClick={() => openModal({ kind: 'review', id })}>
-            Back
-          </button>
-          <button type="submit" className="m-btn danger">
-            Reject application
-          </button>
-        </div>
+        </Field>
+        <FormError text={error} />
+        <FormActions
+          submit="Reject application"
+          danger
+          busy={busy}
+          cancel="Back"
+          onCancel={() => openModal({ kind: 'review', id })}
+        />
       </form>
     </Modal>
   );
@@ -278,69 +293,59 @@ export function ChangesModal({ id }: { id: string }) {
   const [message, setMessage] = useState(
     doctor?.application.stage === 'Changes Requested' ? doctor.application.reason : '',
   );
-  const [error, setError] = useState('');
-  if (!doctor) return null;
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const { error, busy, submit, clearError } = useSend(async () => {
     const problem = await requestChanges(id, kinds, message);
-    if (problem) {
-      setError(problem);
-      return;
-    }
+    if (problem) return problem;
     closeModal();
-    notify(`${doctor.name} will see your request when signing in.`);
-  };
+    notify(`${doctor?.name} will see your request when signing in.`);
+    return null;
+  });
+  if (!doctor) return null;
   return (
-    <Modal title="Ask for changes" onClose={closeModal}>
-      <form onSubmit={submit} noValidate>
-        <p className="m-text">
-          {doctor.name} sees your message when signing in and can send these documents again. With
-          the CNIC front or the license, the numbers can be corrected too.
-        </p>
-        <fieldset className="a-checks">
-          <legend>What should be sent again?</legend>
-          {DOCUMENTS.map(({ kind }) => (
-            <label key={kind}>
-              <input
-                type="checkbox"
+    <Modal
+      title="Ask for changes"
+      note={`${doctor.name} sees your message when signing in and can send these documents again.`}
+      icon="pen"
+      onClose={closeModal}
+    >
+      <form onSubmit={submit} onChange={clearError} noValidate>
+        <Field
+          label="What should be sent again?"
+          hint="With the CNIC front or the license, the numbers can be corrected too."
+          group
+        >
+          <div className="picks">
+            {DOCUMENTS.map(({ kind }) => (
+              <Pick
+                key={kind}
+                icon={DOCUMENT_ICONS[kind]}
+                title={kind}
                 checked={kinds.includes(kind)}
-                onChange={(event) => {
+                onChange={(checked) => {
                   const others = kinds.filter((item) => item !== kind);
-                  setKinds(event.target.checked ? [...others, kind] : others);
-                  setError('');
+                  setKinds(checked ? [...others, kind] : others);
                 }}
               />
-              {kind}
-            </label>
-          ))}
-        </fieldset>
-        <label className="m-field">
-          Message to the doctor
+            ))}
+          </div>
+        </Field>
+        <Field label="Message to the doctor" count={[message.length, MAX_REJECTION_REASON]}>
           <textarea
             rows={3}
             maxLength={MAX_REJECTION_REASON}
             aria-invalid={Boolean(error)}
             placeholder="For example: the photo of your license is blurry."
             value={message}
-            onChange={(event) => {
-              setMessage(event.target.value);
-              setError('');
-            }}
+            onChange={(event) => setMessage(event.target.value)}
           />
-        </label>
-        {error && (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="m-actions">
-          <button type="button" className="m-btn" onClick={() => openModal({ kind: 'review', id })}>
-            Back
-          </button>
-          <button type="submit" className="m-btn primary">
-            Send request
-          </button>
-        </div>
+        </Field>
+        <FormError text={error} />
+        <FormActions
+          submit="Send request"
+          busy={busy}
+          cancel="Back"
+          onCancel={() => openModal({ kind: 'review', id })}
+        />
       </form>
     </Modal>
   );
@@ -392,8 +397,13 @@ export function DocumentModal({ id, index }: { id: string; index: number }) {
   const facts: [string, string][] = [['Name', doctor.name], ...typedDetails(doctor, item.kind)];
   const isPdf = /\.pdf$/i.test(item.fileName);
   return (
-    <Modal title={item.kind} onClose={closeModal}>
-      <p className="m-text">Compare the document with what the doctor typed in:</p>
+    <Modal
+      title={item.kind}
+      note="Compare the document with what the doctor typed in."
+      icon={DOCUMENT_ICONS[item.kind]}
+      size="wide"
+      onClose={closeModal}
+    >
       <Facts facts={facts} />
       <div className="a-gap">
         {!item.fileId ? (

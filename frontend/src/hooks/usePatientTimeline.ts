@@ -14,6 +14,6 @@ export function usePatientTimeline(patientId: string) {
       })),
     ...visits
       .filter((visit) => visit.patientId === patientId && statusOf(visit) === 'Completed')
-      .map((visit) => ({ id: visit.id, date: visit.date, text: 'Appointment completed' })),
+      .map((visit) => ({ id: visit.id, date: visit.date, text: `Visit: ${visit.type}` })),
   ].sort((a, b) => b.date.localeCompare(a.date));
 }

@@ -1,10 +1,11 @@
 import { useAdmin } from '../../../context/AdminStore';
 import { showMoment } from '../../../utils/dates';
 import { formatDay } from '../../../utils/schedule';
+import { ConfirmDialog } from '../../dialog/ConfirmDialog';
 import { Modal } from '../../patient/ui/Modal';
 import { Facts, VisitTag } from '../ui/Bits';
 import { ChangesModal, DocumentModal, RejectModal, ReviewModal } from './ReviewModals';
-import { AdminProfileModal, EditUserModal, UserActivityModal, UserModal } from './UserModals';
+import { EditUserModal, UserActivityModal, UserModal } from './UserModals';
 
 export function AdminModalHost() {
   const { modal, closeModal } = useAdmin();
@@ -26,29 +27,8 @@ export function AdminModalHost() {
       return <DocumentModal id={modal.id} index={modal.index} />;
     case 'visit':
       return <VisitModal id={modal.id} />;
-    case 'edit-profile':
-      return <AdminProfileModal />;
     case 'confirm':
-      return (
-        <Modal title={modal.title} onClose={closeModal}>
-          <p className="m-text">{modal.message}</p>
-          <div className="m-actions">
-            <button type="button" className="m-btn" onClick={closeModal}>
-              Cancel
-            </button>
-            <button
-              type="button"
-              className={modal.danger ? 'm-btn danger' : 'm-btn primary'}
-              onClick={() => {
-                closeModal();
-                modal.onConfirm();
-              }}
-            >
-              {modal.confirmLabel}
-            </button>
-          </div>
-        </Modal>
-      );
+      return <ConfirmDialog question={modal} onClose={closeModal} />;
   }
 }
 
@@ -60,12 +40,15 @@ function VisitModal({ id }: { id: string }) {
   const patient = userById(visit.patientId);
   const doctor = userById(visit.doctorId);
   return (
-    <Modal title={`Appointment ${visit.code}`} onClose={closeModal}>
+    <Modal
+      title={`Appointment ${visit.code}`}
+      note={`${formatDay(visit.date)} at ${visit.time}, 30 minutes`}
+      icon="cal"
+      onClose={closeModal}
+    >
       <VisitTag status={visit.status} />
       <Facts
         facts={[
-          ['Date', formatDay(visit.date)],
-          ['Time', `${visit.time} (30 minutes)`],
           ['Patient', visit.patientName],
           ['Contact', patient && [patient.email, patient.phone].filter(Boolean).join(', ')],
           ['Doctor', visit.doctorName],

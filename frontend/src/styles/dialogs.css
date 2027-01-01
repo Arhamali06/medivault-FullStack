@@ -1,0 +1,1047 @@
+/*
+ * The dialogs of patients, doctors and administrators: frame, fields, tiles and buttons.
+ * The parts are components/patient/ui/Modal.tsx and components/dialog. Loaded last.
+ */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.97);
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes dialog-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* ---- Frame ---- */
+.modal-backdrop {
+  background: rgba(8, 32, 27, 0.46);
+  backdrop-filter: blur(7px);
+}
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: min(580px, 100%);
+  max-height: calc(92vh / var(--zoom, 1));
+  padding: 0;
+  overflow: hidden;
+  border-radius: 30px;
+  outline: 0;
+  box-shadow:
+    0 0 0 1px var(--glass-line),
+    0 40px 90px -24px rgba(5, 40, 33, 0.55);
+  animation: dialog-in 0.38s var(--ease) backwards;
+}
+.modal.is-small {
+  width: min(460px, 100%);
+}
+.modal.is-wide {
+  width: min(820px, 100%);
+}
+.modal-head {
+  position: relative;
+  flex: none;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  margin: 0;
+  padding: 24px 26px 18px;
+}
+.modal-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.modal-head h2 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.modal-head p {
+  margin-top: 4px;
+  color: var(--mute);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.modal-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 19px;
+  background: var(--kind);
+  color: var(--kind-ink);
+  animation: page-pop 0.5s 0.08s var(--spring) backwards;
+}
+.modal-mark .i {
+  width: 25px;
+  height: 25px;
+}
+.modal-x {
+  flex: none;
+  align-self: flex-start;
+  width: 42px;
+  height: 42px;
+  background: var(--tint2);
+  color: var(--ink);
+  transition:
+    background 0.2s,
+    transform 0.35s var(--ease);
+}
+.modal-x:hover {
+  background: var(--mint2);
+  transform: rotate(90deg);
+}
+.modal-body {
+  min-height: 0;
+  padding: 2px 26px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mint-line2) transparent;
+}
+.modal-body:not(:has(.m-actions)) {
+  padding-bottom: 24px;
+}
+
+/* Questions: the mark is above the text, and both buttons have the same width. */
+.modal.is-ask .modal-head {
+  flex-direction: column;
+  gap: 18px;
+  padding: 34px 32px 10px;
+  text-align: center;
+}
+.modal.is-ask .modal-head > div {
+  flex: none;
+  width: 100%;
+}
+.modal.is-ask .modal-head p {
+  margin-top: 8px;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+.modal.is-ask .modal-mark {
+  width: 74px;
+  height: 74px;
+  border-radius: 26px;
+}
+.modal.is-ask .modal-mark .i {
+  width: 33px;
+  height: 33px;
+}
+.modal.is-danger .modal-mark {
+  background: var(--er);
+  color: var(--ert);
+}
+.modal.is-ask .modal-x {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+.modal.is-ask .m-actions {
+  border-top: 0;
+}
+.modal.is-ask .m-actions > * {
+  flex: 1;
+}
+
+/* ---- Buttons ---- */
+.modal .m-actions {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  align-items: center;
+  gap: 10px;
+  margin: 22px -26px 0;
+  padding: 16px 26px 20px;
+  border-top: 1px solid var(--line2);
+  background: var(--card);
+}
+.m-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: auto;
+  min-height: 48px;
+  padding: 0 22px;
+  border-color: var(--mint-line2);
+  border-radius: 24px;
+  color: var(--ink);
+  font-size: 15.5px;
+  text-decoration: none;
+  transition:
+    transform 0.25s var(--ease),
+    background 0.2s,
+    border-color 0.2s;
+}
+.m-btn .i {
+  width: 18px;
+  height: 18px;
+}
+.m-btn.small {
+  flex: none;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 19px;
+  font-size: 14px;
+}
+.m-btn.small .i {
+  width: 16px;
+  height: 16px;
+}
+.m-btn.primary {
+  border-color: var(--fill);
+}
+.m-btn.is-red {
+  border-color: transparent;
+  background: var(--er-soft);
+  color: var(--ert);
+}
+.m-btn:hover:not(:disabled) {
+  border-color: var(--teal);
+  transform: translateY(-2px);
+}
+.m-btn.danger:hover:not(:disabled),
+.m-btn.is-red:hover:not(:disabled) {
+  border-color: var(--ert);
+}
+.m-actions > :is(.is-red, .m-sum):first-child {
+  margin-right: auto;
+}
+.m-sum {
+  flex: 1;
+  min-width: 0;
+  color: var(--mute);
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+.m-sum b {
+  color: var(--ink);
+}
+.m-spin {
+  width: 17px;
+  height: 17px;
+  border: 2.5px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: dialog-spin 0.7s linear infinite;
+}
+
+/* ---- Fields ---- */
+.modal .m-field {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 400;
+}
+.modal form > .m-field:first-child,
+.m-columns .m-field:first-child {
+  margin-top: 0;
+}
+.m-label {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  font-weight: 650;
+}
+.m-label i {
+  color: var(--mute);
+  font-size: 13.5px;
+  font-style: normal;
+  font-weight: 400;
+}
+.m-label .m-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.modal .m-field > small {
+  color: var(--mute);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.modal
+  :is(.m-field input:not([type='checkbox'], [type='radio'], [type='search']), .m-field textarea),
+.modal .dropdown-modal,
+.m-search {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line2);
+  border-radius: 16px;
+  outline: 0;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15.5px;
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.modal .m-field textarea:not([type]) {
+  display: block;
+  padding: 13px 16px;
+  line-height: 1.5;
+}
+.modal :is(.m-field input, .m-field textarea, .dropdown-modal, .m-search):hover {
+  border-color: var(--mint-line2);
+}
+.modal
+  :is(
+    .m-field input:not([type='checkbox'], [type='radio'], [type='search']),
+    .m-field textarea
+  ):focus,
+.modal :is(.dropdown-modal, .m-search):focus-within {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 16%, transparent);
+}
+.modal .dropdown-modal .dropdown-trigger {
+  min-height: 47px;
+  outline: 0;
+  font-size: 15.5px;
+}
+.m-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 14px;
+}
+.modal form > .m-two:first-child .m-field {
+  margin-top: 0;
+}
+.m-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
+}
+.m-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--er);
+  color: var(--ert);
+  font-size: 14.5px;
+  font-weight: 550;
+  line-height: 1.45;
+  animation: page-in 0.3s var(--ease);
+}
+.m-error .i {
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+.m-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.m-search .i {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  color: var(--mute);
+}
+.modal .m-field .m-search input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+.modal .m-until {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.modal .m-until input {
+  flex: 1 1 170px;
+  width: auto;
+}
+
+.m-field > .m-btn {
+  justify-self: start;
+}
+
+/* ---- Tiles ---- */
+.picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.picks.is-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.picks.is-one {
+  grid-template-columns: minmax(0, 1fr);
+}
+form > .picks.is-one {
+  margin-top: 16px;
+}
+.picks.is-long {
+  max-height: 300px;
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mint-line2) transparent;
+}
+.pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 8px 12px 8px 9px;
+  border: 1.5px solid var(--line2);
+  border-radius: 18px;
+  background: var(--card);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    transform 0.25s var(--ease);
+}
+.pick > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.pick:hover:not(:has(:disabled)) {
+  border-color: var(--teal);
+  transform: translateY(-1px);
+}
+.pick:has(:checked) {
+  border-color: var(--teal);
+  background: var(--tint2);
+}
+.pick:has(:focus-visible) {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+.pick:has(:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.pick-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: var(--kind, var(--mint));
+  color: var(--kind-ink, var(--pri));
+}
+.pick-mark .i {
+  width: 20px;
+  height: 20px;
+}
+.pick-text {
+  flex: 1;
+  min-width: 0;
+}
+.pick-text b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.pick-text small {
+  display: block;
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.pick-tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--mint-line2);
+  border-radius: 8px;
+  color: transparent;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.pick.is-radio .pick-tick {
+  border-radius: 50%;
+}
+.pick-tick .i {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+.pick:has(:checked) .pick-tick {
+  border-color: var(--fill2);
+  background: var(--fill2);
+  color: #fff;
+}
+.pick:has(:checked) .pick-tick .i {
+  animation: page-pop 0.35s var(--spring);
+}
+.pick:not(:has(.pick-mark)) {
+  min-height: 52px;
+  padding-left: 16px;
+}
+
+/* Two columns leave little room: the color of the tile says enough. */
+.m-columns .pick-tick {
+  display: none;
+}
+.m-columns .pick:has(:checked) .pick-mark {
+  background: var(--fill2);
+  color: #fff;
+}
+
+/* ---- People ---- */
+.who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  transition: background 0.2s;
+}
+button.who:hover {
+  background: var(--tint2);
+}
+.who.is-chosen {
+  padding: 10px 12px;
+  background: var(--tint2);
+  animation: page-fade 0.3s ease-out;
+}
+.who > span:not(.d-ava) {
+  flex: 1;
+  min-width: 0;
+}
+.who :is(b, small) {
+  display: block;
+}
+.who b {
+  font-size: 15.5px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.who small {
+  color: var(--mute);
+  font-size: 14px;
+}
+.who > .i {
+  width: 16px;
+  height: 16px;
+  color: var(--mute);
+}
+.who-search {
+  display: grid;
+  gap: 2px;
+}
+.who-search .m-search {
+  margin-bottom: 4px;
+}
+.who-search .booking-hint {
+  padding: 2px 10px;
+}
+.modal .d-person {
+  gap: 16px;
+}
+.modal .d-person b {
+  font-size: 19px;
+  letter-spacing: -0.01em;
+}
+.modal .d-person small {
+  font-size: 14.5px;
+}
+.m-doctor {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.m-doctor img {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 28px;
+  object-fit: cover;
+}
+.m-doctor p {
+  margin: 9px 0 2px;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.m-doctor small {
+  color: var(--mute);
+  font-size: 14px;
+}
+.m-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 18px;
+}
+.m-numbers > div {
+  padding: 13px 16px;
+  border-radius: 18px;
+  background: var(--tint2);
+}
+.m-numbers dt {
+  color: var(--mute);
+  font-size: 13.5px;
+}
+.m-numbers dd {
+  margin: 2px 0 0;
+  font-size: 16.5px;
+  font-weight: 650;
+}
+
+/* ---- Details to read ---- */
+.m-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.m-tags li {
+  padding: 6px 13px;
+  border-radius: 15px;
+  background: var(--tint2);
+  color: var(--text2);
+  font-size: 14px;
+  font-weight: 600;
+}
+.m-tags .is-ok {
+  background: var(--ok);
+  color: var(--okt);
+}
+.m-tags .is-wa {
+  background: var(--wa);
+  color: var(--wat);
+}
+.m-tags .is-er {
+  background: var(--er);
+  color: var(--ert);
+}
+.m-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 16px;
+}
+.modal .m-meta {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.modal .m-text {
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+.modal .d-facts {
+  gap: 0;
+  padding: 4px 18px;
+  border-radius: 20px;
+  background: var(--tint);
+}
+.modal .d-facts > :is(dt, dd) {
+  padding: 11px 0;
+}
+.modal .d-facts > :is(dt, dd):not(:first-of-type) {
+  border-top: 1px solid var(--line2);
+}
+.modal .d-facts dt {
+  font-size: 14.5px;
+}
+.modal .d-facts dd {
+  min-width: 0;
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.modal .d-facts:has(.a-fact) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  padding: 18px 20px;
+}
+.modal .a-fact {
+  display: block;
+  min-width: 0;
+}
+.modal .a-fact dt {
+  margin-bottom: 2px;
+  font-size: 13.5px;
+}
+.modal .d-note {
+  border-radius: 16px;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.modal .d-note .i {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  color: var(--teal);
+}
+.modal .d-facts + .d-note {
+  margin-top: 14px;
+}
+.modal .request-summary {
+  padding: 15px 18px;
+  border-radius: 18px;
+  background: var(--tint2);
+  font-size: 15px;
+}
+.modal :is(.record-preview, .record-image-preview) {
+  border-radius: 20px;
+}
+.modal .preview-unavailable {
+  border-radius: 20px;
+  background: var(--tint2);
+  font-size: 15px;
+  text-align: center;
+}
+.modal .ai-summary.by-ai {
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--tint2);
+  font-size: 15px;
+}
+.modal .a-sub {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 24px 0 10px;
+  font-size: 17px;
+}
+.modal .a-sub small {
+  color: var(--mute);
+  font-size: 14px;
+  font-weight: 400;
+}
+.modal .a-docs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  padding: 0;
+}
+.modal .a-docs li {
+  padding: 9px 12px 9px 9px;
+  border: 1.5px solid var(--line2);
+  border-radius: 18px;
+}
+.modal .a-docs li > .pick-mark {
+  flex: none;
+}
+.modal .a-docs li.missing {
+  border-color: var(--wa-line);
+}
+.modal .a-docs li.missing .pick-mark {
+  background: var(--wa);
+  color: var(--wat);
+}
+.modal .a-docs b {
+  font-size: 15px;
+}
+.modal .a-hint {
+  margin-top: 12px;
+  font-size: 14.5px;
+}
+
+/* ---- Upload ---- */
+.modal .form-errors {
+  display: grid;
+  gap: 5px;
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--er);
+  color: var(--ert);
+  font-size: 14.5px;
+  line-height: 1.45;
+  list-style: none;
+}
+.modal .dropzone {
+  padding: 30px 18px;
+  border-color: var(--mint-line2);
+  border-radius: 24px;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.25s var(--ease);
+}
+.modal .dropzone.drag {
+  transform: scale(1.01);
+}
+.dropzone-mark {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 22px;
+  background: var(--mint2);
+}
+.modal .dropzone .dropzone-mark .i {
+  width: 29px;
+  height: 29px;
+}
+.modal .dropzone p {
+  font-size: 16px;
+  font-weight: 600;
+}
+.modal .dropzone .i {
+  width: 18px;
+  height: 18px;
+}
+.modal .dropzone small {
+  font-size: 14px;
+}
+.modal .dropzone.is-small {
+  flex-flow: row wrap;
+  gap: 8px 14px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  text-align: left;
+}
+.modal .dropzone.is-small .dropzone-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+}
+.modal .dropzone.is-small .dropzone-mark .i {
+  width: 21px;
+  height: 21px;
+}
+.modal .dropzone.is-small small {
+  order: 1;
+  flex: 1;
+}
+.modal .dropzone.is-small .m-btn {
+  order: 2;
+  min-height: 40px;
+}
+.modal .upload-item {
+  margin-top: 16px;
+  padding: 16px 18px 20px;
+  border-radius: 22px;
+  animation: page-in 0.4s var(--ease) backwards;
+}
+.upload-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.upload-file > span:not(.pick-mark) {
+  flex: 1;
+  min-width: 0;
+}
+.upload-file b {
+  display: block;
+  font-size: 15.5px;
+  overflow-wrap: anywhere;
+}
+.upload-file small {
+  color: var(--mute);
+  font-size: 13.5px;
+}
+.modal .upload-remove {
+  position: static;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  background: none;
+  color: var(--mute);
+}
+.modal .upload-remove:hover {
+  background: var(--er);
+  color: var(--ert);
+}
+.modal .upload-remove .i {
+  width: 18px;
+  height: 18px;
+}
+.modal .read-note {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 14.5px;
+}
+
+/* ---- Calendar, day and time ---- */
+.modal .booking-head {
+  margin-top: 0;
+}
+.modal .who + .booking-head {
+  margin-top: 16px;
+}
+.modal :is(.booking-head h3, .booking-label) {
+  font-size: 15px;
+  font-weight: 650;
+}
+.modal .booking-label {
+  margin: 18px 0 8px;
+}
+.modal .d-cal-head b {
+  font-size: 17px;
+}
+.modal .d-cal button {
+  height: 50px;
+  border-radius: 15px;
+  font-size: 15px;
+  transition: background 0.2s;
+}
+.modal .d-cal-day {
+  font-size: 16px;
+}
+.modal .d-cal-list button {
+  min-height: 52px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--tint);
+  font-size: 15px;
+  transition: background 0.2s;
+}
+.modal .d-cal-list button:hover {
+  background: var(--mint);
+}
+
+/* ---- Phones: the dialog comes up from below ---- */
+@media (max-width: 640px) {
+  .modal-backdrop {
+    place-items: end center;
+    padding: 28px 0 0;
+  }
+  .modal,
+  .modal.is-small,
+  .modal.is-wide {
+    width: 100%;
+    max-height: 100%;
+    border-radius: 28px 28px 0 0;
+    animation: sheet-in 0.42s var(--ease) backwards;
+  }
+  .modal::before {
+    content: '';
+    flex: none;
+    width: 42px;
+    height: 5px;
+    margin: 10px auto -6px;
+    border-radius: 3px;
+    background: var(--mint-line2);
+  }
+  .modal-head {
+    gap: 12px;
+    padding: 18px 18px 14px;
+  }
+  .modal-head h2 {
+    font-size: 20px;
+  }
+  .modal-head p {
+    font-size: 14.5px;
+  }
+  .modal-mark {
+    width: 46px;
+    height: 46px;
+    border-radius: 16px;
+  }
+  .modal-body {
+    padding: 2px 18px 0;
+  }
+  .modal .m-actions {
+    flex-wrap: wrap;
+    margin: 20px -18px 0;
+    padding: 14px 18px calc(16px + env(safe-area-inset-bottom));
+  }
+  .modal .m-actions > .m-btn {
+    flex: 1 1 auto;
+    padding: 0 16px;
+  }
+  .m-actions > .is-red:first-child {
+    margin-right: 0;
+  }
+  .m-sum {
+    flex-basis: 100%;
+  }
+  .m-sum:empty {
+    display: none;
+  }
+  .m-columns,
+  .picks.is-long,
+  .modal .a-docs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .m-columns {
+    gap: 20px;
+  }
+  .pick {
+    gap: 9px;
+    padding-right: 9px;
+  }
+  .picks:not(.is-long, .is-one) .pick-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
+  .picks .pick-text b {
+    font-size: 14.5px;
+  }
+  .picks:not(.is-long, .is-one) .pick-tick {
+    display: none;
+  }
+  .picks:not(.is-long, .is-one) .pick:has(:checked) .pick-mark {
+    background: var(--fill2);
+    color: #fff;
+  }
+  .picks.is-row .pick {
+    justify-content: center;
+    text-align: center;
+  }
+  .pick:not(:has(.pick-mark)) {
+    padding-left: 11px;
+  }
+  .m-numbers > div {
+    padding: 11px 12px;
+  }
+  .m-numbers dd {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-spin {
+    animation: dialog-spin 1.6s linear infinite !important;
+  }
+}

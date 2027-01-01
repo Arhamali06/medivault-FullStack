@@ -1,4 +1,4 @@
-import { dateKeyFromToday, fromDateKey, toDateKey, todayKey } from './dates';
+import { fromDateKey, toDateKey, todayKey } from './dates';
 
 /** Date ranges and counts for the charts of the Admin Dashboard. All dates are date keys. */
 
@@ -74,19 +74,6 @@ export const countIn = (days: string[], buckets: Bucket[]): number[] =>
 /** How many there were in total at the end of each bucket. */
 export const totalAt = (days: string[], buckets: Bucket[]): number[] =>
   buckets.map((bucket) => days.filter((day) => day <= bucket.to).length);
-
-/** Growth of a total over the last days, in percent (null when it started from nothing). */
-export function growth(days: string[], period: number): number | null {
-  const before = days.filter((day) => day <= dateKeyFromToday(-period)).length;
-  return before ? ((days.length - before) / before) * 100 : null;
-}
-
-/** Seven totals, evenly spread over the period, for a small trend line. */
-export const trend = (days: string[], period: number): number[] =>
-  Array.from({ length: 7 }, (_, index) => {
-    const until = dateKeyFromToday(-Math.round((period * (6 - index)) / 6));
-    return days.filter((day) => day <= until).length;
-  });
 
 export const percent = (part: number, whole: number): number =>
   whole ? Math.round((part / whole) * 100) : 0;

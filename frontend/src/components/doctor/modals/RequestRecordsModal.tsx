@@ -1,7 +1,14 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { useDoctor } from '../../../context/DoctorStore';
-import { MAX_REQUEST_TEXT, REQUEST_CATEGORIES } from '../../../services/clinic/requests';
+import { useSend } from '../../../hooks/useSend';
+import {
+  HISTORY_CATEGORY,
+  MAX_REQUEST_TEXT,
+  REQUEST_CATEGORIES,
+} from '../../../services/clinic/requests';
+import { recordIcon } from '../../../utils/recordQuestions';
 import { byTime, formatDay, statusOf } from '../../../utils/schedule';
+import { Field, FormActions, FormError, Pick } from '../../dialog/Form';
 import { Dropdown } from '../../patient/ui/Dropdown';
 import { Modal } from '../../patient/ui/Modal';
 
@@ -21,72 +28,61 @@ export function RequestRecordsModal({
   const [detail, setDetail] = useState('');
   const [reason, setReason] = useState('');
   const [appointmentId, setAppointmentId] = useState(visitId ?? upcoming[0]?.id ?? '');
-  const [error, setError] = useState('');
   const patient = patientById(patientId);
+  const { error, busy, submit, clearError } = useSend(async () => {
+    const problem = await askForRecords({ patientId, categories, detail, reason, appointmentId });
+    if (problem) return problem;
+    closeModal();
+    notify(`Request sent to ${patient?.name}.`);
+    return null;
+  });
   if (!patient) return null;
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    const problem = await askForRecords({ patientId, categories, detail, reason, appointmentId });
-    if (problem) {
-      setError(problem);
-      return;
-    }
-    closeModal();
-    notify(`Request sent to ${patient.name}.`);
-  };
-
   return (
-    <Modal title="Request medical records" onClose={closeModal}>
-      <form onSubmit={submit} noValidate>
-        <p className="m-text">
-          {patient.name} decides which records to share, or can decline. You see nothing until they
-          share it.
-        </p>
-        <fieldset className="share-record-options">
-          <legend>Types of records (required)</legend>
-          {REQUEST_CATEGORIES.map((category) => (
-            <label key={category}>
-              <input
-                type="checkbox"
+    <Modal
+      title="Request medical records"
+      note={`${patient.name} chooses what to share, or declines. You see nothing until then.`}
+      icon="folder"
+      onClose={closeModal}
+    >
+      <form onSubmit={submit} onChange={clearError} noValidate>
+        <Field label="What do you need?" group>
+          <div className="picks">
+            {REQUEST_CATEGORIES.map((category) => (
+              <Pick
+                key={category}
+                icon={category === HISTORY_CATEGORY ? 'heart' : recordIcon(category)}
+                kind={category}
+                title={category}
                 checked={categories.includes(category)}
-                onChange={(event) => {
-                  const { checked } = event.target;
-                  setError('');
+                onChange={(checked) =>
                   setCategories((current) =>
                     checked ? [...current, category] : current.filter((item) => item !== category),
-                  );
-                }}
+                  )
+                }
               />
-              {category}
-            </label>
-          ))}
-        </fieldset>
-        <label className="m-field">
-          Details (optional)
+            ))}
+          </div>
+        </Field>
+        <Field label="Details" optional>
           <input
             maxLength={MAX_REQUEST_TEXT}
             placeholder="For example: ECG from the last 6 months"
             value={detail}
             onChange={(event) => setDetail(event.target.value)}
           />
-        </label>
-        <label className="m-field">
-          Reason (required)
+        </Field>
+        <Field label="Reason" count={[reason.length, MAX_REQUEST_TEXT]}>
           <textarea
             rows={3}
             maxLength={MAX_REQUEST_TEXT}
             placeholder="Tell the patient why you need these records"
             value={reason}
-            onChange={(event) => {
-              setReason(event.target.value);
-              setError('');
-            }}
+            onChange={(event) => setReason(event.target.value)}
           />
-        </label>
+        </Field>
         {upcoming.length > 0 && (
-          <div className="m-field">
-            <span>Needed for</span>
+          <Field label="Needed for" group>
             <Dropdown
               className="dropdown-modal"
               ariaLabel="Appointment the records are needed for"
@@ -100,24 +96,13 @@ export function RequestRecordsModal({
               ]}
               onChange={(value) => {
                 setAppointmentId(value);
-                setError('');
+                clearError();
               }}
             />
-          </div>
+          </Field>
         )}
-        {error && (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="m-actions">
-          <button type="button" className="m-btn" onClick={closeModal}>
-            Cancel
-          </button>
-          <button type="submit" className="m-btn primary">
-            Send request
-          </button>
-        </div>
+        <FormError text={error} />
+        <FormActions submit="Send request" busy={busy} onCancel={closeModal} />
       </form>
     </Modal>
   );

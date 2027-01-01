@@ -1,35 +1,36 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { DoctorPhoto } from '../../../components/doctor/ui/Avatars';
-import { CardHead } from '../../../components/doctor/ui/Bits';
 import { Icon } from '../../../components/patient/icons/Icon';
-import type { IconName } from '../../../components/patient/icons/iconNames';
-import { Dropdown } from '../../../components/patient/ui/Dropdown';
 import { VerificationBadge } from '../../../components/patient/ui/VerificationBadge';
+import { PasswordForm } from '../../../components/settings/PasswordForm';
+import { PhotoButton } from '../../../components/settings/PhotoButton';
+import { SwitchRow } from '../../../components/settings/SwitchRow';
+import { ThemePicker } from '../../../components/settings/ThemePicker';
 import { useDoctor } from '../../../context/DoctorStore';
-import {
-  SPECIALIZATION_OPTIONS,
-  experienceProblem,
-  feeProblem,
-  toOptions,
-} from '../../../data/doctorOptions';
 import { useDoctorLogout } from '../../../hooks/useDoctorLogout';
 import type { DoctorPreferences } from '../../../types/doctor';
 import { downloadRecordList } from '../../../utils/downloadText';
-import { resizePhoto } from '../../../utils/resizePhoto';
 import * as rule from '../../../utils/validation/rules';
+import { ProfileForm } from './ProfileForm';
+import '../../../styles/settings.css';
 
-const PREFERENCES: { key: keyof DoctorPreferences; label: string }[] = [
-  { key: 'appointmentReminders', label: 'Appointment reminders' },
-  { key: 'recordAlerts', label: 'Patient record access alerts' },
-  { key: 'assistantNotifications', label: 'AI assistant notifications' },
-  { key: 'assistantUsesRecords', label: 'Let the assistant use shared records' },
+const TOGGLES: { key: keyof DoctorPreferences; label: string; text: string }[] = [
+  {
+    key: 'appointmentReminders',
+    label: 'Appointments',
+    text: 'Tell me about new requests and changed visits.',
+  },
+  {
+    key: 'recordAlerts',
+    label: 'Shared records',
+    text: 'Tell me when a patient shares records or ends it.',
+  },
+  {
+    key: 'assistantUsesRecords',
+    label: 'Assistant may read shared records',
+    text: 'When this is off, the assistant cannot answer questions about patients.',
+  },
 ];
-const PASSWORD_ROWS = [
-  { field: 'current', label: 'Current Password' },
-  { field: 'next', label: 'New Password' },
-  { field: 'confirm', label: 'Confirm New Password' },
-] as const;
-const MAX_PHOTO_SIZE = 10 * 1024 * 1024;
 
 export default function SettingsPage() {
   const {
@@ -45,385 +46,157 @@ export default function SettingsPage() {
     openModal,
     notify,
   } = useDoctor();
-  const requestLogout = useDoctorLogout();
-  const photoInput = useRef<HTMLInputElement>(null);
+  const logout = useDoctorLogout();
   const [displayName, setDisplayName] = useState(profile.displayName);
   const [nameError, setNameError] = useState('');
-  const [hospital, setHospital] = useState(profile.hospital);
   useEffect(() => setDisplayName(profile.displayName), [profile.displayName]);
-  useEffect(() => setHospital(profile.hospital), [profile.hospital]);
-  const [qualifications, setQualifications] = useState(profile.qualifications);
-  const [experience, setExperience] = useState(String(profile.experience));
-  useEffect(() => setQualifications(profile.qualifications), [profile.qualifications]);
-  useEffect(() => setExperience(String(profile.experience)), [profile.experience]);
 
-  const savedFee = profile.fee === null ? '' : String(profile.fee);
-  const [fee, setFee] = useState(savedFee);
-  useEffect(() => setFee(savedFee), [savedFee]);
-
-  const saveDisplayName = async (event: FormEvent) => {
-    event.preventDefault();
-    const problem = rule.fullName(displayName)?.replace('Full name', 'Display name');
+  const saveDisplayName = async () => {
+    const problem = rule.fullName(displayName)?.replace('Full name', 'This name');
     setNameError(problem ?? '');
     if (problem) return;
-    notify(
-      (await saveProfile({ displayName: displayName.trim() })) ?? 'Appearance settings saved.',
-    );
+    notify((await saveProfile({ displayName: displayName.trim() })) ?? 'Name saved.');
   };
-  const saveHospital = async () => {
-    const clean = hospital.trim();
-    if (!clean) setHospital(profile.hospital);
-    else if (clean !== profile.hospital) {
-      notify((await saveProfile({ hospital: clean })) ?? 'Hospital / clinic updated.');
-    }
-  };
-  const saveQualifications = async () => {
-    const clean = qualifications.trim();
-    if (!clean) setQualifications(profile.qualifications);
-    else if (clean !== profile.qualifications) {
-      notify((await saveProfile({ qualifications: clean })) ?? 'Qualifications updated.');
-    }
-  };
-  const saveExperience = async () => {
-    const problem = experienceProblem(experience);
-    if (problem) {
-      setExperience(String(profile.experience));
-      notify(`${problem}.`);
-    } else if (Number(experience) !== profile.experience) {
-      notify((await saveProfile({ experience: Number(experience) })) ?? 'Experience updated.');
-    }
-  };
-  const saveFee = async () => {
-    const clean = fee.trim();
-    const problem = feeProblem(clean);
-    if (problem) {
-      setFee(savedFee);
-      notify(`${problem}.`);
+  const downloadList = () => {
+    const allowed = getDownloadable();
+    if (!allowed.length) {
+      notify('No patient has shared a record with download permission.');
       return;
     }
-    const next = clean ? Number(clean) : null;
-    if (next === profile.fee) setFee(savedFee);
-    else {
-      notify(
-        (await saveProfile({ fee: next })) ??
-          (next === null ? 'Consultation fee removed.' : 'Consultation fee updated.'),
-      );
-    }
+    downloadRecordList(allowed, patients);
+    notify('List of the records you may download was saved.');
   };
-  const changePhoto = async (file: File | undefined) => {
-    if (!file) return;
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      notify('Use a JPG, PNG, or WebP photo.');
-      return;
-    }
-    if (file.size > MAX_PHOTO_SIZE) {
-      notify('The maximum photo size is 10 MB.');
-      return;
-    }
-    try {
-      notify((await saveProfile({ photo: await resizePhoto(file) })) ?? 'Profile photo updated.');
-    } catch {
-      notify('This photo could not be read. Try another file.');
-    }
-  };
-  const pickPhoto = () => photoInput.current?.click();
-
-  const fact = (label: string, value: string, icon?: IconName) => (
-    <div className="d-fact">
-      {icon && <Icon name={icon} />}
-      <div>
-        <small>{label}</small>
-        <b>{value}</b>
-      </div>
-    </div>
-  );
+  const resetPreferences = () =>
+    openModal({
+      kind: 'confirm',
+      title: 'Reset your preferences?',
+      message:
+        'Notification and privacy settings and the theme go back to their defaults. Your profile, patients and appointments stay.',
+      confirmLabel: 'Reset preferences',
+      danger: true,
+      onConfirm: () => {
+        clearPreferences();
+        notify('Preferences were reset.');
+      },
+    });
 
   return (
     <>
-      <section className="hero d-hero d-settings-hero">
-        <div className="d-hero-photo">
-          <DoctorPhoto size={112} />
-          <s>
-            <Icon name="check" />
-          </s>
-        </div>
-        <div className="d-hero-text">
-          <h2>
-            {profile.name} {profile.verification === 'Verified' && <Icon name="seal" />}
-          </h2>
-          <b>{[profile.specialty, profile.address].filter(Boolean).join(' • ')}</b>
-          <p>Manage your professional profile and customize your MediVault experience.</p>
-        </div>
-        <button
-          type="button"
-          className="d-edit"
-          onClick={() => openModal({ kind: 'edit-profile' })}
+      <section className="card me">
+        <PhotoButton
+          hasPhoto={Boolean(profile.photo)}
+          notify={notify}
+          onSave={(photo) => saveProfile({ photo })}
         >
-          <Icon name="pen" /> Edit Profile
-        </button>
+          <DoctorPhoto size={96} />
+        </PhotoButton>
+        <div>
+          <h2>{profile.name}</h2>
+          <p>{[profile.specialty, profile.hospital].filter(Boolean).join(', ')}</p>
+        </div>
+        <p className="me-state">
+          <VerificationBadge status={profile.verification} />
+          Only an administrator can change this.
+        </p>
       </section>
 
-      <section className="d-set-top">
-        <div className="card d-pad">
-          <CardHead
-            icon="person"
-            title="Profile Information"
-            text="Update your personal and professional details."
-          />
-          <div className="d-info">
-            <div className="d-info-photo">
-              <DoctorPhoto />
-              <button type="button" aria-label="Change profile photo" onClick={pickPhoto}>
-                <Icon name="cam" />
-              </button>
-              <input
-                ref={photoInput}
-                type="file"
-                hidden
-                accept="image/jpeg,image/png,image/webp"
-                aria-label="Profile photo file"
-                onChange={(event) => {
-                  void changePhoto(event.target.files?.[0]);
-                  event.target.value = '';
-                }}
-              />
-            </div>
-            <div className="d-info-facts">
-              {fact('Full Name', profile.name)}
-              {fact('Phone Number', profile.phone, 'phone')}
-              {fact('Specialization', profile.specialty)}
-              {fact('Email Address', profile.email, 'mail')}
-              {fact('License Number', profile.licenseNumber)}
-              {fact('Clinic Address', profile.address, 'pin')}
-              {fact('Qualifications', profile.qualifications)}
-              {fact('Experience', `${profile.experience} years`)}
-            </div>
-          </div>
+      <div className="settings">
+        <div>
+          <section className="card setting">
+            <h2>Your profile</h2>
+            <p>Patients see this in Find Doctors.</p>
+            <ProfileForm />
+          </section>
+          <section className="card setting">
+            <h2>Password</h2>
+            <p>Use at least 8 characters.</p>
+            <PasswordForm notify={notify} />
+          </section>
         </div>
 
-        <form className="card d-pad" onSubmit={saveDisplayName} noValidate>
-          <CardHead
-            icon="pal"
-            title="Appearance Settings"
-            text="Customize the look and feel of your dashboard."
-          />
-          <b className="d-label">Theme Preference</b>
-          <div className="d-theme">
-            {(['light', 'dark'] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                className={theme === value ? 'on' : undefined}
-                aria-pressed={theme === value}
-                onClick={() => setTheme(value)}
-              >
-                <Icon name={value === 'light' ? 'sun' : 'moon'} />
-                {value === 'light' ? 'Light' : 'Dark'}
-              </button>
-            ))}
-          </div>
-          <label className="d-label">
-            Display Name
-            <span className="d-input">
-              <input
-                value={displayName}
-                aria-invalid={Boolean(nameError)}
-                onChange={(event) => {
-                  setDisplayName(event.target.value);
-                  setNameError('');
-                }}
-              />
-              <Icon name="pen" />
-            </span>
-          </label>
-          {nameError && (
-            <p className="form-error" role="alert">
-              {nameError}
-            </p>
-          )}
-          <button
-            type="submit"
-            className="btn d-save"
-            disabled={displayName.trim() === profile.displayName}
-          >
-            Save Changes
-          </button>
-        </form>
-
-        <div className="card d-pad">
-          <CardHead
-            icon="bellp"
-            title="Notifications & Privacy"
-            text="Manage your notification preferences."
-          />
-          <div className="d-checks">
-            {PREFERENCES.map(({ key, label }) => (
-              <label key={key}>
-                <input
-                  type="checkbox"
-                  checked={preferences[key]}
-                  onChange={(event) => setPreference(key, event.target.checked)}
-                />
-                {label}
+        <div>
+          <section className="card setting">
+            <h2>Appearance</h2>
+            <p>Used on every page of MediVault.</p>
+            <ThemePicker theme={theme} onChange={setTheme} />
+            <div className="setting-name">
+              <label className="fld">
+                <Icon name="pen" />
+                <span>
+                  <small>Name we greet you with</small>
+                  <input
+                    value={displayName}
+                    aria-invalid={Boolean(nameError)}
+                    onChange={(event) => {
+                      setDisplayName(event.target.value);
+                      setNameError('');
+                    }}
+                  />
+                </span>
               </label>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="d-set-foot">
-        <div className="d-card d-pad">
-          <CardHead
-            icon="case"
-            title="Professional Details"
-            text="Patients see these details in Find Doctors."
-          />
-          <p className="d-verify">
-            <VerificationBadge status={profile.verification} />
-            <small>Only an administrator can change the verification status.</small>
-          </p>
-          <div className="d-two">
-            <div className="d-label">
-              Specialization
-              <div className="d-input">
-                <Icon name="steth" />
-                <Dropdown
-                  ariaLabel="Specialization"
-                  value={profile.specialty}
-                  options={toOptions(SPECIALIZATION_OPTIONS, profile.specialty)}
-                  onChange={async (specialty) => {
-                    notify((await saveProfile({ specialty })) ?? 'Specialization updated.');
-                  }}
-                />
-              </div>
+              <button
+                type="button"
+                className="page-btn"
+                disabled={displayName.trim() === profile.displayName}
+                onClick={saveDisplayName}
+              >
+                Save
+              </button>
             </div>
-            <label className="d-label">
-              Years of experience
-              <span className="d-input">
-                <Icon name="cal" />
-                <input
-                  inputMode="numeric"
-                  value={experience}
-                  onChange={(event) => setExperience(event.target.value)}
-                  onBlur={saveExperience}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') event.currentTarget.blur();
-                  }}
-                />
-              </span>
-            </label>
-            <label className="d-label">
-              Qualifications
-              <span className="d-input">
-                <Icon name="bkm" />
-                <input
-                  value={qualifications}
-                  onChange={(event) => setQualifications(event.target.value)}
-                  onBlur={saveQualifications}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') event.currentTarget.blur();
-                  }}
-                />
-              </span>
-            </label>
-            <label className="d-label">
-              Hospital / Clinic
-              <span className="d-input">
-                <Icon name="bld" />
-                <input
-                  value={hospital}
-                  onChange={(event) => setHospital(event.target.value)}
-                  onBlur={saveHospital}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') event.currentTarget.blur();
-                  }}
-                />
-              </span>
-            </label>
-            <label className="d-label">
-              Consultation fee (Rs.)
-              <span className="d-input">
-                <Icon name="file" />
-                <input
-                  inputMode="numeric"
-                  placeholder="Not listed"
-                  value={fee}
-                  onChange={(event) => setFee(event.target.value)}
-                  onBlur={saveFee}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') event.currentTarget.blur();
-                  }}
-                />
-              </span>
-            </label>
-          </div>
-        </div>
+            {nameError && (
+              <p className="form-error" role="alert">
+                {nameError}
+              </p>
+            )}
+          </section>
 
-        <div className="card d-pad">
-          <CardHead icon="lock" title="Security" text="Keep your account secure." />
-          <div className="d-security">
-            {PASSWORD_ROWS.map(({ field, label }) => (
-              <div key={field}>
-                <Icon name="lock" />
-                <span>{label}</span>
-                <i aria-hidden="true">•••••••</i>
-                <button
-                  type="button"
-                  aria-label={`Change: ${label}`}
-                  onClick={() => openModal({ kind: 'password', field })}
-                >
-                  Change
-                </button>
-              </div>
+          <section className="card setting">
+            <h2>Notifications and privacy</h2>
+            {TOGGLES.map(({ key, label, text }) => (
+              <SwitchRow
+                key={key}
+                label={label}
+                text={text}
+                checked={preferences[key]}
+                onChange={(on) => setPreference(key, on)}
+              />
             ))}
-          </div>
-        </div>
+          </section>
 
-        <div className="card d-pad">
-          <CardHead icon="bolt" title="Quick Actions" text="Perform common actions quickly." />
-          <div className="d-tiles">
-            <button type="button" onClick={pickPhoto}>
-              <Icon name="up" /> Upload Profile Photo
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                const allowed = getDownloadable();
-                if (!allowed.length) {
-                  notify('No patient has shared a record with download permission.');
-                  return;
-                }
-                downloadRecordList(allowed, patients);
-                notify('List of the records you may download was saved.');
-              }}
-            >
-              <Icon name="dl" /> Download Reports
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                openModal({
-                  kind: 'confirm',
-                  title: 'Clear preferences?',
-                  message:
-                    'Notification and privacy settings and the theme go back to their defaults. Your profile, patients and appointments stay.',
-                  confirmLabel: 'Clear preferences',
-                  danger: true,
-                  onConfirm: () => {
-                    clearPreferences();
-                    notify('Preferences were reset.');
-                  },
-                })
-              }
-            >
-              <Icon name="trash" /> Clear Preferences
-            </button>
-            <button type="button" onClick={requestLogout}>
-              <Icon name="out" /> Log Out
-            </button>
-          </div>
+          <section className="card setting">
+            <h2>Your data</h2>
+            <ul className="setting-data">
+              <li>
+                <span>
+                  <b>Download a list of records</b>
+                  <small>The records that patients let you download, as a table (CSV).</small>
+                </span>
+                <button type="button" className="page-btn small" onClick={downloadList}>
+                  <Icon name="dl" /> Download
+                </button>
+              </li>
+              <li>
+                <span>
+                  <b>Reset your preferences</b>
+                  <small>Notifications, privacy and theme go back to the start.</small>
+                </span>
+                <button type="button" className="page-btn small danger" onClick={resetPreferences}>
+                  Reset
+                </button>
+              </li>
+              <li>
+                <span>
+                  <b>Log out</b>
+                  <small>On this computer.</small>
+                </span>
+                <button type="button" className="page-btn small" onClick={logout}>
+                  <Icon name="out" /> Log out
+                </button>
+              </li>
+            </ul>
+          </section>
         </div>
-      </section>
+      </div>
     </>
   );
 }

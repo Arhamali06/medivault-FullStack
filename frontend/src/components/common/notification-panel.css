@@ -1,0 +1,213 @@
+/* The box below the bell. Its place on the page comes from .notifications-panel. */
+.app .notifications-panel.bell-box {
+  display: flex;
+  flex-direction: column;
+  width: min(430px, calc(100vw - 24px));
+  max-height: min(620px, calc(78vh / var(--zoom, 1)));
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 26px;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 30px 70px -20px rgba(5, 40, 33, 0.45);
+  transform-origin: calc(100% - 24px) 0;
+  animation: bell-open 0.28s var(--ease) backwards;
+}
+@keyframes bell-open {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+}
+.bell-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 68px;
+  padding: 12px 14px 8px 22px;
+}
+.bell-head > b {
+  font-size: 19px;
+  letter-spacing: -0.01em;
+}
+.bell-head > * {
+  white-space: nowrap;
+}
+.bell-count {
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: var(--mint2);
+  color: var(--pri);
+  font-size: 13px;
+  font-weight: 650;
+}
+.bell-head button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  margin-left: auto;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 19px;
+  background: none;
+  color: var(--pri);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+.bell-head button:hover {
+  background: var(--mint);
+}
+.bell-head .i {
+  width: 16px;
+  height: 16px;
+}
+.bell-list {
+  min-height: 0;
+  padding: 0 10px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mint-line2) transparent;
+}
+.bell-list h3 {
+  margin: 6px 12px;
+  color: var(--mute);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.bell-list section + section h3 {
+  margin-top: 14px;
+}
+.bell-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px;
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  transition: background 0.2s;
+  animation: page-in 0.35s var(--ease) backwards;
+  animation-delay: calc(var(--n) * 0.03s);
+}
+.bell-item:hover {
+  background: var(--tint2);
+}
+.bell-item.is-new {
+  padding-right: 30px;
+  background: var(--tint);
+}
+.bell-item.is-new:hover {
+  background: var(--mint);
+}
+.bell-item.is-new::after {
+  content: '';
+  position: absolute;
+  top: 19px;
+  right: 14px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+.bell-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--kind);
+  color: var(--kind-ink);
+}
+.bell-mark .i {
+  width: 20px;
+  height: 20px;
+}
+.bell-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.bell-text > * {
+  display: block;
+}
+.bell-text b {
+  font-size: 15px;
+  font-weight: 650;
+}
+.bell-text span {
+  color: var(--text2);
+}
+.bell-text small {
+  margin-top: 3px;
+  color: var(--mute);
+  font-size: 13px;
+}
+.bell-all {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--pri);
+  font-size: 15px;
+  font-weight: 650;
+  transition: background 0.2s;
+}
+.bell-all:hover {
+  background: var(--tint2);
+}
+.bell-all .i {
+  width: 17px;
+  height: 17px;
+  transition: transform 0.25s var(--ease);
+}
+.bell-all:hover .i {
+  transform: translateX(4px);
+}
+.bell-empty {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 22px 24px 38px;
+  text-align: center;
+}
+.bell-empty .bell-mark {
+  width: 62px;
+  height: 62px;
+  margin-bottom: 10px;
+  border-radius: 22px;
+}
+.bell-empty .bell-mark .i {
+  width: 28px;
+  height: 28px;
+}
+.bell-empty p {
+  color: var(--mute);
+  font-size: 14.5px;
+}
+@media (max-width: 640px) {
+  .bell-head {
+    gap: 8px;
+    padding: 10px 8px 6px 18px;
+  }
+  .bell-head button {
+    padding: 0 10px;
+  }
+}

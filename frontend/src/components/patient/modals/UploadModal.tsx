@@ -8,7 +8,8 @@ import {
 } from '../../../services/clinic/records';
 import { useSession } from '../../../services/clinic/clinicStore';
 import { SUMMARY_PRIVACY } from '../../common/AiSummary';
-import { showDay, todayKey } from '../../../utils/dates';
+import { todayKey } from '../../../utils/dates';
+import { Field, FormActions, Pick } from '../../dialog/Form';
 import { Icon } from '../icons/Icon';
 import { Dropdown } from '../ui/Dropdown';
 import { Modal } from '../ui/Modal';
@@ -161,7 +162,7 @@ export function UploadModal({
     );
   };
   const hint = (draft: Draft, field: Field) =>
-    draft.suggested.includes(field) && <small className="read-hint">Found on the document</small>;
+    draft.suggested.includes(field) && <span className="read-hint">Found on the document</span>;
   const onDrop = (event: DragEvent) => {
     event.preventDefault();
     setDragging(false);
@@ -196,13 +197,18 @@ export function UploadModal({
   };
 
   return (
-    <Modal title="Upload medical record" onClose={closeModal}>
-      <p className="m-text">
-        Files are stored privately. A doctor only sees them when you share them.
-      </p>
+    <Modal
+      title="Upload medical record"
+      note="Files are stored privately. A doctor only sees them when you share them."
+      icon="up"
+      size="wide"
+      onClose={closeModal}
+    >
       <form onSubmit={submit} noValidate>
         <div
-          className={dragging ? 'dropzone drag' : 'dropzone'}
+          className={['dropzone', dragging && 'drag', drafts.length > 0 && 'is-small']
+            .filter(Boolean)
+            .join(' ')}
           onDragOver={(event) => {
             event.preventDefault();
             setDragging(true);
@@ -210,12 +216,18 @@ export function UploadModal({
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
         >
-          <Icon name="up" />
-          <p>Drag and drop files here, or</p>
-          <button type="button" className="m-btn primary" onClick={() => input.current?.click()}>
+          <span className="dropzone-mark">
+            <Icon name="up" />
+          </span>
+          <p>{drafts.length ? 'Add more files' : 'Drag and drop files here, or'}</p>
+          <button
+            type="button"
+            className={drafts.length ? 'm-btn' : 'm-btn primary'}
+            onClick={() => input.current?.click()}
+          >
             Choose files
           </button>
-          <small>PDF, JPG, PNG • Maximum 10 MB per file</small>
+          <small>PDF, JPG or PNG, up to 10 MB per file</small>
           <input
             ref={input}
             type="file"
@@ -229,86 +241,82 @@ export function UploadModal({
           />
         </div>
         {drafts.map((draft) => (
-          <fieldset className="upload-item" key={draft.key}>
-            <legend>
-              {draft.file.name} <small>({(draft.file.size / 1024).toFixed(0)} KB)</small>
-            </legend>
-            <button
-              type="button"
-              className="upload-remove"
-              aria-label={`Remove ${draft.file.name}`}
-              onClick={() =>
-                setDrafts((current) => current.filter((item) => item.key !== draft.key))
-              }
-            >
-              <Icon name="close" />
-            </button>
+          <fieldset className="upload-item" key={draft.key} aria-label={draft.file.name}>
+            <div className="upload-file">
+              <span className="pick-mark">
+                <Icon name="file" />
+              </span>
+              <span>
+                <b>{draft.file.name}</b>
+                <small>{Math.ceil(draft.file.size / 1024)} KB</small>
+              </span>
+              <button
+                type="button"
+                className="upload-remove"
+                aria-label={`Remove ${draft.file.name}`}
+                onClick={() =>
+                  setDrafts((current) => current.filter((item) => item.key !== draft.key))
+                }
+              >
+                <Icon name="trash" />
+              </button>
+            </div>
             <ReadingNote draft={draft} />
-            <label className="m-field">
-              Title (required)
+            <Field label="Title" hint={hint(draft, 'title')}>
               <input
                 value={draft.title}
                 onChange={(event) => change(draft.key, 'title', event.target.value)}
               />
-              {hint(draft, 'title')}
-            </label>
-            <div className="m-field">
-              <span>Category (required)</span>
-              <Dropdown
-                className="dropdown-modal"
-                ariaLabel={`Category of ${draft.file.name}`}
-                value={draft.category}
-                options={CATEGORIES.map((item) => ({ label: item, value: item }))}
-                onChange={(category) => change(draft.key, 'category', category)}
-              />
-              {hint(draft, 'category')}
+            </Field>
+            <div className="m-two">
+              <Field label="Category" hint={hint(draft, 'category')} group>
+                <Dropdown
+                  className="dropdown-modal"
+                  ariaLabel={`Category of ${draft.file.name}`}
+                  value={draft.category}
+                  options={CATEGORIES.map((item) => ({ label: item, value: item }))}
+                  onChange={(category) => change(draft.key, 'category', category)}
+                />
+              </Field>
+              <Field
+                label="Date on the document"
+                hint={hint(draft, 'recordDate') || 'Not the day you upload it.'}
+              >
+                <input
+                  type="date"
+                  max={todayKey()}
+                  value={draft.recordDate}
+                  onChange={(event) => change(draft.key, 'recordDate', event.target.value)}
+                />
+              </Field>
             </div>
-            <label className="m-field">
-              Record date (required)
-              <input
-                type="date"
-                max={todayKey()}
-                value={draft.recordDate}
-                onChange={(event) => change(draft.key, 'recordDate', event.target.value)}
-              />
-              {hint(draft, 'recordDate')}
-              <small>The date on the document, not the day you upload it.</small>
-            </label>
-            <label className="m-field">
-              Hospital or lab (optional)
+            <Field label="Hospital or lab" optional hint={hint(draft, 'provider')}>
               <input
                 maxLength={200}
                 value={draft.provider}
                 onChange={(event) => change(draft.key, 'provider', event.target.value)}
               />
-              {hint(draft, 'provider')}
-            </label>
-            <label className="m-field">
-              Description (optional)
+            </Field>
+            <Field label="Description" optional>
               <textarea
                 rows={2}
                 maxLength={500}
                 value={draft.description}
                 onChange={(event) => change(draft.key, 'description', event.target.value)}
               />
-            </label>
+            </Field>
           </fieldset>
         ))}
         {drafts.length > 0 && hasAi && (
-          <label className="summary-choice">
-            <input
-              type="checkbox"
+          <div className="picks is-one">
+            <Pick
+              icon="spark"
+              title="Write a summary with AI"
+              text={SUMMARY_PRIVACY}
               checked={summarize}
-              onChange={(event) => setSummarize(event.target.checked)}
+              onChange={setSummarize}
             />
-            <span>
-              <b>Write a summary with AI</b>
-              <small>{SUMMARY_PRIVACY}</small>
-            </span>
-          </label>
-        )}
-        {drafts.length > 0 && (
-          <p className="m-text">Upload date: {showDay(todayKey())} (added automatically)</p>
+          </div>
         )}
         {errors.length > 0 && (
           <ul className="form-errors" role="alert">
@@ -317,18 +325,18 @@ export function UploadModal({
             ))}
           </ul>
         )}
-        <div className="m-actions">
-          <button type="button" className="m-btn" onClick={closeModal}>
-            Cancel
-          </button>
-          <button type="submit" className="m-btn primary" disabled={!drafts.length || busy}>
-            {busy
+        <FormActions
+          submit={
+            busy
               ? 'Adding...'
               : drafts.some((draft) => draft.suggested.length)
                 ? 'Confirm and upload'
-                : 'Upload'}
-          </button>
-        </div>
+                : 'Upload'
+          }
+          busy={busy}
+          disabled={!drafts.length}
+          onCancel={closeModal}
+        />
       </form>
     </Modal>
   );

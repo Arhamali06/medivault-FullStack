@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { CardHead, EmptyState } from '../../../components/doctor/ui/Bits';
+import { ReadingLine } from '../../../components/assistant/ReadingLine';
+import { Robot } from '../../../components/assistant/Robot';
+import { Icon } from '../../../components/patient/icons/Icon';
 import { Dropdown } from '../../../components/patient/ui/Dropdown';
 import { useDoctor } from '../../../context/DoctorStore';
 import { useAuth } from '../../../hooks/useAuth';
@@ -10,6 +12,7 @@ import {
   summarizeReports,
   type ReportSummary,
 } from '../../../services/clinic/summarizer';
+import { recordIcon } from '../../../utils/recordQuestions';
 import { formatDay } from '../../../utils/schedule';
 
 const WORKING_MS = 1100;
@@ -77,51 +80,43 @@ export function ReportSummarizer() {
     }, WORKING_MS);
   };
 
+  if (!owners.length) {
+    return <p className="page-empty">No patient has shared a report with you yet.</p>;
+  }
   return (
-    <section className="card d-pad d-summarizer" aria-label="AI Report Summarizer">
-      <CardHead
-        icon="spark"
-        title="AI Report Summarizer"
-        text="Select one or more reports that a patient has shared with you."
-      />
-      {owners.length ? (
-        <>
-          <div className="d-summary-tools">
-            <div className="d-field d-select">
-              <Dropdown
-                ariaLabel="Patient whose reports to summarize"
-                value={patientId}
-                options={[
-                  { label: 'Choose a patient', value: '' },
-                  ...owners.map((patient) => ({
-                    label: `${patient.name} (${patient.pid})`,
-                    value: patient.id,
-                  })),
-                ]}
-                onChange={(id) => {
-                  setPatientId(id);
-                  reset([]);
-                }}
-              />
-            </div>
-            <button
-              type="button"
-              className="btn"
-              disabled={!selected.length || working || !preferences.assistantUsesRecords}
-              onClick={summarize}
-            >
-              {working ? 'Summarizing...' : `Summarize selected (${selected.length})`}
-            </button>
+    <>
+      <div className="summing">
+        <section className="card panel" aria-label="Reports to summarize">
+          <h2>Choose the reports</h2>
+          <div className="tool">
+            <Icon name="user" />
+            <Dropdown
+              ariaLabel="Patient whose reports to summarize"
+              value={patientId}
+              options={[
+                { label: 'Choose a patient', value: '' },
+                ...owners.map((patient) => ({
+                  label: `${patient.name} (${patient.pid})`,
+                  value: patient.id,
+                })),
+              ]}
+              onChange={(id) => {
+                setPatientId(id);
+                reset([]);
+              }}
+            />
           </div>
-          {!preferences.assistantUsesRecords && (
-            <p className="booking-hint">
-              Turn on "Let the assistant use shared records" in Account Settings to use this.
-            </p>
-          )}
           {reports.length > 0 && (
-            <fieldset className="d-reports" aria-label="Shared reports">
+            <fieldset className="report-list" aria-label="Shared reports">
               {reports.map((record) => (
-                <label key={record.id}>
+                <label key={record.id} data-kind={record.category}>
+                  <span className="kind-icon">
+                    <Icon name={recordIcon(record.category)} />
+                  </span>
+                  <span>
+                    <b>{record.title}</b>
+                    <small>{formatDay(record.recordDate)}</small>
+                  </span>
                   <input
                     type="checkbox"
                     checked={selected.includes(record.id)}
@@ -133,48 +128,69 @@ export function ReportSummarizer() {
                       )
                     }
                   />
-                  <span>
-                    {record.title}
-                    <small>
-                      {record.category} • {formatDay(record.recordDate)}
-                    </small>
-                  </span>
                 </label>
               ))}
             </fieldset>
           )}
-        </>
-      ) : (
-        <EmptyState text="No patient has shared a report with you yet." />
-      )}
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
-      <div aria-live="polite">
-        {shown && (
-          <div className="d-report-summary">
-            <span className="d-tag wa">Saved AI summaries</span>
-            <h3>Summary for {shown.patientName}</h3>
-            {shown.sections.map((section) => (
-              <div key={section.recordId}>
-                <h4>{section.title}</h4>
-                <small>{section.meta}</small>
-                <p>{section.text}</p>
-                {section.points.length > 0 && (
-                  <ul>
-                    {section.points.map((point) => (
-                      <li key={point}>{point}</li>
-                    ))}
-                  </ul>
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+          {!preferences.assistantUsesRecords && (
+            <p className="booking-hint">
+              Turn on “Assistant may read shared records” in Settings to use this.
+            </p>
+          )}
+          <button
+            type="button"
+            className="page-btn is-main"
+            disabled={!selected.length || working || !preferences.assistantUsesRecords}
+            onClick={summarize}
+          >
+            {working
+              ? 'Putting them together...'
+              : selected.length
+                ? `Summarize ${selected.length} ${selected.length === 1 ? 'report' : 'reports'}`
+                : 'Summarize'}
+          </button>
+        </section>
+
+        <div aria-live="polite">
+          {shown ? (
+            <article className="paper">
+              <h2>Summary for {shown.patientName}</h2>
+              <p>Written by AI when the reports were uploaded, newest first.</p>
+              {shown.sections.map((section) => (
+                <section key={section.recordId}>
+                  <h3>{section.title}</h3>
+                  <small>{section.meta}</small>
+                  <p>{section.text}</p>
+                  {section.points.length > 0 && (
+                    <ul>
+                      {section.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
+            </article>
+          ) : (
+            <div className="paper-wait">
+              <div>
+                <Robot mood={working ? 'reading' : 'idle'} />
+                {working ? (
+                  <ReadingLine text="Reading the reports" reads />
+                ) : (
+                  'The summary of the reports you choose appears here.'
                 )}
               </div>
-            ))}
-          </div>
-        )}
+            </div>
+          )}
+        </div>
       </div>
-      <p className="d-disclaimer">{AI_DISCLAIMER}</p>
-    </section>
+      <p className="medical-disclaimer">{AI_DISCLAIMER}</p>
+    </>
   );
 }

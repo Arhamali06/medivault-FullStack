@@ -47,9 +47,6 @@ export type DoctorModal =
   | { kind: 'record'; id: string }
   | { kind: 'request-records'; patientId: string; visitId?: string }
   | { kind: 'activity' }
-  | { kind: 'tips' }
-  | { kind: 'edit-profile' }
-  | { kind: 'password'; field: 'current' | 'next' | 'confirm' }
   | {
       kind: 'confirm';
       title: string;

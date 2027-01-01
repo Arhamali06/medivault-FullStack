@@ -30,7 +30,12 @@ export function CalendarModal() {
   const closed = selected >= todayKey() ? closedReason(availability, selected) : '';
 
   return (
-    <Modal title="Schedule calendar" onClose={closeModal}>
+    <Modal
+      title="Schedule calendar"
+      note="Press a day to see its appointments."
+      icon="cal"
+      onClose={closeModal}
+    >
       <div className="d-cal-head">
         <button type="button" aria-label="Previous month" onClick={() => move(-1)}>
           <Icon name="left" />

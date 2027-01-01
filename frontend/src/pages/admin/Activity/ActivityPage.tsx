@@ -1,13 +1,8 @@
 import { useState } from 'react';
-import {
-  AuditIcon,
-  DateField,
-  SearchField,
-  SelectField,
-  StatGrid,
-} from '../../../components/admin/ui/Bits';
+import { AuditIcon, DateField, SearchField, SelectField } from '../../../components/admin/ui/Bits';
 import { DataTable, type Column } from '../../../components/admin/ui/DataTable';
 import { Icon } from '../../../components/patient/icons/Icon';
+import { Chips } from '../../../components/patient/ui/Chips';
 import { ADMIN_ID } from '../../../config/roles';
 import { useAdmin } from '../../../context/AdminStore';
 import { AUDIT_CATEGORIES, AUDIT_KINDS, type AuditCategory } from '../../../data/adminOptions';
@@ -16,7 +11,15 @@ import { dayOf, inRange } from '../../../utils/analytics';
 import { showMoment, todayKey } from '../../../utils/dates';
 import { downloadCsv } from '../../../utils/downloadCsv';
 
-const ALL = 'All Activities';
+const ALL = 'All';
+/** Short names for the buttons above the table. */
+const CATEGORY_NAMES: Record<AuditCategory, string> = {
+  'User Activities': 'New users',
+  'Doctor Verification': 'Verification',
+  'Account Management': 'Accounts',
+  'Appointment Activities': 'Appointments',
+  'Record Sharing Events': 'Sharing',
+};
 
 export default function ActivityPage() {
   const { audit, profile, userById, openModal, notify } = useAdmin();
@@ -27,17 +30,11 @@ export default function ActivityPage() {
 
   const nameOf = (id: string): string =>
     id === ADMIN_ID ? `${profile.name} (Admin)` : id ? (userById(id)?.name ?? 'Unknown') : '-';
-  const count = (wanted: AuditCategory) =>
-    audit.filter((entry) => AUDIT_KINDS[entry.kind].category === wanted).length;
-  const statusChanges = audit.filter((entry) =>
-    ['account-suspended', 'account-reactivated'].includes(entry.kind),
-  ).length;
 
   const term = query.trim().toLowerCase();
-  const matching = audit.filter((entry) => {
-    const { title, category: group } = AUDIT_KINDS[entry.kind];
+  const found = audit.filter((entry) => {
+    const { title } = AUDIT_KINDS[entry.kind];
     return (
-      (category === ALL || group === category) &&
       inRange(dayOf(entry.at), range) &&
       (!term ||
         `${title} ${entry.detail} ${nameOf(entry.actorId)} ${nameOf(entry.userId)}`
@@ -45,27 +42,29 @@ export default function ActivityPage() {
           .includes(term))
     );
   });
+  const matching = found.filter(
+    (entry) => category === ALL || AUDIT_KINDS[entry.kind].category === category,
+  );
   const shown = sort === 'newest' ? matching : [...matching].reverse();
 
   const columns: Column<AuditEntry>[] = [
     {
       label: 'Activity',
       render: (entry) => (
-        <div className="a-activity">
+        <div className="table-event">
           <AuditIcon entry={entry} />
           <span>
             <b>{AUDIT_KINDS[entry.kind].title}</b>
-            <small className="a-line">{entry.detail}</small>
+            <small className="table-line">{entry.detail}</small>
           </span>
         </div>
       ),
     },
-    { label: 'Performed By', render: (entry) => nameOf(entry.actorId) },
-    { label: 'Related User', render: (entry) => nameOf(entry.userId) },
-    { label: 'Category', render: (entry) => AUDIT_KINDS[entry.kind].category },
+    { label: 'Done by', render: (entry) => nameOf(entry.actorId) },
+    { label: 'About', render: (entry) => nameOf(entry.userId) },
     {
-      label: 'Date and Time',
-      render: (entry) => <span className="a-nowrap">{showMoment(entry.at)}</span>,
+      label: 'When',
+      render: (entry) => <span className="table-nowrap">{showMoment(entry.at)}</span>,
     },
   ];
   const exportLog = () => {
@@ -90,27 +89,28 @@ export default function ActivityPage() {
 
   return (
     <>
-      <StatGrid
-        stats={[
-          { icon: 'pulse', tone: 'g', value: audit.length, label: 'Total Activities' },
-          { icon: 'user', tone: 'b', value: count('User Activities'), label: 'User Registrations' },
-          {
-            icon: 'shk',
-            tone: 'v',
-            value: count('Doctor Verification'),
-            label: 'Doctor Verification',
-          },
-          { icon: 'ban', tone: 'r', value: statusChanges, label: 'Account Status Changes' },
-        ]}
-      />
-      <section className="d-filters">
-        <SearchField label="Search activities or people" value={query} onChange={setQuery} />
-        <SelectField
-          label="Activity category"
+      <div className="page-head">
+        <Chips
+          label="Kind of activity"
           value={category}
-          options={[ALL, ...AUDIT_CATEGORIES]}
           onChange={setCategory}
+          options={[
+            { value: ALL, count: found.length },
+            ...AUDIT_CATEGORIES.map((value) => ({
+              value: value as string,
+              label: CATEGORY_NAMES[value],
+              count: found.filter((entry) => AUDIT_KINDS[entry.kind].category === value).length,
+            })),
+          ]}
         />
+        <div className="head-actions">
+          <button type="button" className="page-btn" onClick={exportLog}>
+            <Icon name="dl" /> Export as CSV
+          </button>
+        </div>
+      </div>
+      <section className="card tools">
+        <SearchField label="Search activities or people" value={query} onChange={setQuery} />
         <DateField
           label="From"
           value={range.from}
@@ -133,9 +133,6 @@ export default function ActivityPage() {
           ]}
           onChange={setSort}
         />
-        <button type="button" className="d-plain a-tool" onClick={exportLog}>
-          <Icon name="dl" /> Export CSV
-        </button>
       </section>
       <DataTable
         key={[category, range.from, range.to, term, sort].join('|')}
@@ -153,18 +150,18 @@ export default function ActivityPage() {
           return about ? (
             <button
               type="button"
-              className="d-plain"
+              className="page-btn small"
               aria-label={`View ${about.name}`}
               onClick={() => openModal({ kind: 'user', id: about.id })}
             >
-              <Icon name="eye" /> View User
+              View user
             </button>
           ) : null;
         }}
       />
-      <p className="d-note a-gap">
-        <Icon name="lock" /> The log holds who did what and when. It never holds the title or
-        content of a medical record.
+      <p className="page-note">
+        <Icon name="lock" />
+        The log never holds the title or content of a medical record.
       </p>
     </>
   );

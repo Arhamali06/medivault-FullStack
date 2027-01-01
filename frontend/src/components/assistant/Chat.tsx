@@ -1,12 +1,19 @@
 import { useEffect, useRef, type FormEvent } from 'react';
-import { ReadingLine } from '../../../components/assistant/ReadingLine';
-import { AssistantAnswer } from '../../../components/common/AssistantAnswer';
-import { Icon } from '../../../components/patient/icons/Icon';
-import { useApp } from '../../../context/AppStore';
-import { useSession } from '../../../services/clinic/clinicStore';
+import type { ChatMessage } from '../../hooks/useAssistantChat';
+import { AssistantAnswer } from '../common/AssistantAnswer';
+import { Icon } from '../patient/icons/Icon';
+import { ReadingLine } from './ReadingLine';
 
-export function ChatMessages() {
-  const { messages, typing, openModal } = useApp();
+interface MessagesProps {
+  messages: ChatMessage[];
+  typing: boolean;
+  /** Whose records are read, such as "your records". */
+  whose: string;
+  openRecord: (id: string) => void;
+}
+
+/** Questions and answers, for patients and doctors. */
+export function ChatMessages({ messages, typing, whose, openRecord }: MessagesProps) {
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // A new answer is shown from its question on, so a long one is read from the top.
@@ -29,11 +36,7 @@ export function ChatMessages() {
           >
             {message.kind === 'urgent' && <Icon name="warn" />}
             {message.answer ? (
-              <AssistantAnswer
-                answer={message.answer}
-                whose="your records"
-                openRecord={(id) => openModal({ kind: 'record', id })}
-              />
+              <AssistantAnswer answer={message.answer} whose={whose} openRecord={openRecord} />
             ) : (
               <p>{message.text}</p>
             )}
@@ -42,7 +45,7 @@ export function ChatMessages() {
       )}
       {typing && (
         <ReadingLine
-          text="Reading your records"
+          text={`Reading ${whose}`}
           reads={messages[messages.length - 1]?.kind !== 'friendly'}
         />
       )}
@@ -52,12 +55,16 @@ export function ChatMessages() {
 
 interface InputProps {
   value: string;
+  placeholder: string;
+  disabled: boolean;
+  typing: boolean;
   onChange: (value: string) => void;
+  /** Returns whether the question was sent. */
+  onSend: (text: string) => boolean | undefined;
 }
 
-export function ChatInput({ value, onChange }: InputProps) {
-  const { sendMessage, typing } = useApp();
-  const { hasAi } = useSession();
+export function ChatInput(props: InputProps) {
+  const { value, placeholder, disabled, typing, onChange, onSend } = props;
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     // On a phone this would open the keyboard over half of the page.
@@ -66,7 +73,7 @@ export function ChatInput({ value, onChange }: InputProps) {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     // Keeps the text when nothing was sent (for example while an answer is on its way).
-    if (sendMessage(value)) onChange('');
+    if (onSend(value)) onChange('');
   };
   return (
     <form className="chat-input" onSubmit={submit}>
@@ -75,11 +82,11 @@ export function ChatInput({ value, onChange }: InputProps) {
         aria-label="Ask the assistant"
         value={value}
         maxLength={500}
-        disabled={!hasAi}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Ask about your records"
+        placeholder={placeholder}
       />
-      <button type="submit" aria-label="Send" disabled={typing || !hasAi || !value.trim()}>
+      <button type="submit" aria-label="Send" disabled={typing || disabled || !value.trim()}>
         <Icon name="send" />
       </button>
     </form>

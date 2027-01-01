@@ -10,57 +10,13 @@
 .app .ic {
   border-radius: 14px;
 }
-.app :is(.d-head, .h) > .i {
+.app .h > .i {
   width: 38px;
   height: 38px;
   padding: 9px;
   border-radius: 12px;
   background: var(--mint);
   color: var(--pri2);
-}
-.app .d-mint .d-head > .i {
-  background: var(--card);
-}
-
-/* ---- Number cards: their icons stay round ---- */
-.app .stat > .ic {
-  border-radius: 50%;
-}
-
-/* A label on two lines makes the card taller. */
-.app .stat {
-  height: auto;
-  min-height: 104px;
-}
-.app.doc-overview .stat {
-  min-height: 116px;
-}
-
-/* ---- Quick actions ---- */
-.app .d-quick button {
-  min-height: 60px;
-  padding: 0 16px 0 11px;
-  border-radius: 18px;
-}
-.app :is(.d-quick, .a-quick) button > .i:first-child {
-  width: 38px;
-  height: 38px;
-  padding: 9px;
-  border-radius: 12px;
-  background: var(--mint-strong);
-  color: var(--pri2);
-}
-.app :is(.d-quick, .a-quick) button:nth-child(2) > .i:first-child {
-  background: var(--info);
-  color: var(--blue);
-}
-.app :is(.d-quick, .a-quick) button:nth-child(3) > .i:first-child {
-  background: var(--vio);
-  color: var(--viot);
-}
-.app :is(.d-quick, .a-quick) button:nth-child(4) > .i:first-child {
-  background: var(--wa);
-  color: var(--orange);
 }
 
 /* ---- What is next ---- */
@@ -94,110 +50,10 @@
 .next > * {
   position: relative;
 }
-.next-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  color: #d4ece7;
-  font-size: 13.5px;
-  font-weight: 500;
-}
-.next-label span {
-  padding: 5px 12px;
-  border-radius: 20px;
-  background: #fff;
-  color: #0f5a4b;
-  font-size: 12.5px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.next-who {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.next-who > div {
-  min-width: 0;
-}
-.next-who > :is(img, .d-ava) {
-  flex: none;
-  width: 62px;
-  height: 62px;
-  border: 3px solid rgba(255, 255, 255, 0.35);
-  border-radius: 20px;
-  object-fit: cover;
-}
 .next h3 {
   font-size: 19px;
   font-weight: 700;
   overflow-wrap: anywhere;
-}
-.next-who p {
-  margin-top: 3px;
-  color: #d4ece7;
-}
-.next-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-}
-.next-facts li {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.12);
-  font-size: 13px;
-  font-weight: 500;
-}
-.next-facts .i {
-  width: 16px;
-  height: 16px;
-}
-.next-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: auto;
-}
-.next-actions button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex: 1;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 14px;
-  background: none;
-  color: #fff;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.next-actions button:hover {
-  background: rgba(255, 255, 255, 0.14);
-}
-.next-actions button:first-child {
-  border-color: #fff;
-  background: #fff;
-  color: #0f5a4b;
-}
-.next-actions button:first-child:hover {
-  background: #e3f3ef;
-}
-.next-faces {
-  display: flex;
-  flex: none;
-}
-.next-faces .d-ava {
-  border: 2px solid var(--deep2);
-}
-.next-faces > * + * {
-  margin-left: -14px;
 }
 @media (min-width: 901px) {
   .next.wide {
@@ -206,16 +62,6 @@
     gap: 14px 22px;
     margin-bottom: 18px;
     padding: 18px 22px;
-  }
-  .next.wide .next-label {
-    width: 100%;
-    justify-content: flex-start;
-  }
-  .next.wide .next-who {
-    flex: 1 1 300px;
-  }
-  .next.wide .next-actions {
-    margin: 0;
   }
 }
 .split {
@@ -236,14 +82,6 @@
 /* ---- Record folders ---- */
 
 /* ---- Tables and tabs ---- */
-.app .d-table th {
-  background: var(--tint);
-  color: var(--text2);
-  font-size: 12.5px;
-}
-.app .d-table-card {
-  overflow: hidden;
-}
 .app .tabs {
   scrollbar-width: none;
 }

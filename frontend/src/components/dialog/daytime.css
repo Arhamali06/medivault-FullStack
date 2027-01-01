@@ -1,0 +1,149 @@
+/* Day and time of a visit: the booking of the patient and the dialogs of the doctor. */
+.booking-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+}
+.booking-head h3 {
+  margin: 0 auto 0 0;
+}
+.booking-date input {
+  height: 42px;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font: inherit;
+  font-size: 14.5px;
+}
+.booking-week {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--pri);
+  transition: background 0.2s;
+}
+.booking-week:hover:not(:disabled) {
+  background: var(--mint);
+}
+.booking-week:disabled {
+  opacity: 0.3;
+}
+.booking-week .i {
+  width: 18px;
+  height: 18px;
+}
+.booking-date + .booking-week .i {
+  transform: rotate(180deg);
+}
+.booking-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 4px;
+  animation: page-fade 0.35s ease-out;
+}
+.booking-days button {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--tint);
+  color: var(--ink);
+  transition:
+    background 0.25s,
+    color 0.25s,
+    transform 0.3s var(--spring);
+}
+.booking-days small {
+  color: var(--mute);
+  font-size: 12px;
+  transition: color 0.25s;
+}
+.booking-days b {
+  font-size: 19px;
+  line-height: 1.25;
+}
+.booking-days button:hover:not(:disabled) {
+  background: var(--mint-strong);
+}
+.booking-days button[aria-pressed='true'] {
+  background: var(--fill);
+  color: #fff;
+  transform: translateY(-3px);
+}
+.booking-days button[aria-pressed='true'] small {
+  color: rgba(255, 255, 255, 0.85);
+}
+.booking-days button:disabled {
+  background: none;
+  opacity: 0.45;
+}
+.booking-times {
+  display: grid;
+  gap: 12px;
+  animation: page-fade 0.35s ease-out;
+}
+.booking-times small {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--mute);
+  font-size: 13.5px;
+}
+.booking-times div > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.booking-times button {
+  min-height: 42px;
+  padding: 0;
+  border: 1.5px solid var(--line2);
+  border-radius: 13px;
+  background: none;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.25s var(--spring);
+}
+.booking-times button:hover:not(:disabled) {
+  border-color: var(--teal);
+}
+.booking-times button[aria-pressed='true'] {
+  border-color: var(--fill);
+  background: var(--fill);
+  color: #fff;
+  transform: scale(1.04);
+}
+.booking-times button:disabled {
+  border-color: transparent;
+  color: var(--mute);
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+.booking-hint {
+  margin: 0;
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .booking-days {
+    gap: 3px;
+  }
+  .booking-times div > div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -286,9 +286,6 @@ svg.i {
     --banner-h: 126px;
     padding-right: calc(var(--banner-h) * 1.55) !important; /* keeps the stethoscope free */
   }
-  .doc-settings .d-hero {
-    --banner-h: 142px;
-  }
   .hero::before {
     --end: calc(var(--banner-h) * var(--banner-ratio));
     content: '';
@@ -297,13 +294,6 @@ svg.i {
     border: 1px solid transparent;
     border-image: var(--banner) 0 50% 0 22% fill / 0 calc(var(--end) * 0.5) 0
       calc(var(--end) * 0.22);
-  }
-  /* The boxes on the right lie on the picture's pulse line, so they get a soft surface. */
-  .hero .d-hero-side {
-    padding: 10px 16px;
-    border: 1px solid var(--glass-line);
-    border-radius: 14px;
-    background: var(--glass);
   }
 }
 /* Less room: a plain surface behind the text, so no wave or pulse line runs through it. */
@@ -321,60 +311,20 @@ svg.i {
     );
   }
   /* Beside a button or box there is no room for the stethoscope: the text gets it. */
-  :is(.hero:is(.up, .d-settings-hero, :has(.d-hero-side))) {
+  .hero.up {
     padding-right: 24px !important;
   }
-  :is(.hero:is(.up, .d-settings-hero, :has(.d-hero-side)))::after {
+  .hero.up::after {
     background: linear-gradient(90deg, transparent 40px, var(--banner-tint) 170px);
   }
 }
 /* Shared Records has the longest text. */
-:is(.hero .ava, .up img, .up .btn) {
+:is(.up img) {
   flex: none;
-}
-.up .btn {
-  white-space: nowrap;
 }
 .hero > * {
   position: relative;
   z-index: 1;
-}
-.ava {
-  position: relative;
-  width: 78px;
-  height: 78px;
-  border-radius: 50%;
-  background: var(--mint-deep);
-  display: grid;
-  place-items: center;
-  color: var(--pri);
-}
-.ava .i {
-  width: 44px;
-  height: 44px;
-  fill: var(--pri);
-  stroke: none;
-}
-.ava s {
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--fill2);
-  border: 3px solid var(--mint-line);
-  display: grid;
-  place-items: center;
-  color: #fff;
-  text-decoration: none;
-}
-.ava s .i {
-  width: 13px;
-  height: 13px;
-  stroke: #fff;
-  fill: none;
-  stroke-width: 3;
 }
 .hero h2 {
   font-size: 24px;
@@ -385,34 +335,7 @@ svg.i {
   margin-top: 6px;
   font-size: 15px;
 }
-/* Profile completion: a ring around the picture, and a link while something is missing. */
-.ava .ring {
-  position: absolute;
-  inset: -6px;
-  transform: rotate(-90deg);
-}
-.ava .ring circle {
-  stroke: var(--card);
-}
-.ava .ring circle + circle {
-  stroke: var(--pri);
-}
 /* stats */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  margin-bottom: 22px;
-}
-.stat {
-  padding: 20px 20px 12px;
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  position: relative;
-  overflow: hidden;
-  height: 104px;
-}
 .ic {
   width: 46px;
   height: 46px;
@@ -431,42 +354,12 @@ svg.i {
   background: var(--er);
   color: var(--red);
 }
-.stat small {
-  font-size: 13px;
-  color: var(--text2);
-}
-.stat .n {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-top: 2px;
-}
-.stat .n b {
-  font-size: 32px;
-  font-weight: 700;
-}
-.stat .n span {
-  font-size: 12px;
-  color: var(--pri2);
-}
-.stat svg.sp {
-  position: absolute;
-  right: 14px;
-  bottom: 4px;
-  width: 110px;
-  height: 40px;
-}
 /* grid */
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
   gap: 20px;
   margin-bottom: 20px;
-}
-.col {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
 }
 .h {
   display: flex;
@@ -483,18 +376,6 @@ svg.i {
   width: 26px;
   height: 26px;
   color: var(--pri2);
-}
-.va {
-  color: var(--ink);
-  border: 1px solid var(--line);
-  background: var(--card);
-  border-radius: 20px;
-  padding: 7px 14px;
-  font-size: 13px;
-  font-weight: 500;
-  display: flex;
-  gap: 6px;
-  align-items: center;
 }
 .row {
   display: flex;
@@ -601,9 +482,6 @@ svg.i {
   .grid {
     grid-template-columns: 1fr;
   }
-  .stats {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 @media (max-width: 760px) {
   .app {
@@ -615,27 +493,10 @@ svg.i {
   .search {
     display: none;
   }
-  .stats {
-    grid-template-columns: 1fr;
-  }
 }
 .ic.b {
   background: var(--info);
   color: var(--blue);
-}
-.btn {
-  background: var(--fill);
-  color: #fff;
-  border: 0;
-  border-radius: 12px;
-  height: 46px;
-  padding: 0 22px;
-  font-weight: 600;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  margin-left: auto;
-  position: relative;
 }
 .up {
   height: 114px;
@@ -746,75 +607,12 @@ svg.i {
   color: #fff;
   border-color: var(--pri);
 }
-.cf {
-  width: 100%;
-  height: 50px;
-  border-radius: 25px;
-  border: 0;
-  background: var(--fill);
-  color: #fff;
-  font-weight: 600;
-  font-size: 16px;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  justify-content: center;
-}
 .av {
 }
 .as {
   padding: 20px;
 }
 /* The robot picture is partly see-through, so it stands on a plain spot. */
-.d-hero-bot {
-  background: radial-gradient(closest-side, var(--banner-tint) 78%, transparent);
-}
-.dts {
-  display: flex;
-  gap: 0;
-  justify-content: center;
-  margin-top: 14px;
-}
-.dts button {
-  /* 8px dot inside a 24px target that is easy to press */
-  width: 24px;
-  height: 24px;
-  padding: 8px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--track) content-box;
-}
-.dts button[aria-pressed='true'] {
-  background-color: var(--fill);
-}
-.ds {
-  border-radius: 18px;
-  background: linear-gradient(120deg, var(--deep), var(--deep2));
-  color: #fff;
-  padding: 24px 26px;
-  display: flex;
-  gap: 18px;
-  align-items: center;
-  height: 118px;
-  position: relative;
-  overflow: hidden;
-}
-.ds > .i {
-  width: 54px;
-  height: 54px;
-  stroke-width: 1.5;
-  flex: none;
-}
-.ds b {
-  display: block;
-  font-size: 17px;
-  margin-bottom: 6px;
-}
-.ds small {
-  font-size: 14px;
-  color: #d4ece7;
-  line-height: 1.4;
-}
 .sub2 {
   font-size: 14px;
   color: var(--text2);
@@ -847,8 +645,7 @@ svg.i {
   box-shadow: 0 16px 40px rgba(20, 50, 44, 0.18);
 }
 .search-popover button,
-.user-menu button,
-.notification-item {
+.user-menu button {
   width: 100%;
   display: flex;
   align-items: center;
@@ -861,21 +658,18 @@ svg.i {
   text-align: left;
 }
 .search-popover button:hover,
-.user-menu button:hover,
-.notification-item:hover {
+.user-menu button:hover {
   background: var(--mint);
 }
 .search-popover button > span {
   display: grid;
   gap: 3px;
 }
-.search-popover small,
-.notification-item small {
+.search-popover small {
   color: var(--mute);
   font-size: 12px;
 }
-.search-popover p,
-.notification-empty {
+.search-popover p {
   padding: 14px;
   color: var(--mute);
   font-size: 13px;
@@ -890,13 +684,6 @@ svg.i {
   width: 18px;
   height: 18px;
 }
-.notifications-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px;
-}
-.notifications-head button,
 .text-button {
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -904,13 +691,6 @@ svg.i {
   color: var(--pri2);
   font-weight: 600;
   padding: 0 14px;
-}
-.notification-item {
-  display: grid;
-  gap: 5px;
-}
-.notification-item.read {
-  opacity: 0.65;
 }
 .danger-text {
   color: var(--ert);
@@ -947,38 +727,6 @@ svg.i {
 }
 .form-error {
   margin-top: 10px;
-}
-.share-record-options {
-  display: grid;
-  gap: 8px;
-  max-height: 180px;
-  overflow: auto;
-  margin-top: 14px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-.share-record-options label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.doctor-modal-profile {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  margin: 12px 0;
-}
-.doctor-modal-profile img {
-  width: 86px;
-  height: 86px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-.doctor-modal-profile p {
-  margin-top: 5px;
-  color: var(--mute);
-  font-size: 13px;
 }
 .booking-hint {
   margin: 10px 0;

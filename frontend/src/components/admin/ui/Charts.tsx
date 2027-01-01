@@ -79,7 +79,8 @@ export function TimeChart({ label, labels, series, kind, details }: PlotProps) {
     setActive((current) => Math.min(count - 1, Math.max(0, (current ?? -step) + step)));
   };
 
-  if (!count) return <p className="empty">Choose a start date that is before the end date.</p>;
+  if (!count)
+    return <p className="panel-empty">Choose a start date that is before the end date.</p>;
   return (
     <div className="a-chart" ref={ref}>
       <svg
@@ -104,7 +105,13 @@ export function TimeChart({ label, labels, series, kind, details }: PlotProps) {
         {labels.map(
           (text, i) =>
             i % every === 0 && (
-              <text key={i} className="a-axis" x={x(i)} y={HEIGHT - 8} textAnchor="middle">
+              <text
+                key={i}
+                className="a-axis"
+                x={x(i)}
+                y={HEIGHT - 8}
+                textAnchor={kind === 'line' && i > 0 && i === count - 1 ? 'end' : 'middle'}
+              >
                 {text}
               </text>
             ),
@@ -285,7 +292,7 @@ export function BarList({
   color: string;
 }) {
   const most = Math.max(1, ...bars.map(([, value]) => value));
-  if (!bars.length) return <p className="empty">Nothing to show for this period.</p>;
+  if (!bars.length) return <p className="panel-empty">Nothing to show for this period.</p>;
   return (
     <ul className="a-bars">
       {bars.map(([label, value]) => (
