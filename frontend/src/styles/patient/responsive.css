@@ -29,7 +29,6 @@
   .app .g3,
   .app .g4,
   .app .g5,
-  .app .g6,
   .app .g7,
   .app .grid {
     grid-template-columns: minmax(0, 1fr);
@@ -50,10 +49,6 @@
   .app .sec svg.e,
   .app .sb2 .art {
     display: none;
-  }
-  .app .chat {
-    height: auto;
-    min-height: 640px;
   }
   .app .ac {
     grid-template-columns: 96px 120px 1fr;
@@ -274,17 +269,6 @@
     flex-wrap: wrap;
     gap: 10px;
   }
-  .app .bm2 .bt,
-  .app .um span {
-    max-width: 100%;
-  }
-  .app .inp button {
-    width: 56px;
-  }
-  .app .chips2 {
-    flex-wrap: wrap;
-    padding: 12px 16px 18px;
-  }
 }
 
 /* ---- Layout corrections ---- */
@@ -474,23 +458,13 @@
 .app .rr small,
 .app .row .t,
 .app .tc b,
-.app .um span,
-.app .bt,
 .app .share-detail,
 .modal {
   overflow-wrap: anywhere;
 }
 .app .row .t,
-.app .um span,
-.app .bt,
-.app .inp label,
-.app .inp input,
 .app .shr > div {
   min-width: 0;
-}
-.app .inp button,
-.app .um .av {
-  flex: none;
 }
 .app .record-filters .form-error {
   flex-basis: 100%;
@@ -569,31 +543,9 @@
   }
 }
 
-/* AI Assistant greeting: grow with the text instead of cutting it off. */
 @media (max-width: 640px) {
-  .app .cb {
-    height: auto;
-    min-height: 158px;
-    padding: 16px 16px 16px 0;
-  }
-  .app .cb img {
-    height: 110px;
-    margin: 0 10px;
-  }
-  .app .bub {
-    flex: 1;
-    min-width: 0;
-    margin-right: 0;
-    padding: 14px 16px;
-  }
   .app .shr {
     column-gap: 14px;
-  }
-  .app .inp {
-    padding: 0 14px;
-  }
-  .app .inp label {
-    padding: 0 18px;
   }
   .app .ds {
     height: auto;

@@ -6,6 +6,7 @@ import {
   type AssistantAnswer,
 } from '../services/clinic/assistant';
 import { createId } from '../utils/id';
+import { smallTalkReply } from '../utils/smallTalk';
 
 export interface ChatMessage {
   id: string;
@@ -13,6 +14,8 @@ export interface ChatMessage {
   at: string;
   text: string;
   answer?: AssistantAnswer;
+  /** Small talk (also the message of the user, for which no record is read), or a warning to get help now. */
+  kind?: 'friendly' | 'urgent';
 }
 
 export interface AssistantChat {
@@ -25,13 +28,19 @@ export interface AssistantChat {
 
 const MAX_QUESTION = 500;
 const REMEMBERED = 2;
+/** A friendly reply is there at once, which feels like a machine. */
+const FRIENDLY_PAUSE_MS = 1500;
 
-const message = (from: ChatMessage['from'], text: string, answer?: AssistantAnswer) => ({
+const message = (
+  from: ChatMessage['from'],
+  text: string,
+  more?: Pick<ChatMessage, 'answer' | 'kind'>,
+): ChatMessage => ({
   id: createId('msg'),
   from,
   at: new Date().toISOString(),
   text,
-  answer,
+  ...more,
 });
 
 /** One chat with the assistant. It is only kept while the dashboard is open. */
@@ -53,10 +62,25 @@ export function useAssistantChat(): AssistantChat {
   const send = useCallback((text: string, patientId?: string): boolean => {
     const question = text.trim().slice(0, MAX_QUESTION);
     if (!question || waiting.current) return false;
+    const reply = smallTalkReply(question, patientId ? 'doctor' : 'patient');
     const mine = Symbol();
     waiting.current = mine;
+    if (reply) {
+      setMessages((list) => [...list, message('user', question, { kind: 'friendly' })]);
+      setTyping(true);
+      window.setTimeout(() => {
+        if (waiting.current !== mine) return;
+        waiting.current = null;
+        setTyping(false);
+        setMessages((list) => [...list, message('bot', reply, { kind: 'friendly' })]);
+      }, FRIENDLY_PAUSE_MS);
+      return true;
+    }
     const asked = message('user', question);
-    const urgent = !patientId && soundsUrgent(question) ? [message('bot', URGENT_ADVICE)] : [];
+    const urgent =
+      !patientId && soundsUrgent(question)
+        ? [message('bot', URGENT_ADVICE, { kind: 'urgent' })]
+        : [];
     setMessages((list) => [...list, asked, ...urgent]);
     setTyping(true);
     const previous = earlier.current;
@@ -69,7 +93,7 @@ export function useAssistantChat(): AssistantChat {
         return;
       }
       earlier.current = [...previous, question].slice(-REMEMBERED);
-      setMessages((list) => [...list, message('bot', '', result)]);
+      setMessages((list) => [...list, message('bot', '', { answer: result })]);
     });
     return true;
   }, []);

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { images } from '../../../assets';
+import { ReadingLine } from '../../../components/assistant/ReadingLine';
+import { Robot } from '../../../components/assistant/Robot';
 import { AssistantAnswer } from '../../../components/common/AssistantAnswer';
 import { DoctorPhoto } from '../../../components/doctor/ui/Avatars';
 import { Banner, CardHead } from '../../../components/doctor/ui/Bits';
@@ -13,6 +15,7 @@ import {
   type SuggestedQuestion,
 } from '../../../data/doctorAssistant';
 import type { ChatMessage } from '../../../hooks/useAssistantChat';
+import { useMood } from '../../../hooks/useMood';
 import { ASSISTANT_PRIVACY } from '../../../services/clinic/assistant';
 import { useSession } from '../../../services/clinic/clinicStore';
 import { ReportSummarizer } from './ReportSummarizer';
@@ -27,7 +30,7 @@ function Message({ item }: { item: ChatMessage }) {
   const own = item.from === 'user';
   return (
     <div className={own ? 'd-msg own' : 'd-msg'}>
-      {own ? <DoctorPhoto size={48} /> : <img className="d-bot" src={images.robotHead} alt="" />}
+      {own && <DoctorPhoto size={48} />}
       <div className="d-bubble">
         {item.answer ? (
           <AssistantAnswer
@@ -63,6 +66,7 @@ export default function AiAssistantPage() {
   const patient = sharing.find(({ id }) => id === chatPatientId);
   const messages = patient ? chat.messages : [];
   const typing = Boolean(patient) && chat.typing;
+  const mood = useMood(messages, typing, Boolean(text.trim()));
   const ready = Boolean(patient) && hasAi && preferences.assistantUsesRecords && !typing;
 
   useEffect(() => {
@@ -103,7 +107,7 @@ export default function AiAssistantPage() {
       <section className="d-side-grid wide-side">
         <div className="card d-chat">
           <div className="d-chat-head">
-            <img className="d-bot" src={images.robotHead} alt="" />
+            {messages.length > 0 && <Robot mood={mood} />}
             <div>
               <h2>
                 MediVault AI Assistant <Icon name="seal" />
@@ -147,20 +151,17 @@ export default function AiAssistantPage() {
             {messages.map((item) => (
               <Message key={item.id} item={item} />
             ))}
-            {!messages.length && !typing && <p className="d-chat-hint">{hint}</p>}
-            {typing && (
-              <div
-                className="d-msg"
-                role="status"
-                aria-label="The assistant is reading the records"
-              >
-                <img className="d-bot" src={images.robotHead} alt="" />
-                <div className="dots3">
-                  <i />
-                  <i />
-                  <i />
-                </div>
+            {!messages.length && !typing && (
+              <div className="d-chat-hint">
+                <Robot mood={mood} />
+                <p>{hint}</p>
               </div>
+            )}
+            {typing && (
+              <ReadingLine
+                text="Reading the shared records"
+                reads={messages[messages.length - 1]?.kind !== 'friendly'}
+              />
             )}
           </div>
 

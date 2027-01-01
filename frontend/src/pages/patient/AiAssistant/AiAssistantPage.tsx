@@ -1,114 +1,133 @@
-import { useState } from 'react';
-import { ChatInput, ChatMessages } from './ChatParts';
+import { useMemo, useState, type CSSProperties } from 'react';
+import { Robot, type Mood } from '../../../components/assistant/Robot';
 import { Icon } from '../../../components/patient/icons/Icon';
-import { images } from '../../../assets';
 import { useApp } from '../../../context/AppStore';
-import { ASSISTANT_PRIVACY } from '../../../services/clinic/assistant';
+import { useMood } from '../../../hooks/useMood';
 import { useSession } from '../../../services/clinic/clinicStore';
+import { suggestedQuestions } from '../../../utils/recordQuestions';
+import { ChatInput, ChatMessages } from './ChatParts';
+import { RecordShelf } from './RecordShelf';
 
-const HEALTH_TIPS = [
-  { title: 'Stay hydrated!', text: 'Drink plenty of water for better overall health.' },
-  { title: 'Keep moving', text: 'Regular walking helps you stay active and feel better.' },
-  { title: 'Sleep well', text: 'A regular bedtime helps you get enough rest.' },
-  { title: 'Eat a balanced diet', text: 'Include fruit and vegetables in your daily meals.' },
-];
+const AT_START = 4;
+const AFTER_ANSWER = 3;
+
+const STATUS: Record<Mood, string> = {
+  idle: 'Ready for your question',
+  listening: 'Listening',
+  reading: 'Reading your records',
+  happy: 'Here you go',
+  sorry: 'I could not answer that',
+};
+
+function greeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 5 || hour >= 17) return 'Good evening';
+  return hour < 12 ? 'Good morning' : 'Good afternoon';
+}
 
 export default function AiAssistantPage() {
-  const { profile, typing } = useApp();
+  const { profile, records, history, messages, typing, sendMessage, clearChat } = useApp();
   const { hasAi } = useSession();
-  const [tip, setTip] = useState(0);
+  const [text, setText] = useState('');
+  const mood = useMood(messages, typing, Boolean(text.trim()));
+
+  const newest = useMemo(
+    () => [...records].sort((a, b) => b.recordDate.localeCompare(a.recordDate)),
+    [records],
+  );
+  const questions = useMemo(
+    () => suggestedQuestions(newest.filter(({ status }) => status === 'Processed')),
+    [newest],
+  );
+
+  const started = messages.length > 0;
+  const hasNothing = !records.length && !history.length;
+  const asked = new Set(messages.map((message) => message.text));
+  // The shortest ones, so they fit beside each other.
+  const next = questions
+    .filter((question) => !asked.has(question.text))
+    .sort((a, b) => a.text.length - b.text.length)
+    .slice(0, AFTER_ANSWER);
+  const last = messages[messages.length - 1];
+  const used = last?.answer?.parts.flatMap(({ sources }) => sources.map((item) => item.recordId));
+
   return (
     <>
-      <section className="g6">
-        <div className="card chat">
-          <div className="cb">
-            <img src={images.robotFull} alt="" />
-            <div className="bub">
-              <b>Hello, {profile.displayName || profile.fullName}!</b>
-              {hasAi
-                ? 'Ask me about your records. I answer only from records with an AI summary and from your medical history, and I show where each answer comes from.'
-                : 'The assistant is not set up yet.'}
-            </div>
-          </div>
-          <ChatMessages />
-          <ChatInput />
-          <div className="chips2">
-            <button disabled={typing || !hasAi} data-action="ask:Summarize my medical history">
-              <Icon name="list" />
-              Summarize my medical history
-            </button>
-            <button disabled={typing || !hasAi} data-action="ask:What do my reports mean?">
-              <Icon name="help" />
-              What do my reports mean?
-            </button>
-            <button disabled={typing || !hasAi} data-action="ask:Which medicines do I take?">
-              <Icon name="pill" />
-              Which medicines do I take?
-            </button>
-            <button disabled={typing || !hasAi} data-action="ask:What are my allergies?">
-              <Icon name="shk" />
-              What are my allergies?
-            </button>
-          </div>
-        </div>
-        <div>
-          <div className="card sq">
-            <div className="h">
-              <Icon name="bulb" style={{ color: 'var(--teal)' }} />
-              <h3>Suggested Questions</h3>
-            </div>
-            <button disabled={typing || !hasAi} data-action="ask:Summarize my medical history">
-              Summarize my medical history
-              <Icon name="arr" />
-            </button>
-            <button disabled={typing || !hasAi} data-action="ask:What do my reports mean?">
-              What do my reports mean?
-              <Icon name="arr" />
-            </button>
-            <button disabled={typing || !hasAi} data-action="ask:Show my latest blood test report">
-              Show my latest blood test report
-              <Icon name="arr" />
-            </button>
-            <button
-              disabled={typing || !hasAi}
-              data-action="ask:What are the findings in my reports?"
-            >
-              What are the findings in my reports?
-              <Icon name="arr" />
-            </button>
-          </div>
-          <div className="card ht">
-            <div className="h" style={{ marginBottom: '12px' }}>
-              <Icon name="leaf" />
-              <h3 style={{ fontSize: '20px' }}>Health Tips</h3>
-            </div>
-            <div className="tip">
-              <Icon name="bulb" />
-              <div>
-                <b>{HEALTH_TIPS[tip].title}</b>
-                <small>{HEALTH_TIPS[tip].text}</small>
+      <section className="assistant">
+        <div className={`card chat${started ? ' is-started' : ''}`}>
+          <div className="chat-stage">
+            <Robot mood={mood} />
+            {started ? (
+              <div className="chat-status">
+                <b>MediVault Assistant</b>
+                <small key={mood}>{STATUS[mood]}</small>
               </div>
-            </div>
-            <div className="dts">
-              {HEALTH_TIPS.map((item, index) => (
-                <button
-                  key={item.title}
-                  type="button"
-                  aria-label={`Show health tip ${index + 1}: ${item.title}`}
-                  aria-pressed={index === tip}
-                  onClick={() => setTip(index)}
-                />
-              ))}
-            </div>
+            ) : (
+              <div className="chat-hello">
+                <h2>
+                  {greeting()}, {profile.displayName || profile.fullName}
+                </h2>
+                <p>
+                  {!hasAi
+                    ? 'The assistant is not set up yet.'
+                    : hasNothing
+                      ? 'Add your first record, and I can answer questions about it.'
+                      : 'I read your medical records and show you where each answer comes from.'}
+                </p>
+              </div>
+            )}
+            {started && (
+              <button type="button" className="chat-new" aria-label="New chat" onClick={clearChat}>
+                <Icon name="plus" />
+                <span>New chat</span>
+              </button>
+            )}
           </div>
-          <div className="ds">
-            <Icon name="shk" />
-            <div>
-              <b>Your chat is not saved</b>
-              <small>{ASSISTANT_PRIVACY} The chat is gone when you close or reload the page.</small>
-            </div>
+
+          {started ? (
+            <ChatMessages />
+          ) : (
+            <ul className="chat-start">
+              {(hasNothing ? [] : questions.slice(0, AT_START)).map((question, index) => (
+                <li key={question.text} style={{ '--n': index } as CSSProperties}>
+                  <button
+                    type="button"
+                    disabled={!hasAi}
+                    onClick={() => sendMessage(question.text)}
+                  >
+                    <Icon name={question.icon} />
+                    <span>{question.text}</span>
+                    <Icon name="arr" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="chat-foot">
+            {started && !typing && next.length > 0 && (
+              <div className="chat-next" aria-label="More questions" role="group">
+                {next.map((question) => (
+                  <button
+                    key={question.text}
+                    type="button"
+                    disabled={!hasAi}
+                    onClick={() => sendMessage(question.text)}
+                  >
+                    {question.text}
+                  </button>
+                ))}
+              </div>
+            )}
+            <ChatInput value={text} onChange={setText} />
           </div>
         </div>
+        <RecordShelf
+          records={newest}
+          reading={typing && last?.kind !== 'friendly'}
+          used={used ?? []}
+          canAsk={hasAi && !typing}
+        />
       </section>
       <p className="medical-disclaimer">
         Informational only. The assistant is an AI and can be wrong or miss something. It is not a

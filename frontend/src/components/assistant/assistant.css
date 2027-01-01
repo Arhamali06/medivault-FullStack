@@ -1,0 +1,985 @@
+/*
+ * The AI assistant of patients and doctors: the robot, the heartbeat while it reads, the chat and the
+ * shelf with the records. Somebody who asked the computer for less motion sees all of it standing still
+ * (see the end of this file and patient/interactions.css).
+ */
+
+/* ---- Robot ---- */
+.robot {
+  --look-x: 0px;
+  --look-y: 0px;
+  display: block;
+  flex: none;
+  width: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  cursor: pointer;
+}
+.robot svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+}
+.robot g,
+.robot path,
+.robot circle,
+.robot ellipse {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.robot-shadow {
+  fill: var(--pri2);
+  opacity: 0.16;
+  animation: robot-shadow 4.5s ease-in-out infinite;
+}
+.robot-all {
+  animation: robot-float 4.5s ease-in-out infinite;
+}
+.robot-head {
+  transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.robot-light {
+  fill: #2bb89c;
+}
+.robot-ring {
+  fill: none;
+  stroke: #2bb89c;
+  stroke-width: 3;
+  opacity: 0;
+}
+.robot .robot-arm {
+  transform-origin: 88% 16%;
+  animation: robot-wave 2s ease-in-out 0.5s both;
+}
+.robot-face {
+  transform: translate(var(--look-x), var(--look-y));
+  transition: transform 0.18s ease-out;
+}
+.robot-eyes rect {
+  fill: #6ff0d4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: robot-blink 5.2s infinite;
+}
+.robot-smile path,
+.robot-mouth,
+.robot-flat {
+  stroke: #6ff0d4;
+  stroke-width: 5;
+}
+.robot :is(.robot-smile, .robot-flat) {
+  display: none;
+}
+.robot-lines path {
+  stroke: #a9c9c1;
+  stroke-width: 4;
+}
+.robot-board {
+  transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.robot-heart {
+  animation: robot-beat 2.4s ease-in-out infinite;
+}
+
+/* It leans towards what is being written. */
+.robot.is-listening .robot-head {
+  transform: rotate(-5deg) translateY(1px);
+}
+/* It lifts the clipboard and its eyes run along the lines. */
+.robot.is-reading .robot-head {
+  transform: rotate(6deg) translateY(4px);
+}
+.robot.is-reading .robot-board {
+  transform: translate(-8px, -14px) rotate(-6deg);
+}
+.robot.is-reading .robot-face {
+  animation: robot-read 1.5s ease-in-out infinite;
+}
+.robot.is-reading .robot-lines path {
+  stroke: #1f9e86;
+  stroke-dasharray: 30;
+  animation: robot-line 1.5s ease-out infinite both;
+}
+.robot-lines path:nth-child(2) {
+  animation-delay: 0.3s !important;
+}
+.robot-lines path:nth-child(3) {
+  animation-delay: 0.6s !important;
+}
+.robot.is-reading .robot-ring {
+  animation: robot-signal 1.2s ease-out infinite;
+}
+.robot.is-reading .robot-heart {
+  animation-duration: 0.8s;
+}
+.robot.is-happy .robot-eyes,
+.robot.is-sorry .robot-mouth {
+  display: none;
+}
+.robot.is-happy .robot-smile,
+.robot.is-sorry .robot-flat {
+  display: inline;
+}
+.robot.is-happy .robot-all {
+  animation: robot-hop 0.7s cubic-bezier(0.3, 0.7, 0.4, 1) 2;
+}
+.robot.is-sorry .robot-head {
+  transform: rotate(-8deg) translateY(5px);
+}
+
+@keyframes robot-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes robot-shadow {
+  50% {
+    transform: scaleX(0.84);
+    opacity: 0.1;
+  }
+}
+@keyframes robot-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes robot-wave {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20%,
+  50%,
+  80% {
+    transform: rotate(78deg);
+  }
+  35%,
+  65% {
+    transform: rotate(46deg);
+  }
+}
+@keyframes robot-beat {
+  0%,
+  30%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.2);
+  }
+}
+@keyframes robot-read {
+  0%,
+  100% {
+    transform: translate(0, 5px);
+  }
+  50% {
+    transform: translate(11px, 5px);
+  }
+}
+@keyframes robot-line {
+  0% {
+    stroke-dashoffset: 30;
+  }
+  60%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes robot-signal {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes robot-hop {
+  40% {
+    transform: translateY(-16px) rotate(-3deg);
+  }
+  75% {
+    transform: translateY(0) scaleY(0.96);
+  }
+}
+
+/* ---- Heartbeat while it reads ---- */
+.reading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--mute);
+  font-size: 15px;
+  animation: rise 0.3s ease both;
+}
+.reading svg {
+  flex: none;
+  width: 120px;
+  height: 32px;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.reading path {
+  stroke: var(--mint-deep);
+}
+.reading path + path {
+  stroke: var(--teal);
+  stroke-dasharray: 26 100;
+  animation: reading 1.5s linear infinite;
+}
+@keyframes reading {
+  from {
+    stroke-dashoffset: 26;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* ---- Page of the patient ---- */
+.assistant {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 348px;
+  gap: 20px;
+  height: max(600px, calc(100vh / var(--zoom, 1) - 150px));
+}
+.assistant + .medical-disclaimer {
+  margin-top: 14px;
+}
+.chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The robot stands in the middle at first. With the first question it moves to the corner. */
+.chat-stage {
+  position: relative;
+  flex: none;
+  height: clamp(270px, calc(44vh / var(--zoom, 1)), 390px);
+  transition: height 0.6s cubic-bezier(0.5, 0, 0.1, 1);
+}
+.is-started .chat-stage {
+  height: 84px;
+  border-bottom: 1px solid var(--line);
+}
+.chat-stage .robot {
+  position: absolute;
+  z-index: 1;
+  bottom: 112px;
+  left: 50%;
+  width: clamp(130px, calc(20vh / var(--zoom, 1)), 200px);
+  transform: translateX(-50%);
+  transition:
+    left 0.6s cubic-bezier(0.5, 0, 0.1, 1),
+    bottom 0.6s cubic-bezier(0.5, 0, 0.1, 1),
+    width 0.6s cubic-bezier(0.5, 0, 0.1, 1),
+    transform 0.6s cubic-bezier(0.5, 0, 0.1, 1);
+}
+.is-started .chat-stage .robot {
+  bottom: 8px;
+  left: 24px;
+  width: 62px;
+  transform: none;
+}
+/* A glow and a heartbeat behind the robot. */
+.chat-stage::before,
+.chat-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.chat-stage::before {
+  background: radial-gradient(closest-side, var(--mint-strong), transparent) 50% 30% / 620px 340px
+    no-repeat;
+}
+.chat-stage::after {
+  --beat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='90' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M0 46h150l14-14 14 14h22l14-38 22 74 18-50 14 14h152'/%3E%3C/svg%3E");
+  top: auto;
+  bottom: 142px;
+  height: 90px;
+  background:
+    linear-gradient(90deg, transparent 30%, var(--teal) 48%, transparent 50%) 0 0 / 200% 100%,
+    linear-gradient(90deg, transparent, var(--mint-line2) 20% 80%, transparent);
+  -webkit-mask: var(--beat) 50% 50% / 420px 90px repeat-x;
+  mask: var(--beat) 50% 50% / 420px 90px repeat-x;
+  animation: heartbeat 5s linear infinite;
+}
+.is-started .chat-stage::before,
+.is-started .chat-stage::after {
+  opacity: 0;
+}
+@keyframes heartbeat {
+  from {
+    background-position:
+      100% 0,
+      0 0;
+  }
+  to {
+    background-position:
+      -100% 0,
+      0 0;
+  }
+}
+.chat-hello {
+  position: absolute;
+  right: 20px;
+  bottom: 14px;
+  left: 20px;
+  text-align: center;
+  animation: rise 0.5s ease 0.1s both;
+}
+.chat-hello h2 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.chat-hello p {
+  margin-top: 8px;
+  color: var(--text2);
+  font-size: 16px;
+}
+.chat-status {
+  position: absolute;
+  top: 50%;
+  left: 104px;
+  transform: translateY(-50%);
+}
+.chat-status b {
+  display: block;
+  font-size: 17px;
+  animation: fade 0.4s ease 0.35s both;
+}
+.chat-status small {
+  display: block;
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 14px;
+  animation: rise 0.3s ease both;
+}
+.chat-new {
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--line2);
+  border-radius: 21px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  transform: translateY(-50%);
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.chat-new .i {
+  width: 17px;
+  height: 17px;
+}
+.chat-new:hover {
+  border-color: var(--teal);
+  background: var(--mint);
+}
+
+/* First questions */
+.chat-start {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(760px, 100% - 48px);
+  margin: 14px auto 20px;
+  list-style: none;
+}
+.chat-start li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.chat-start li {
+  animation: card-in 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) calc(0.2s + var(--n) * 0.07s) both;
+}
+.chat-start button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  min-height: 68px;
+  padding: 12px 18px;
+  border: 1px solid var(--mint-line);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 1.3, 0.4, 1),
+    border-color 0.2s,
+    background 0.2s;
+}
+.chat-start span {
+  flex: 1;
+  min-width: 0;
+}
+.chat-start .i {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--pri2);
+  transition: transform 0.25s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.chat-start .i:last-child {
+  width: 18px;
+  height: 18px;
+  color: var(--mute);
+}
+.chat-start button:hover:not(:disabled) {
+  border-color: var(--teal);
+  background: var(--tint);
+  transform: translateY(-3px);
+}
+.chat-start button:hover:not(:disabled) .i:first-child {
+  transform: scale(1.18) rotate(-8deg);
+}
+.chat-start button:hover:not(:disabled) .i:last-child {
+  transform: translateX(4px);
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+}
+
+/* Questions and answers */
+.chat-list {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+  padding: 24px 28px 28px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mint-line2) transparent;
+}
+.chat-list > * {
+  flex: none;
+}
+.chat-question {
+  align-self: flex-end;
+  max-width: min(560px, 82%);
+  padding: 13px 20px;
+  border-radius: 22px 22px 6px 22px;
+  background: var(--fill);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.45;
+  transform-origin: 100% 100%;
+  animation: question-in 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+@keyframes question-in {
+  from {
+    opacity: 0;
+    transform: translateY(60px) scale(0.8);
+  }
+}
+.chat-answer {
+  max-width: 720px;
+  color: var(--ink);
+  font-size: 16.5px;
+  line-height: 1.6;
+  animation: rise 0.4s ease both;
+}
+.chat-answer.is-urgent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--er-line);
+  border-radius: 18px;
+  background: var(--er-soft);
+  color: var(--ert);
+  font-weight: 600;
+}
+.chat-answer.is-urgent .i {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+/* The parts of an answer come one after the other, each with the record it is from. */
+.chat-answer .ai-answer > * {
+  animation: rise 0.45s ease both;
+}
+.chat-answer .ai-answer > :nth-child(2) {
+  animation-delay: 0.16s;
+}
+.chat-answer .ai-answer > :nth-child(3) {
+  animation-delay: 0.32s;
+}
+.chat-answer .ai-answer > :nth-child(n + 4) {
+  animation-delay: 0.48s;
+}
+.chat-answer .ai-answer > div + div {
+  margin-top: 18px;
+}
+.chat-answer .ai-sources {
+  margin-top: 8px;
+}
+.chat-answer .ai-sources > * {
+  padding: 7px 14px;
+  background: var(--mint);
+  font-size: 13.5px;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+.chat-answer .ai-sources button:hover {
+  background: var(--mint-strong);
+  transform: translateY(-1px);
+}
+.chat-answer .ai-answer small {
+  font-size: 13.5px;
+}
+
+/* Composer */
+.chat-foot {
+  flex: none;
+  margin-top: auto;
+  padding: 0 24px 22px;
+}
+.chat-next {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  animation: rise 0.4s ease 0.5s both;
+}
+.chat-next button {
+  flex: none;
+  max-width: 100%;
+  height: 40px;
+  padding: 0 16px;
+  overflow: hidden;
+  border: 1px solid var(--mint-line);
+  border-radius: 20px;
+  background: var(--tint);
+  color: var(--pri);
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+.chat-next button:hover:not(:disabled) {
+  border-color: var(--teal);
+  background: var(--mint);
+}
+.chat-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px;
+  border: 1.5px solid var(--mint-line2);
+  border-radius: 34px;
+  background: var(--card);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.chat-input:focus-within {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--teal) 16%, transparent);
+}
+.chat-input input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0 8px 0 18px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.chat-input button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill);
+  color: #fff;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 1.5, 0.4, 1),
+    background 0.2s,
+    color 0.2s;
+}
+.chat-input button:disabled {
+  background: var(--soft);
+  color: var(--mute);
+  opacity: 1;
+}
+.chat-input button:hover:not(:disabled) {
+  transform: scale(1.08) rotate(-10deg);
+}
+.chat-input button:active:not(:disabled) {
+  transform: scale(0.9) translate(4px, -4px);
+}
+.chat-input button .i {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---- Shelf with the records ---- */
+.shelf {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 22px 16px 18px;
+}
+.shelf header {
+  padding: 0 8px 14px;
+}
+.shelf h3 {
+  font-size: 19px;
+}
+.shelf header p {
+  margin-top: 5px;
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.shelf ul {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 2px 6px;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--mint-line2) transparent;
+}
+.shelf li {
+  animation: shelf-in 0.45s ease calc(0.15s + var(--n) * 0.05s) both;
+}
+.shelf li + li {
+  margin-top: 4px;
+}
+@keyframes shelf-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+.shelf-item {
+  --icon: var(--mint);
+  --icon-ink: var(--pri2);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.shelf-item:disabled {
+  opacity: 1;
+}
+.shelf-item:hover:not(:disabled) {
+  background: var(--tint2);
+}
+.shelf-item[data-kind='Blood Tests'] {
+  --icon: var(--er);
+  --icon-ink: var(--ert);
+}
+.shelf-item[data-kind='Prescriptions'] {
+  --icon: var(--vio);
+  --icon-ink: var(--viot);
+}
+.shelf-item[data-kind='Reports'] {
+  --icon: var(--info);
+  --icon-ink: var(--infot);
+}
+.shelf-item[data-kind='Discharge Summaries'] {
+  --icon: var(--wa);
+  --icon-ink: var(--wat);
+}
+.shelf-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--icon);
+  color: var(--icon-ink);
+  transition: transform 0.25s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.shelf-item:hover:not(:disabled) .shelf-icon {
+  transform: rotate(-6deg) scale(1.06);
+}
+.shelf-icon .i {
+  width: 21px;
+  height: 21px;
+}
+.shelf-text {
+  flex: 1;
+  min-width: 0;
+}
+.shelf-text b {
+  display: block;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shelf-text small {
+  display: block;
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 13px;
+}
+.shelf-item.is-off {
+  --icon: var(--soft);
+  --icon-ink: var(--mute);
+}
+.shelf-item.is-off b {
+  color: var(--mute);
+}
+.shelf-used {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: #fff;
+  stroke-width: 3;
+  opacity: 0;
+  transform: scale(0);
+  transition:
+    opacity 0.2s,
+    transform 0.4s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+.shelf-item.is-used {
+  border-color: var(--teal);
+  background: var(--tint2);
+}
+.shelf-item.is-used .shelf-used {
+  opacity: 1;
+  transform: scale(1);
+}
+/* A light runs over every record that is searched, from the first to the last. */
+.shelf .is-reading .shelf-item:not(.is-off)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    color-mix(in srgb, var(--teal) 26%, transparent) 50%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+  animation: shelf-read 1.8s ease-in-out calc(var(--n) * 0.12s) infinite;
+}
+@keyframes shelf-read {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+.shelf-add {
+  order: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  margin: 0 8px 14px;
+  border-radius: 24px;
+  background: var(--fill);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.shelf ul {
+  order: 2;
+}
+.shelf-privacy {
+  order: 3;
+}
+.shelf-add .i {
+  width: 18px;
+  height: 18px;
+}
+.shelf-privacy {
+  display: flex;
+  gap: 10px;
+  margin: 12px 8px 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.shelf-privacy b {
+  color: var(--text2);
+}
+.shelf-privacy .i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+
+/* ---- Chat of the doctor ---- */
+.d-chat-head .robot {
+  width: 58px;
+}
+.d-chat-hint .robot {
+  width: 150px;
+  margin: 0 auto 18px;
+}
+.wide-side .d-questions {
+  grid-template-columns: minmax(0, 1fr);
+}
+.d-msg.own {
+  transform-origin: 100% 100%;
+  animation: question-in 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+.d-msgs {
+  scrollbar-width: thin;
+  scrollbar-color: var(--mint-line2) transparent;
+}
+
+@media (max-width: 1100px) {
+  .assistant {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .chat {
+    /* Between the header and the tab bar at the bottom. */
+    height: max(520px, calc(100dvh - 302px));
+  }
+  .shelf ul {
+    flex: none;
+    max-height: 420px;
+  }
+}
+@media (max-width: 640px) {
+  .chat-stage {
+    height: 222px;
+  }
+  .chat-stage::before {
+    background-size: 380px 230px;
+    background-position: 50% 10%;
+  }
+  .chat-stage::after {
+    bottom: 118px;
+  }
+  .chat-stage .robot {
+    bottom: 104px;
+    width: 104px;
+  }
+  .chat-start li:nth-child(4) {
+    display: none;
+  }
+  .is-started .chat-stage {
+    height: 72px;
+  }
+  .is-started .chat-stage .robot {
+    bottom: 7px;
+    left: 16px;
+    width: 52px;
+  }
+  .chat-status {
+    left: 80px;
+  }
+  .chat-new {
+    right: 14px;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .chat-new span {
+    display: none;
+  }
+  .chat-hello h2 {
+    font-size: 25px;
+  }
+  .chat-hello p {
+    font-size: 15px;
+  }
+  .chat-start {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    width: auto;
+    margin: 10px 16px 14px;
+  }
+  .chat-start button {
+    min-height: 54px;
+    padding: 8px 14px;
+    border-radius: 16px;
+    font-size: 15px;
+  }
+  .chat-list {
+    padding: 18px 16px 22px;
+  }
+  .chat-foot {
+    padding: 0 14px 14px;
+  }
+  .chat-question {
+    max-width: 88%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .robot-face {
+    transform: none;
+  }
+}

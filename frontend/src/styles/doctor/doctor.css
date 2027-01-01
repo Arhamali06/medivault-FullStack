@@ -1590,15 +1590,6 @@
   color: var(--mute);
   font-size: 13px;
 }
-.d-bot {
-  flex: none;
-  width: 52px;
-  height: 52px;
-  padding: 5px;
-  border-radius: 50%;
-  background: var(--mint2);
-  object-fit: contain;
-}
 .d-chat .d-chat-patient {
   width: 100%;
   margin-top: 14px;

@@ -181,6 +181,7 @@ interface AppStore {
   typing: boolean;
   /** Returns false (and sends nothing) while a reply is pending or the text is blank. */
   sendMessage: (text: string) => boolean;
+  clearChat: () => void;
   collapsed: boolean;
   toggleCollapsed: () => void;
   theme: 'light' | 'dark';
@@ -371,6 +372,7 @@ export function AppProvider({ patientId, children }: { patientId: string; childr
       messages,
       typing,
       sendMessage,
+      clearChat,
       collapsed,
       toggleCollapsed: () => setCollapsed((current) => !current),
       theme,
@@ -396,6 +398,7 @@ export function AppProvider({ patientId, children }: { patientId: string; childr
       messages,
       typing,
       sendMessage,
+      clearChat,
       collapsed,
       theme,
       clearAllData,

@@ -47,17 +47,14 @@
 .tile:hover,
 .qg button:hover,
 .qa2 button:hover,
-.qb button:hover,
-.sq button:hover,
-.chips2 button:hover {
+.qb button:hover {
   background: var(--mint);
   border-color: var(--teal);
 }
 .btn:hover,
 .ba:hover,
 .sv:hover,
-.cf:hover,
-.cb:hover {
+.cf:hover {
   filter: brightness(1.12);
   transform: translateY(-1px);
 }
@@ -72,22 +69,6 @@
 }
 .th button:hover {
   border-color: var(--teal);
-}
-.page-assistant .msgs {
-  overflow-y: auto;
-}
-.bm2,
-.um {
-  animation: rise 0.3s ease both;
-}
-.dots3 i {
-  animation: blink 1s infinite ease-in-out;
-}
-.dots3 i:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.dots3 i:nth-child(3) {
-  animation-delay: 0.3s;
 }
 .main > :not(.top) {
   animation: rise 0.4s ease both;
@@ -257,15 +238,6 @@
   to {
     opacity: 1;
     transform: none;
-  }
-}
-@keyframes blink {
-  0%,
-  100% {
-    opacity: 0.3;
-  }
-  50% {
-    opacity: 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {

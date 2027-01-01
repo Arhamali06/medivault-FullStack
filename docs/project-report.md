@@ -155,7 +155,8 @@ When the service is off, busy or not sure, the patient types the details.
 2. Only records with the label "Processed" are used, because only for those did the patient agree to AI.
 3. The AI service finds the fitting passages by meaning and by words. The language model at Groq answers from them only.
 4. Every sentence is checked against the record it names. The website shows that record as a button.
-5. When the answer is not in the records, the assistant says so. Words such as "chest pain" show the emergency number
+5. Greetings, thanks and "what can you do?" get a fixed friendly reply from the website, and nothing is sent.
+6. When the answer is not in the records, the assistant says so. Words such as "chest pain" show the emergency number
    1122 at once.
 
 The passages of a record are saved without private details in the table `RecordPassage` and disappear with the record.

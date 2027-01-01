@@ -285,17 +285,13 @@
     flex-wrap: wrap;
     gap: 12px;
   }
-  .d-chat-head .d-bot {
-    display: none;
-  }
   .d-chat-head h2 {
     font-size: 17px;
   }
   .d-msg {
     max-width: 100%;
   }
-  .d-msg > .d-ava,
-  .d-msg > .d-bot {
+  .d-msg > .d-ava {
     width: 36px !important;
     height: 36px !important;
   }
