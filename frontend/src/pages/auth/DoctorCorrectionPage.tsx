@@ -4,11 +4,10 @@ import AuthLayout from '../../layouts/AuthLayout';
 import CardHeader from '../../components/auth/CardHeader';
 import DocumentFields from '../../components/auth/DocumentFields';
 import StatusPanel from '../../components/auth/StatusPanel';
+import ProfileCard from '../../components/auth/stage/ProfileCard';
 import Alert from '../../components/auth/ui/Alert';
 import Button from '../../components/auth/ui/Button';
-import Icon from '../../components/auth/ui/Icon';
 import TextField from '../../components/auth/ui/TextField';
-import { illustrations } from '../../assets/auth';
 import { useAuth } from '../../hooks/useAuth';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useForm } from '../../hooks/useForm';
@@ -35,7 +34,7 @@ function CorrectionForm({ correction, onSent }: { correction: DoctorCorrection; 
 
   return (
     <>
-      <CardHeader badge={<Icon name="file" size={34} />} title="Send your documents" subtitle="The administrator needs these from you again" />
+      <CardHeader title="Send your documents" subtitle="The administrator needs these from you again" />
       <form className="form" onSubmit={form.handleSubmit} noValidate ref={form.formRef}>
         {form.formError && <Alert tone="error">{form.formError}</Alert>}
         <Alert tone="info"><strong>Message from the administrator:</strong> {message}</Alert>
@@ -71,8 +70,13 @@ export default function DoctorCorrectionPage() {
 
   return (
     <AuthLayout
-      wide title="Almost" accent="There" art={illustrations.doctor} artWidth={440}
-      lead="Send what is missing, and we will check your application again."
+      wide mood={sent ? 'happy' : 'idle'} say={sent ? 'Thank you! Now it is our turn.' : 'Almost there! Only a few things are missing.'}
+      scene={
+        <ProfileCard
+          role="doctor" title="Your application" about="Doctor account" stamp={sent ? 'Sent' : 'Almost there'}
+          facts={[{ icon: 'stethoscope', label: 'PMDC number', value: correction.licenseNumber }, { icon: 'file', label: sent ? 'Sent again' : 'To send again', value: String(correction.documents.length) }]}
+        />
+      }
     >
       {sent ? (
         <StatusPanel

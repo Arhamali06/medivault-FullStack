@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../../layouts/AuthLayout';
 import CardHeader from '../../components/auth/CardHeader';
 import StatusPanel from '../../components/auth/StatusPanel';
+import MailCard from '../../components/auth/stage/MailCard';
 import Alert from '../../components/auth/ui/Alert';
 import Button from '../../components/auth/ui/Button';
-import Icon from '../../components/auth/ui/Icon';
-import TextField from '../../components/auth/ui/TextField';
-import { illustrations } from '../../assets/auth';
+import CodeField from '../../components/auth/ui/CodeField';
 import { useAuth } from '../../hooks/useAuth';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useForm } from '../../hooks/useForm';
@@ -71,6 +70,18 @@ export default function VerifyEmailPage() {
     },
   });
 
+  // The sixth digit sends the code. A refused one waits for the button or another digit.
+  const { code } = form.values;
+  const { formRef } = form;
+  const tried = useRef('');
+  useEffect(() => {
+    if (code.length !== 6 || code === tried.current) return;
+    tried.current = code;
+    formRef.current?.requestSubmit();
+  }, [code, formRef]);
+
+  const problem = form.formError || form.serverErrors.code;
+
   const resend = async () => {
     setResending(true);
     setResent(null);
@@ -90,21 +101,22 @@ export default function VerifyEmailPage() {
 
   return (
     <AuthLayout
-      showBack title="Verify Your" accent="Email Address" art={illustrations.hero}
-      lead="One last step. We make sure that this email address is really yours."
+      showBack mood={state === 'done' ? 'happy' : state === 'gone' || problem ? 'sorry' : form.submitting ? 'reading' : 'idle'}
+      say={state === 'done' ? 'Hooray! Welcome to MediVault.' : state === 'gone' ? 'I could not find your sign-up.' : problem ? 'Hmm, that is not the code.' : 'The code is on its way to your inbox.'}
+      hints={{ code: 'Type or paste it. I check it at once.' }}
+      scene={<MailCard code={code} state={state === 'done' ? 'done' : 'waiting'} />}
     >
       {state === 'waiting' && signup ? (
         <>
           <CardHeader
-            badge={<Icon name="mail" size={34} />} title="Enter the code"
+            title="Check your email"
             subtitle={<>We sent a 6-digit code to <strong className="code-email">{signup.email}</strong></>}
           />
           <form className="form form--stack" onSubmit={form.handleSubmit} noValidate ref={form.formRef}>
             {form.formError && <Alert tone="error">{form.formError}</Alert>}
             {resent && <Alert tone={resent.tone}>{resent.text}</Alert>}
-            <TextField
-              {...form.field('code')} className="code-field" label="Verification code" required placeholder="000000"
-              inputMode="numeric" autoComplete="one-time-code" autoFocus
+            <CodeField
+              {...form.field('code')} autoFocus
               onChange={(e) => form.setValue('code', e.target.value.replace(/\D/g, '').slice(0, 6))}
             />
             <Button type="submit" className="mv-btn--lg" loading={form.submitting} loadingLabel="Checking…">Verify Email</Button>
@@ -118,14 +130,13 @@ export default function VerifyEmailPage() {
           <p className="code-hint">
             The code works for 10 minutes. Don’t see the email? <strong>Look in your Spam folder</strong> and mark it as “Not spam”.
           </p>
-          <div className="rule-line" />
           <p className="mv-card__foot">
             Wrong email address? <Link to={signup.role === 'doctor' ? AUTH_ROUTES.signupDoctor : AUTH_ROUTES.signupPatient} className="link">Sign up again</Link>
           </p>
         </>
       ) : state === 'done' ? (
         <StatusPanel
-          icon="check" title="Your account is ready"
+          celebrate icon="check" title="Your account is ready"
           actions={<Button type="button" onClick={() => navigate(AUTH_ROUTES.login, { replace: true })}>Continue to Sign In</Button>}
         >
           Welcome to MediVault! Your email <strong>{signup?.email}</strong> is verified. You can now sign in with your email and password.

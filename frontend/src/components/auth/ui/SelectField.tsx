@@ -10,13 +10,14 @@ interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement> {
   placeholder: string;
   options: readonly string[];
   error?: string;
+  valid?: boolean;
 }
 
-export default function SelectField({ id, label, icon, placeholder, options, error, required, className, value, ...select }: SelectFieldProps) {
+export default function SelectField({ id, label, icon, placeholder, options, error, valid, required, className, value, ...select }: SelectFieldProps) {
   return (
     <FieldShell id={id} label={label} required={required} error={error} className={className}>
-      <div className={cx('field__control', error && 'is-invalid', 'has-trailing')}>
-        <Icon name={icon} size={20} className="field__icon" />
+      <div className={cx('field__control', error && 'is-invalid', 'has-trailing', valid && 'is-valid')}>
+        <span className="field__icon"><Icon key={valid ? 'ok' : 'plain'} name={valid ? 'check' : icon} size={20} /></span>
         <select
           id={id} value={value} className={cx('field__input', 'field__select', !value && 'is-placeholder')}
           aria-required={required} aria-invalid={error ? true : undefined}

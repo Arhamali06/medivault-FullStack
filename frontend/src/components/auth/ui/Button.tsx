@@ -16,7 +16,7 @@ export default function Button({
     <button className={cx('mv-btn', className)} disabled={disabled || loading} aria-busy={loading} {...rest}>
       {loading ? (
         <>
-          <span className="mv-btn__spinner" aria-hidden="true" />
+          <svg className="mv-btn__beat" viewBox="0 0 100 40" aria-hidden="true"><path d="M0 22h38l4-5 4 5h4l4-18 6 30 5-16 3 4h32" pathLength="100" /></svg>
           {loadingLabel}
         </>
       ) : (

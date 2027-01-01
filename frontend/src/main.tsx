@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './styles/auth/tokens.css';
 import './styles/auth/base.css';
 import './styles/auth/layout.css';
+import './styles/auth/stage.css';
 import './styles/auth/forms.css';
 import './styles/auth/status.css';
 import './styles/patient/global.css';

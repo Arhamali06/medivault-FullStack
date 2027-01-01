@@ -2,19 +2,19 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import AuthLayout from '../../layouts/AuthLayout';
 import CardHeader from '../../components/auth/CardHeader';
 import GoogleSignIn from '../../components/auth/GoogleSignIn';
-import { LockLabel, MailLabel } from '../../components/auth/LabelBadges';
+import RecordStack from '../../components/auth/stage/RecordStack';
 import Alert from '../../components/auth/ui/Alert';
 import Button from '../../components/auth/ui/Button';
 import Checkbox from '../../components/auth/ui/Checkbox';
 import PasswordField from '../../components/auth/ui/PasswordField';
 import TextField from '../../components/auth/ui/TextField';
-import { illustrations } from '../../assets/auth';
 import { useAuth } from '../../hooks/useAuth';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useForm } from '../../hooks/useForm';
 import { AuthError } from '../../services/auth/authError';
 import { AUTH_ROUTES, PATIENT_ROUTES, pathAfterLogin } from '../../routes/paths';
 import type { LoginValues } from '../../types/auth';
+import { greeting } from '../../utils/greeting';
 import { googleProblem } from '../../utils/googleProblem';
 import { validateLogin } from '../../utils/validation/authValidation';
 
@@ -44,10 +44,11 @@ export default function LoginPage() {
 
   return (
     <AuthLayout
-      title="Welcome Back" art={illustrations.hero} artWidth={540}
-      lead="Access your health records and manage your medical journey."
+      scene={<RecordStack />} mood={form.formError ? 'sorry' : 'idle'}
+      say={form.formError ? 'That did not work. Let us try it again.' : `${greeting()}! Your records are waiting for you.`}
+      hints={{ email: 'The one you signed up with.' }}
     >
-      <CardHeader large title="Sign In to MediVault" subtitle="Your health. Our priority." />
+      <CardHeader title="Welcome back" subtitle="Sign in to open your health records." />
 
       <form className="form form--stack" onSubmit={form.handleSubmit} noValidate ref={form.formRef}>
         {form.formError ? <Alert tone="error">{form.formError}</Alert> : problem && <Alert tone="error">{problem}</Alert>}
@@ -58,11 +59,11 @@ export default function LoginPage() {
         )}
 
         <TextField
-          {...form.field('email')} type="email" label={<MailLabel>Email Address</MailLabel>} aria-required="true"
+          {...form.field('email')} valid={false} type="email" label="Email Address" icon="mail" aria-required="true"
           placeholder="Enter your email address" autoComplete="email" inputMode="email"
         />
         <PasswordField
-          {...form.field('password')} label={<LockLabel>Password</LockLabel>} aria-required="true"
+          {...form.field('password')} valid={false} label="Password" icon="lock" aria-required="true"
           placeholder="Enter your password" autoComplete="current-password"
         />
 
@@ -74,7 +75,6 @@ export default function LoginPage() {
         <Button type="submit" className="mv-btn--lg" loading={form.submitting} loadingLabel="Signing in…">Sign In</Button>
       </form>
 
-      <div className="divider"><span>or</span></div>
       <GoogleSignIn path={pathAfterLogin('patient', state) ?? PATIENT_ROUTES.home} note="For patients only. Doctors sign in with their email and password." />
       <p className="mv-card__foot">Don’t have an account? <Link to={AUTH_ROUTES.signup} className="link">Sign Up</Link></p>
     </AuthLayout>

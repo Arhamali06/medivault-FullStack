@@ -5,6 +5,7 @@ import Button from './ui/Button';
 import Icon from './ui/Icon';
 import type { UseForm } from '../../hooks/useForm';
 import { cx } from '../../utils/classNames';
+import { formProgress } from '../../utils/formProgress';
 
 export interface FormStep<T> {
   /** Short name under the step's circle. */
@@ -19,22 +20,29 @@ export interface FormStep<T> {
 interface SteppedFormProps<T extends object> {
   form: UseForm<T>;
   steps: FormStep<T>[];
-  badge: ReactNode;
   title: string;
   submitLabel: string;
   submittingLabel: string;
+  /** Another way to sign up, offered only before the first step is done. */
+  aside?: ReactNode;
 }
+
+/** One heartbeat, 100 wide. Each step of a form is one beat. */
+const BEAT = 'h38l4-5 4 5h4l4-18 6 30 5-16 3 4h32';
 
 const matches = (query: string) => window.matchMedia(query).matches;
 
 /** One form in a single card, filled in step by step. All steps stay mounted, so nothing typed gets lost. */
-export default function SteppedForm<T extends object>({ form, steps, badge, title, submitLabel, submittingLabel }: SteppedFormProps<T>) {
+export default function SteppedForm<T extends object>({ form, steps, title, submitLabel, submittingLabel, aside }: SteppedFormProps<T>) {
   const [step, setStep] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
   /** Height of the step that is being left; null when no step change is going on. */
   const leftHeight = useRef<number | null>(null);
   const last = step === steps.length - 1;
+  const line = `M0 22${BEAT.repeat(steps.length)}`;
+  /** The line grows with every answer. Later steps do not count before they are reached. */
+  const done = steps.reduce((sum, item, index) => sum + (index <= step ? formProgress(form, item.fields) : 0), 0) / steps.length;
 
   const open = (next: number) => {
     leftHeight.current = viewRef.current?.offsetHeight ?? 0;
@@ -79,12 +87,16 @@ export default function SteppedForm<T extends object>({ form, steps, badge, titl
 
   return (
     <div className="steps" ref={rootRef}>
-      <CardHeader badge={badge} title={title} subtitle={steps[step].lead} />
+      <CardHeader title={title} subtitle={steps[step].lead} />
+      <svg className="steps__line" viewBox={`0 0 ${steps.length * 100} 40`} preserveAspectRatio="none" aria-hidden="true">
+        <path d={line} />
+        <path d={line} className="is-drawn" style={{ clipPath: `inset(-10px ${((1 - done) * 100).toFixed(1)}% -10px 0)` }} />
+      </svg>
       <ol className="steps__bar" aria-label="Progress">
         {steps.map((item, index) => (
           <li key={item.label} className={cx(index < step && 'is-done', index === step && 'is-current')} aria-current={index === step ? 'step' : undefined}>
             <button type="button" disabled={index >= step || form.submitting} onClick={() => open(index)} aria-label={index < step ? `Back to ${item.label}` : undefined}>
-              <span className="steps__dot">{index < step ? <Icon name="check" size={16} /> : index + 1}</span>
+              <span className="steps__dot">{index < step ? <Icon name="check" size={14} /> : index + 1}</span>
               {item.label}
             </button>
           </li>
@@ -113,6 +125,7 @@ export default function SteppedForm<T extends object>({ form, steps, badge, titl
           </Button>
         </div>
       </form>
+      {aside && <div hidden={step > 0}>{aside}</div>}
     </div>
   );
 }

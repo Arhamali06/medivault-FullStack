@@ -1,0 +1,155 @@
+/* The green stage beside the form: the robot, what it says, and the card it stands behind. */
+.auth__stage {
+  --tilt-x: 0; --tilt-y: 0;
+  position: sticky; top: var(--stage-gap); display: flex; flex-direction: column; box-sizing: border-box; isolation: isolate; overflow: hidden;
+  height: calc(100vh / var(--zoom, 1) - 2 * var(--stage-gap)); height: calc(100dvh / var(--zoom, 1) - 2 * var(--stage-gap)); min-height: 640px;
+  margin: var(--stage-gap) 0 var(--stage-gap) var(--stage-gap); padding: 32px 36px; border-radius: 36px; color: #fff;
+  background: linear-gradient(155deg, #1c8a75 0%, #0f5a4b 48%, #0a3f35 100%);
+}
+.auth__stage .mv-logo { align-self: flex-start; }
+.mv-logo { display: inline-flex; align-items: center; gap: 12px; }
+.mv-logo__mark { width: 44px; height: 39px; animation: logo-beat 2.6s ease-in-out infinite; }
+.mv-logo__word { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.03em; color: #fff; }
+@keyframes logo-beat { 0%, 30%, 100% { transform: none; } 10% { transform: scale(1.1); } 20% { transform: scale(0.98); } }
+
+/* Two soft lights that wander behind everything. */
+.stage-glow::before, .stage-glow::after { content: ''; position: absolute; z-index: -1; width: 70%; aspect-ratio: 1; border-radius: 50%; }
+.stage-glow::before { top: -22%; right: -24%; background: radial-gradient(circle, rgba(111, 240, 212, 0.38), transparent 68%); animation: stage-drift 16s ease-in-out infinite; }
+.stage-glow::after { bottom: -28%; left: -26%; background: radial-gradient(circle, rgba(43, 184, 156, 0.42), transparent 68%); animation: stage-drift 20s ease-in-out infinite reverse; }
+@keyframes stage-drift { 50% { transform: translate(-16%, 14%) scale(1.15); } }
+
+.stage-beat { position: absolute; z-index: -1; left: 0; bottom: 40px; width: 100%; height: 90px; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.stage-beat path { stroke: rgba(255, 255, 255, 0.13); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.stage-beat path + path { stroke: #6ff0d4; stroke-dasharray: 12 100; animation: stage-run 5.5s linear infinite; }
+@keyframes stage-run { from { stroke-dashoffset: 12; } to { stroke-dashoffset: -100; } }
+
+.stage-scene { position: relative; display: grid; justify-items: center; width: min(100%, 490px); margin: auto; perspective: 1100px; }
+.auth .stage-robot { position: relative; z-index: 1; width: 268px; margin-bottom: -58px; border-radius: 60px; }
+.stage-robot .robot-shadow { display: none; }
+.stage-card {
+  position: relative; z-index: 2; width: 100%; transform-style: preserve-3d;
+  transform: rotateY(calc(var(--tilt-x) * 10deg)) rotateX(calc(var(--tilt-y) * -8deg)); transition: transform 0.35s ease-out;
+}
+.stage-card > * { animation: stage-in 0.8s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+@keyframes stage-in { from { opacity: 0; transform: translateY(46px) scale(0.94); } }
+
+.stage-say {
+  position: relative; z-index: 3; max-width: 360px; margin-bottom: 20px !important; padding: 14px 20px !important; border-radius: 22px;
+  font-size: 1.14rem; font-weight: 600; line-height: 1.4; text-align: center; text-wrap: balance; color: #0d3b33; background: #fff;
+  box-shadow: 0 18px 34px -18px rgba(0, 20, 16, 0.6); transform-origin: 50% 110%; animation: say-in 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+.stage-say::after { content: ''; position: absolute; bottom: -7px; left: calc(50% - 9px); width: 18px; height: 18px; border-radius: 4px; background: inherit; transform: rotate(45deg); }
+@keyframes say-in { from { opacity: 0; transform: scale(0.7) translateY(10px); } }
+
+/* ---- The robot and passwords ---- */
+.robot.is-hiding .robot-board { transform: translate(-38px, -84px) scale(1.95); }
+.robot.is-peeking .robot-board { transform: translate(-38px, -2px) scale(1.95); }
+.robot.is-hiding .robot-head { transform: translateY(4px); }
+.robot.is-peeking .robot-head { transform: rotate(-4deg) translateY(-4px); }
+.robot.is-peeking .robot-eyes { transform: scale(1.12); }
+.stage-robot .robot-eyes { transition: transform 0.3s; }
+
+/* ---- The profile that fills itself ---- */
+.id-card {
+  position: relative; display: grid; gap: 20px; padding: 24px 26px 26px; border-radius: 30px; color: #12302b; background: linear-gradient(160deg, #fff 30%, #eaf7f3);
+  box-shadow: 0 40px 70px -30px rgba(0, 24, 19, 0.75), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+.id-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 0.86rem; font-weight: 700; color: #14796a; }
+.id-top > span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.id-top > svg { width: 92px; height: 34px; fill: none; stroke: #2bb89c; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.id-top path[pathLength] { stroke-dasharray: 100; animation: id-beat 3.4s ease-in-out infinite; }
+@keyframes id-beat { 0% { stroke-dashoffset: 100; } 45%, 75% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -100; } }
+.id-person { display: flex; align-items: center; gap: 16px; }
+.id-face { flex: none; display: grid; place-items: center; width: 76px; height: 76px; overflow: hidden; border-radius: 24px; color: #fff; background: linear-gradient(145deg, #2bb89c, #0f5a4b); }
+.id-face img { width: 100%; height: 100%; object-fit: cover; animation: auth-pop 0.45s ease backwards; }
+.id-face b { font-size: 1.6rem; letter-spacing: -0.02em; animation: auth-pop 0.4s ease backwards; }
+.id-name { flex: 1; min-width: 0; }
+.id-name strong { display: block; font-size: 1.4rem; font-weight: 800; line-height: 1.25; letter-spacing: -0.03em; }
+.id-name small { display: block; margin-top: 4px; font-size: 0.92rem; color: #55706a; }
+.id-blood { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 4px 50% 50%; font-size: 1.05rem; font-weight: 800; color: #b3302f; background: #fde1df; transform: rotate(45deg); animation: id-drop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+.id-blood b { transform: rotate(-45deg); }
+@keyframes id-drop { from { opacity: 0; transform: translateY(-50px) rotate(45deg); } }
+.id-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0; }
+.id-facts > div { min-width: 0; padding: 12px 14px; border-radius: 16px; background: #eef5f3; transition: background-color 0.5s; }
+.id-facts > .is-filled { background: #d9f1ea; }
+.id-facts dt { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; color: #55706a; }
+.id-facts dd { margin: 5px 0 0; font-size: 0.96rem; font-weight: 700; line-height: 1.4; }
+.id-typed { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: id-type 0.4s ease backwards; }
+@keyframes id-type { from { opacity: 0; transform: translateX(-10px); } }
+.id-blank { display: inline-block; width: min(72%, 150px); height: 0.62em; border-radius: 9px; background: linear-gradient(90deg, #dbe8e4 30%, #f3f9f7 50%, #dbe8e4 70%) 0 0 / 300% 100%; animation: id-wait 2.6s linear infinite; }
+@keyframes id-wait { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+.id-stamp { position: absolute; right: 22px; top: 62px; padding: 6px 14px; border: 3px solid currentColor; border-radius: 12px; font-size: 1.05rem; font-weight: 800; color: #14796a; background: rgba(255, 255, 255, 0.85); transform: rotate(-9deg); animation: stamp 0.45s 0.8s cubic-bezier(0.3, 1.2, 0.5, 1) backwards; }
+@keyframes stamp { from { opacity: 0; transform: rotate(-9deg) scale(2.4); } }
+
+/* ---- The letter with the code or link ---- */
+.post { position: relative; height: 250px; margin: 30px 20px 0; }
+.post-back, .post-front { position: absolute; inset: auto 0 0; width: 100%; height: 200px; }
+.post-back { border-radius: 24px; background: #bfe6db; }
+.post-front { overflow: visible; fill: #f2fbf8; filter: drop-shadow(0 26px 26px rgba(0, 24, 19, 0.35)); }
+.post-fold { fill: none; stroke: #c7e6dd; stroke-width: 2.5; stroke-linecap: round; }
+.post-letter {
+  position: absolute; inset: 0 26px auto; display: grid; align-content: start; justify-items: center; gap: 12px; height: 210px; padding-top: 22px; border-radius: 20px;
+  color: #12302b; background: #fff; box-shadow: 0 10px 30px -12px rgba(0, 24, 19, 0.4); animation: letter-up 0.9s 0.35s cubic-bezier(0.25, 1.2, 0.4, 1) backwards;
+}
+@keyframes letter-up { from { transform: translateY(110px); } }
+.post-letter small { font-size: 0.88rem; font-weight: 600; color: #55706a; }
+.post-letter b { display: flex; gap: 6px; }
+.post-letter b span { display: grid; place-items: center; width: 38px; height: 46px; border-radius: 11px; font-size: 1.4rem; color: #a9c5bd; background: #eef5f3; }
+.post-letter b .is-on { color: #0f5a4b; background: #cdeee4; animation: auth-pop 0.3s ease backwards; }
+.post-letter i { width: 60%; height: 9px; border-radius: 9px; background: #e3efeb; }
+.post-letter i + i { width: 40%; }
+.post-key, .post-done { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 20px; color: #0f5a4b; background: #cdeee4; }
+.post-done { width: 84px; height: 84px; border-radius: 50%; color: #fff; background: #14796a; animation: auth-pop 0.6s ease backwards; }
+.post.is-sent { animation: post-fly 1s cubic-bezier(0.3, 1.2, 0.4, 1) backwards; }
+@keyframes post-fly { 0% { transform: translate(-70%, 60px) rotate(-14deg); opacity: 0; } }
+
+/* ---- What waits behind the sign-in ---- */
+.stack { display: grid; gap: 12px; }
+.stack li { display: flex; align-items: center; gap: 16px; padding: 15px 18px; border-radius: 24px; color: #12302b; background: #fff; box-shadow: 0 24px 40px -24px rgba(0, 24, 19, 0.7); animation: stack-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; }
+.stack li:nth-child(1) { transform: translateZ(50px); }
+.stack li:nth-child(2) { margin-inline: 22px -10px; animation-delay: 0.14s; transform: translateZ(25px); }
+.stack li:nth-child(3) { margin-inline: -6px 26px; animation-delay: 0.28s; }
+@keyframes stack-in { from { opacity: 0; transform: translateY(60px) rotate(3deg); } }
+.stack li > span:nth-child(2) { flex: 1; min-width: 0; }
+.stack strong { display: block; font-size: 1.05rem; font-weight: 700; }
+.stack small { font-size: 0.9rem; color: #55706a; }
+.stack-icon { flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 17px; color: #14796a; background: #d9f1ea; }
+.stack [data-kind='Blood Tests'] .stack-icon { color: #b3302f; background: #fde1df; }
+.stack [data-kind='Prescriptions'] .stack-icon { color: #6a4bc4; background: #e9e2fb; }
+.stack-tick { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #fff; background: #2bb89c; animation: auth-pop 0.4s ease backwards; }
+.stack li:nth-child(1) .stack-tick { animation-delay: 0.9s; }
+.stack li:nth-child(2) .stack-tick { animation-delay: 1.2s; }
+.stack li:nth-child(3) .stack-tick { animation-delay: 1.5s; }
+
+/* Short computer screens. */
+@media (min-width: 961px) and (max-height: 720px) {
+  .auth .stage-robot { width: 180px; margin-bottom: -40px; }
+  .stage-say { margin-bottom: 12px !important; }
+}
+/* Tablets and phones: a low banner with the robot beside its words. The card needs more room. */
+@media (max-width: 960px) {
+  .auth__stage { position: relative; top: auto; height: auto; min-height: 0; margin: 12px 12px 0; padding: 16px 18px 0; border-radius: 28px; }
+  .mv-logo { gap: 9px; }
+  .mv-logo__mark { width: 32px; height: 28px; }
+  .mv-logo__word { font-size: 1.25rem; }
+  .stage-scene { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: 18px; width: 100%; min-height: 112px; }
+  .auth .stage-robot { grid-area: 1 / 1; width: 112px; margin: 4px 0 -16px; }
+  .stage-say { grid-area: 1 / 2; margin: 0 !important; padding: 12px 16px !important; font-size: 0.95rem; text-align: left; transform-origin: -10px 50%; }
+  .stage-say::after { bottom: auto; top: calc(50% - 8px); left: -6px; width: 16px; height: 16px; }
+  /* Of the profile only the line with the name; the other cards are left out. */
+  .stage-card { display: none; }
+  .stage-card:has(.id-card) { display: block; grid-column: 1 / -1; margin: -2px 0 16px; transform: none; }
+  .id-top, .id-facts, .id-stamp { display: none; }
+  .id-card { padding: 10px 14px 10px 10px; border-radius: 20px; }
+  .id-person { gap: 12px; }
+  .id-face { width: 46px; height: 46px; border-radius: 15px; }
+  .id-face svg { width: 24px; }
+  .id-face b { font-size: 1.1rem; }
+  .id-name strong { font-size: 1.05rem; }
+  .id-name small { margin-top: 1px; font-size: 0.85rem; }
+  .id-blood { width: 38px; height: 38px; font-size: 0.82rem; }
+  .stage-scene { row-gap: 0; }
+  .stage-beat { bottom: 4px; height: 60px; }
+}
+:root[data-theme='dark'] .auth__stage { background: linear-gradient(155deg, #17705f 0%, #0f4a3f 48%, #0a2f29 100%); }
+:root[data-theme='dark'] .stage-glow { opacity: 0.6; }

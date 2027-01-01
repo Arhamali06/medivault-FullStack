@@ -49,6 +49,7 @@ export default function GoogleSignIn({ path, note }: { path: string; note: strin
 
   return (
     <div className="google">
+      <div className="divider"><span>or</span></div>
       {error && <Alert tone="error">{error}</Alert>}
       <Button type="button" className="mv-btn--ghost mv-btn--lg" leading={<GoogleLogo />} withArrow={false} loading={leaving} loadingLabel="Opening Google…" onClick={start}>
         Continue with Google

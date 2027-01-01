@@ -3,15 +3,15 @@ import AuthLayout from '../../layouts/AuthLayout';
 import DocumentFields from '../../components/auth/DocumentFields';
 import LegalLink from '../../components/auth/LegalLink';
 import SteppedForm, { type FormStep } from '../../components/auth/SteppedForm';
+import ProfileCard from '../../components/auth/stage/ProfileCard';
 import Alert from '../../components/auth/ui/Alert';
+import ChoiceField from '../../components/auth/ui/ChoiceField';
 import Checkbox from '../../components/auth/ui/Checkbox';
 import FileField from '../../components/auth/ui/FileField';
-import Icon from '../../components/auth/ui/Icon';
 import PasswordField from '../../components/auth/ui/PasswordField';
-import PasswordStrengthMeter from '../../components/auth/ui/PasswordStrengthMeter';
+import PasswordGuide from '../../components/auth/ui/PasswordGuide';
 import SelectField from '../../components/auth/ui/SelectField';
 import TextField from '../../components/auth/ui/TextField';
-import { illustrations } from '../../assets/auth';
 import { DOCUMENTS, requiredDocuments } from '../../config/doctorDocuments';
 import { GENDERS, SPECIALIZATIONS } from '../../config/formOptions';
 import { useAuth } from '../../hooks/useAuth';
@@ -29,6 +29,20 @@ const INITIAL: DoctorValues = {
   email: '', password: '', confirmPassword: '', acceptTerms: false,
 };
 
+/** What the robot says about the fields. */
+const HINTS = {
+  fullName: 'Write it exactly as on your CNIC.',
+  cnic: 'Just the numbers. I add the dashes.',
+  phone: 'Start with 3. I add the +92 for you.',
+  photo: 'A friendly face helps patients to choose.',
+  licenseNumber: 'You find it on your PMDC license.',
+  licenseExpiry: 'The license must still be valid.',
+  specialization: 'Patients search for this.',
+  qualifications: 'Such as MBBS, FCPS.',
+  hospital: 'You can leave this empty.',
+  email: 'I will send a 6-digit code to this address.',
+};
+
 export default function DoctorRegistrationPage() {
   useDocumentTitle('Doctor Registration');
   const { registerDoctor } = useAuth();
@@ -43,6 +57,11 @@ export default function DoctorRegistrationPage() {
     },
   });
 
+  const { fullName, city, photo, licenseNumber, specialization, qualifications, hospital } = form.values;
+  const firstName = form.errors.fullName ? '' : fullName.trim().replace(/^dr\.?\s+/i, '').split(/\s+/)[0];
+  const needed = requiredDocuments(specialization);
+  const ready = DOCUMENTS.filter(({ kind, field }) => needed.includes(kind) && form.values[field] && !form.errors[field]).length;
+
   const steps: FormStep<DoctorValues>[] = [
     {
       label: 'About you',
@@ -53,18 +72,16 @@ export default function DoctorRegistrationPage() {
           <TextField {...form.field('fullName')} label="Full Name (as on CNIC)" icon="user" required placeholder="Enter your full name" autoComplete="name" />
           <TextField {...form.field('cnic')} onChange={(e) => form.setValue('cnic', formatCnic(e.target.value))} label="CNIC Number" icon="idCard" required placeholder="34201-1234567-1" inputMode="numeric" autoComplete="off" />
           <TextField {...form.field('dateOfBirth')} type="date" label="Date of Birth" icon="calendar" required autoComplete="bday" />
-          <SelectField {...form.field('gender')} label="Gender" icon="gender" required placeholder="Select gender" options={GENDERS} />
-          <TextField {...form.field('phone')} value={formatPhone(form.values.phone)} onChange={(e) => form.setValue('phone', formatPhone(e.target.value))} type="tel" label="Phone Number" icon="phone" required placeholder="+92 300 1234567" autoComplete="tel" />
           <TextField {...form.field('city')} label="City" icon="pin" required placeholder="e.g. Gujrat" autoComplete="address-level2" />
-          <div className="span-2">
-            <FileField {...form.file('photo')} label="Profile Photo" hint="Optional, shown to patients" icon="camera" accept="image/jpeg,image/png" />
-          </div>
+          <ChoiceField {...form.field('gender')} className="span-2" label="Gender" required options={GENDERS} />
+          <TextField {...form.field('phone')} value={formatPhone(form.values.phone)} onChange={(e) => form.setValue('phone', formatPhone(e.target.value))} type="tel" label="Phone Number" icon="phone" required placeholder="+92 300 1234567" autoComplete="tel" />
+          <FileField {...form.file('photo')} label="Profile Photo" hint="Optional, shown to patients" icon="camera" accept="image/jpeg,image/png" />
         </div>
       ),
     },
     {
       label: 'Your work',
-      lead: 'Tell us about your medical background',
+      lead: firstName ? `Nice to meet you, Dr. ${firstName}! Tell us about your work` : 'Tell us about your medical background',
       fields: ['licenseNumber', 'licenseExpiry', 'specialization', 'qualifications', 'college', 'graduationYear', 'experience', 'hospital'],
       content: (
         <div className="form__grid">
@@ -85,14 +102,14 @@ export default function DoctorRegistrationPage() {
       fields: DOCUMENTS.map(({ field }) => field),
       content: (
         <>
-          <DocumentFields form={form} kinds={DOCUMENTS.map(({ kind }) => kind)} required={requiredDocuments(form.values.specialization)} />
+          <DocumentFields form={form} kinds={DOCUMENTS.map(({ kind }) => kind)} required={needed} />
           <p className="uploads__note">PDF, JPG or PNG, up to 5 MB each. Only the administrator can see them.</p>
         </>
       ),
     },
     {
       label: 'Account',
-      lead: 'Choose how you will sign in',
+      lead: 'Last step. Choose how you will sign in',
       fields: ['email', 'password', 'confirmPassword', 'acceptTerms'],
       content: (
         <>
@@ -100,7 +117,7 @@ export default function DoctorRegistrationPage() {
             <TextField {...form.field('email')} className="span-2" type="email" label="Email Address" icon="mail" required placeholder="you@hospital.com" autoComplete="email" />
             <PasswordField {...form.field('password')} label="Password" icon="lock" required placeholder="Create a strong password" autoComplete="new-password" />
             <PasswordField {...form.field('confirmPassword')} label="Confirm Password" icon="lock" required placeholder="Confirm your password" autoComplete="new-password" />
-            <PasswordStrengthMeter password={form.values.password} />
+            <PasswordGuide password={form.values.password} />
           </div>
           <Checkbox {...form.checkbox('acceptTerms')}>
             I agree to the <LegalLink kind="terms">Terms and Conditions</LegalLink> and <LegalLink kind="privacy">Privacy Policy</LegalLink>
@@ -116,14 +133,24 @@ export default function DoctorRegistrationPage() {
 
   return (
     <AuthLayout
-      wide showBack title="Create Your" accent="Doctor Account" art={illustrations.doctor} artWidth={440}
-      lead="Join MediVault and help provide better healthcare."
+      wide showBack hints={HINTS} mood={form.formError ? 'sorry' : 'idle'}
+      say={form.formError ? 'Something is not right yet.' : firstName ? `Looking good, Dr. ${firstName}!` : 'Welcome, doctor! I fill in your card while you type.'}
+      scene={
+        <ProfileCard
+          role="doctor" name={fullName} about={[specialization, qualifications.trim()].filter(Boolean).join(' · ')} photo={form.errors.photo ? null : photo}
+          facts={[
+            { icon: 'stethoscope', label: 'PMDC number', value: form.errors.licenseNumber ? '' : licenseNumber.trim() },
+            { icon: 'building', label: 'Hospital', value: hospital.trim() },
+            { icon: 'pin', label: 'City', value: city.trim() },
+            { icon: 'file', label: 'Documents', value: ready ? `${ready} of ${needed.length} ready` : '' },
+          ]}
+        />
+      }
     >
       <SteppedForm
-        form={form} steps={steps} badge={<Icon name="doctor" size={36} />} title="Doctor Registration"
+        form={form} steps={steps} title="Create your doctor account"
         submitLabel="Create Account" submittingLabel="Submitting…"
       />
-      <div className="divider"><span>or</span></div>
       <p className="mv-card__foot">Already have an account? <Link to={AUTH_ROUTES.login} className="link">Sign In</Link></p>
     </AuthLayout>
   );

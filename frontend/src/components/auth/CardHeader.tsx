@@ -1,14 +1,11 @@
 import type { ReactNode } from 'react';
 
-interface CardHeaderProps { title: string; subtitle: ReactNode; badge?: ReactNode; large?: boolean }
-
-export default function CardHeader({ title, subtitle, badge, large }: CardHeaderProps) {
+/** Title of the form. The line below may change, and then comes in again. */
+export default function CardHeader({ title, subtitle }: { title: string; subtitle: ReactNode }) {
   return (
-    <header className={large ? 'mv-card__head mv-card__head--large' : 'mv-card__head'}>
-      {badge && <span className="mv-card__badge">{badge}</span>}
-      <h2 className="mv-card__title">{title}</h2>
-      <p className="mv-card__subtitle">{subtitle}</p>
-      <span className="rule rule--center" aria-hidden="true" />
+    <header className="mv-card__head">
+      <h1 className="mv-card__title">{title}</h1>
+      <p className="mv-card__subtitle" key={typeof subtitle === 'string' ? subtitle : undefined}>{subtitle}</p>
     </header>
   );
 }

@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import AuthLayout from '../../layouts/AuthLayout';
 import CardHeader from '../../components/auth/CardHeader';
 import StatusPanel from '../../components/auth/StatusPanel';
+import MailCard from '../../components/auth/stage/MailCard';
 import Alert from '../../components/auth/ui/Alert';
 import Button from '../../components/auth/ui/Button';
 import Icon from '../../components/auth/ui/Icon';
 import TextField from '../../components/auth/ui/TextField';
-import { illustrations } from '../../assets/auth';
 import { useAuth } from '../../hooks/useAuth';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useForm } from '../../hooks/useForm';
@@ -45,8 +45,9 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthLayout
-      showBack title="Forgot Your" accent="Password?" art={illustrations.hero}
-      lead="No problem. Enter your email and we’ll send you a link to reset it."
+      showBack scene={<MailCard state={sent ? 'sent' : 'waiting'} />} mood={sent ? 'happy' : form.formError ? 'sorry' : 'idle'}
+      say={sent ? 'Done! Have a look at your inbox.' : 'No problem, this happens to everybody.'}
+      hints={{ email: 'The one you signed up with.' }}
     >
       {sent ? (
         <StatusPanel
@@ -75,7 +76,7 @@ export default function ForgotPasswordPage() {
         </StatusPanel>
       ) : (
         <>
-          <CardHeader large title="Reset your password" subtitle="We’ll email you a secure reset link." />
+          <CardHeader title="Forgot your password?" subtitle="We’ll email you a secure link to choose a new one." />
           <form className="form form--stack" onSubmit={form.handleSubmit} noValidate ref={form.formRef}>
             {form.formError && <Alert tone="error">{form.formError}</Alert>}
             <TextField
@@ -84,8 +85,6 @@ export default function ForgotPasswordPage() {
             />
             <Button type="submit" className="mv-btn--lg" loading={form.submitting} loadingLabel="Sending link…">Send Reset Link</Button>
           </form>
-          <div className="divider"><span>or</span></div>
-          <p className="mv-card__foot"><Link to={AUTH_ROUTES.login} className="link">Back to Sign In</Link></p>
         </>
       )}
     </AuthLayout>

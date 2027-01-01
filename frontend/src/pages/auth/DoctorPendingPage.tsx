@@ -1,9 +1,10 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import AuthLayout from '../../layouts/AuthLayout';
+import CardHeader from '../../components/auth/CardHeader';
+import ProfileCard from '../../components/auth/stage/ProfileCard';
 import Alert from '../../components/auth/ui/Alert';
 import Button from '../../components/auth/ui/Button';
 import Icon, { type IconName } from '../../components/auth/ui/Icon';
-import { illustrations } from '../../assets/auth';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { AUTH_ROUTES } from '../../routes/paths';
 import type { DoctorPendingState } from '../../types/auth';
@@ -25,17 +26,18 @@ export default function DoctorPendingPage() {
 
   return (
     <AuthLayout
-      title="Verification" accent="In Progress" art={illustrations.doctor} artWidth={440}
-      lead="Thank you for registering with MediVault as a doctor."
+      mood="happy" say="Thank you, doctor! We take it from here."
+      scene={
+        <ProfileCard
+          role="doctor" title="Your application" about={state?.email} stamp="In review"
+          facts={[{ icon: 'file', label: 'Details', value: 'Received' }, { icon: 'clock', label: 'Decision', value: 'On its way' }]}
+        />
+      }
     >
-      <header className="mv-card__head">
-        <span className="mv-card__badge"><Icon name="clock" size={36} /></span>
-        <h2 className="mv-card__title">Your account is awaiting approval</h2>
-        <p className="mv-card__subtitle">
-          {state?.email ? <>Application of <strong>{state.email}</strong>. Sign in to see its state.</> : 'Sign in with your email and password to see the state of your application.'}
-        </p>
-        <span className="rule rule--center" aria-hidden="true" />
-      </header>
+      <CardHeader
+        title="Your account is awaiting approval"
+        subtitle={state?.email ? <>Application of <strong>{state.email}</strong>. Sign in to see its state.</> : 'Sign in with your email and password to see the state of your application.'}
+      />
 
       <ol className="track">
         {STEPS.map((s) => (

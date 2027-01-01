@@ -54,6 +54,8 @@ export function useForm<T extends object>({
     name,
     value: String(values[name] ?? ''),
     error: errorFor(name),
+    /** Filled in and right. */
+    valid: Boolean(values[name]) && !errorFor(name) && !errors[name],
     onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
       setValue(name, e.target.value),
     onBlur: () => markTouched(name),

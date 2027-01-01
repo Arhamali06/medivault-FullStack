@@ -3,10 +3,11 @@ import { Link, useNavigate } from 'react-router-dom';
 import AuthLayout from '../../layouts/AuthLayout';
 import CardHeader from '../../components/auth/CardHeader';
 import StatusPanel from '../../components/auth/StatusPanel';
+import RecordStack from '../../components/auth/stage/RecordStack';
 import Alert from '../../components/auth/ui/Alert';
 import Button from '../../components/auth/ui/Button';
 import PasswordField from '../../components/auth/ui/PasswordField';
-import { illustrations } from '../../assets/auth';
+import PasswordGuide from '../../components/auth/ui/PasswordGuide';
 import { useAuth } from '../../hooks/useAuth';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useForm } from '../../hooks/useForm';
@@ -41,7 +42,7 @@ export default function ResetPasswordPage() {
 
   if (!token || done) {
     return (
-      <AuthLayout title="New" accent="Password" art={illustrations.hero} lead="Keep your account safe with a strong password.">
+      <AuthLayout scene={<RecordStack />} mood={done ? 'happy' : 'sorry'} say={done ? 'Your account is safe again.' : 'This link is not good any more.'}>
         <StatusPanel
           icon={done ? 'check' : 'alert'} title={done ? 'Your password was changed' : 'This link does not work'}
           actions={
@@ -58,12 +59,13 @@ export default function ResetPasswordPage() {
     );
   }
   return (
-    <AuthLayout title="New" accent="Password" art={illustrations.hero} lead="Keep your account safe with a strong password.">
-      <CardHeader large title="Choose a new password" subtitle="At least 8 characters, with a letter and a number." />
+    <AuthLayout scene={<RecordStack />} mood={form.formError ? 'sorry' : 'idle'} say="A strong password keeps your records safe.">
+      <CardHeader title="Choose a new password" subtitle="You will use it the next time you sign in." />
       <form className="form form--stack" onSubmit={form.handleSubmit} noValidate ref={form.formRef}>
         {form.formError && <Alert tone="error">{form.formError}</Alert>}
-        <PasswordField {...form.field('password')} label="New password" aria-required="true" placeholder="Enter a new password" autoComplete="new-password" />
-        <PasswordField {...form.field('confirmPassword')} label="Repeat the password" aria-required="true" placeholder="Enter it again" autoComplete="new-password" />
+        <PasswordField {...form.field('password')} icon="lock" label="New password" aria-required="true" placeholder="Enter a new password" autoComplete="new-password" />
+        <PasswordGuide password={form.values.password} />
+        <PasswordField {...form.field('confirmPassword')} icon="lock" label="Repeat the password" aria-required="true" placeholder="Enter it again" autoComplete="new-password" />
         <Button type="submit" className="mv-btn--lg" loading={form.submitting} loadingLabel="Saving…">Save password</Button>
       </form>
       <p className="mv-card__foot"><Link to={AUTH_ROUTES.login} className="link">Back to Sign In</Link></p>

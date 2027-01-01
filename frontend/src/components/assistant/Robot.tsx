@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
 export type Mood = 'idle' | 'listening' | 'reading' | 'happy' | 'sorry';
+/** On the sign-in screens it also hides its face behind the clipboard while a password is typed. */
+export type RobotMood = Mood | 'hiding' | 'peeking';
 
 /** The assistant itself: it looks at the pointer, reads while it searches, and waves when pressed. */
-export function Robot({ mood, className = '' }: { mood: Mood; className?: string }) {
+export function Robot({ mood, className = '' }: { mood: RobotMood; className?: string }) {
   const root = useRef<HTMLButtonElement>(null);
   const [waves, setWaves] = useState(0);
 

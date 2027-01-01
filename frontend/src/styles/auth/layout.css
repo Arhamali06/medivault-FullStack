@@ -1,123 +1,87 @@
-.mv-logo { display: inline-flex; align-items: center; gap: 12px; }
-.mv-logo__mark { width: 52px; height: 46px; }
-.mv-logo__word { font-size: 2.1rem; font-weight: 700; letter-spacing: -0.02em; color: var(--mv-teal-700); }
-
+/* The shell of all screens before the dashboard (layouts/AuthLayout.tsx): a stage beside the form. */
 .auth {
-  min-height: calc(100vh / var(--zoom, 1)); min-height: calc(100dvh / var(--zoom, 1)); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  column-gap: clamp(32px, 5vw, 80px); align-content: center; align-items: stretch;
-  padding: clamp(16px, 3.5vh, 40px) max(clamp(16px, 4vw, 56px), calc((100% - 1320px) / 2));
-  /* Keep clear of notches / home indicator now that the page uses viewport-fit=cover. */
-  padding-block: max(clamp(16px, 3.5vh, 40px), env(safe-area-inset-top, 0px)) max(clamp(16px, 3.5vh, 40px), env(safe-area-inset-bottom, 0px));
-  background:
-    radial-gradient(900px 520px at 4% 0%, var(--mv-glow-1), transparent 70%),
-    radial-gradient(760px 560px at 100% 100%, var(--mv-glow-2), transparent 65%), var(--mv-bg);
+  --stage-gap: 16px;
+  min-height: calc(100vh / var(--zoom, 1)); min-height: calc(100dvh / var(--zoom, 1));
+  display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); align-items: stretch;
+  background: radial-gradient(900px 620px at 100% 0%, var(--mv-glow-1), transparent 70%), radial-gradient(700px 520px at 60% 110%, var(--mv-glow-2), transparent 65%), var(--mv-bg);
 }
-/* The hero stretches to the card's height: logo on the card's top edge, highlights on its bottom edge. */
-.auth__hero { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 24px; text-align: center; }
-.auth__body { display: flex; flex-direction: column; align-items: center; }
-.auth__foot { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.auth__title { font-size: clamp(2.4rem, 4.2vw, 3.8rem); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; }
-.auth__accent { color: var(--mv-teal-accent); }
-.auth__lead { margin-top: 16px; max-width: 440px; font-size: clamp(1.1rem, 1.6vw, 1.45rem); line-height: 1.35; }
-.rule { display: block; width: 100px; height: 6px; margin: 20px auto 0; border-radius: 99px; background: var(--mv-teal-500); }
-.rule--center { width: 100px; height: 5px; margin: 12px auto 0; }
-.auth__art { width: auto; height: auto; max-width: 100%; max-height: clamp(200px, 36vh, 400px); margin-top: clamp(12px, 3vh, 28px); object-fit: contain; }
-.auth__points { display: flex; flex-wrap: wrap; justify-content: center; }
-.auth__points li { display: flex; align-items: center; gap: 10px; padding: 0 22px; font-size: 0.875rem; text-align: left; color: var(--mv-ink-soft); }
-.auth__points li:first-child { padding-left: 0; }
-.auth__points li:last-child { padding-right: 0; }
-.auth__points li + li { border-left: 1px solid var(--mv-border); }
-.auth__points img { width: 38px; height: 38px; object-fit: contain; }
-.auth__points strong { display: block; font-weight: 600; color: var(--mv-ink); }
-.auth__back { display: inline-flex; align-items: center; gap: 12px; color: var(--mv-ink); font-weight: 500; text-decoration: none; }
-.auth__back:hover { color: var(--mv-teal-700); }
+/* The form comes first for keyboards and screen readers; the stage is drawn before it. */
+.auth__stage { grid-area: 1 / 1; }
+.auth__panel { grid-area: 1 / 2; }
 
-.auth { position: relative; }
+.auth__panel { display: flex; flex-direction: column; min-width: 0; padding: 28px clamp(24px, 4vw, 64px) 40px; }
+.auth__bar { display: flex; align-items: center; justify-content: space-between; min-height: 46px; }
+.auth__back {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 14px; border-radius: 99px;
+  font-weight: 600; font-size: 0.95rem; color: var(--mv-ink-soft); text-decoration: none; transition: color 0.2s, background-color 0.2s;
+}
+.auth__back svg { transition: transform 0.25s; }
+.auth__back:hover { color: var(--mv-ink); background: var(--mv-teal-50); }
+.auth__back:hover svg { transform: translateX(-4px); }
 .auth__theme {
-  position: absolute; z-index: 1; top: max(16px, env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px));
-  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; cursor: pointer;
-  color: var(--mv-teal-700); background: var(--mv-surface); border: 1px solid var(--mv-border); border-radius: 50%;
+  display: grid; place-items: center; width: 46px; height: 46px; padding: 0; cursor: pointer;
+  color: var(--mv-teal-700); background: var(--mv-surface); border: 1px solid var(--mv-border); border-radius: 50%; transition: transform 0.3s, background-color 0.2s;
 }
-.auth__theme:hover { background: var(--mv-teal-50); }
+.auth__theme:hover { background: var(--mv-teal-50); transform: rotate(-18deg); }
 
-.auth__panel { display: flex; justify-content: center; }
-.mv-card {
-  width: 100%; max-width: 640px; display: flex; flex-direction: column; justify-content: center;
-  padding: clamp(24px, 3.4vw, 48px); background: var(--mv-surface);
-  border-radius: var(--mv-radius-card); box-shadow: var(--mv-shadow-card);
-}
-.mv-card--wide { max-width: 740px; padding: clamp(24px, 2.6vw, 32px) clamp(20px, 2.6vw, 36px); }
-.mv-card--compact { max-width: 700px; padding: clamp(20px, 3.2vh, 36px) clamp(20px, 3vw, 40px); }
-.mv-card--compact .mv-card__head--large .mv-card__title { font-size: clamp(1.6rem, 2.2vw, 2rem); }
-.mv-card--compact .roles { margin: clamp(14px, 2.6vh, 24px) 0 clamp(14px, 2.4vh, 20px); }
-.mv-card--compact .role { padding-block: 18px 16px; }
-.mv-card--compact .role__art { height: clamp(84px, 15vh, 130px); }
-.mv-card--compact .divider { margin: 14px 0 10px; }
-.mv-card__head { text-align: center; }
-.mv-card__badge { display: grid; place-items: center; width: 68px; height: 68px; margin: 0 auto 8px; border-radius: 50%; background: var(--mv-teal-100); color: var(--mv-icon); }
-.mv-card__title { font-size: clamp(1.6rem, 2.4vw, 2.1rem); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; }
-.mv-card__head--large .mv-card__title { font-size: clamp(1.8rem, 3vw, 2.6rem); }
-.mv-card__subtitle { margin-top: 8px; font-size: clamp(1rem, 1.4vw, 1.2rem); color: var(--mv-ink-soft); }
-.mv-card__foot { text-align: center; font-size: 1rem; }
-.divider { display: flex; align-items: center; gap: 14px; margin: 18px 0 14px; font-size: 0.9rem; color: var(--mv-ink-soft); }
+.mv-card { width: 100%; max-width: 520px; margin: auto; padding: 24px 0; }
+.mv-card--wide { max-width: 680px; }
+.mv-card > *, .steps > * { animation: auth-rise 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) backwards; }
+:is(.mv-card, .steps) > :nth-child(2) { animation-delay: 0.07s; }
+:is(.mv-card, .steps) > :nth-child(3) { animation-delay: 0.14s; }
+:is(.mv-card, .steps) > :nth-child(n + 4) { animation-delay: 0.21s; }
+@keyframes auth-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes auth-pop { from { opacity: 0; transform: scale(0.5); } 60% { transform: scale(1.12); } }
+
+.mv-card__title { font-size: clamp(2rem, 3vw, 2.7rem); line-height: 1.1; font-weight: 800; letter-spacing: -0.035em; text-wrap: balance; }
+.mv-card__subtitle { margin-top: 10px; font-size: 1.1rem; line-height: 1.45; color: var(--mv-ink-soft); animation: auth-rise 0.45s ease backwards; }
+.mv-card__foot { margin-top: 26px; text-align: center; font-size: 1rem; color: var(--mv-ink-soft); }
+.divider { display: flex; align-items: center; gap: 14px; margin: 8px 0 6px; font-size: 0.9rem; color: var(--mv-ink-soft); }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--mv-border); }
-.rule-line { height: 1px; margin: 20px 0 14px; background: var(--mv-border); }
 
-.roles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 28px 0 24px; }
+/* Patient or doctor (components/auth/RoleCard.tsx). */
+.roles { display: grid; gap: 16px; margin-top: 30px; }
 .role {
-  position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 18px 22px;
-  text-align: center; color: inherit; cursor: pointer; background: var(--mv-field); border: 1.5px solid var(--mv-border); border-radius: 18px;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s, background-color 0.2s;
+  position: relative; display: flex; align-items: center; gap: 20px; padding: 20px 76px 20px 20px; overflow: hidden;
+  color: inherit; text-decoration: none; background: var(--mv-surface); border: 1.5px solid var(--mv-border); border-radius: 26px;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1), box-shadow 0.35s, border-color 0.25s;
 }
-.role:hover { transform: translateY(-4px); border-color: var(--mv-teal-500); box-shadow: var(--mv-shadow-lift); }
-.role:active { transform: translateY(-1px); }
-.role.is-selected { background: var(--mv-teal-50); border-color: var(--mv-teal-700); box-shadow: 0 0 0 3px var(--mv-teal-200); }
-.role__check { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--mv-border); background: var(--mv-field); color: transparent; transition: all 0.2s; }
-.role.is-selected .role__check { background: var(--mv-fill); border-color: var(--mv-fill); color: #fff; }
-.role__art { display: flex; align-items: center; justify-content: center; flex: none; width: 100%; height: 150px; }
-.role__art img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; transition: transform 0.3s; }
-.role:hover .role__art img { transform: scale(1.05); }
-.role__title { font-size: 1.35rem; font-weight: 700; }
-.role__desc { max-width: 230px; font-size: 0.92rem; line-height: 1.45; color: var(--mv-ink-soft); }
-.role__perks { display: grid; gap: 2px; margin-top: 6px; font-size: 0.85rem; font-weight: 500; color: var(--mv-teal-900); }
+.role:is(:hover, :focus-visible) { transform: translateY(-4px); border-color: var(--mv-teal-500); box-shadow: var(--mv-shadow-lift); }
+.role:active { transform: scale(0.985); }
+.role__art { flex: none; display: grid; place-items: center; width: 132px; height: 132px; border-radius: 20px; background: var(--mv-teal-50); }
+.role__art img { max-width: 104px; max-height: 112px; transition: transform 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.role:is(:hover, :focus-visible) .role__art img { transform: scale(1.1) rotate(-4deg); }
+.role__text strong { display: block; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+.role__desc { display: block; margin: 5px 0 10px; font-size: 0.96rem; line-height: 1.45; color: var(--mv-ink-soft); }
+.role__perks { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.88rem; font-weight: 600; color: var(--mv-teal-700); }
+.role__perks span { display: inline-flex; align-items: center; gap: 6px; }
+.role__go {
+  position: absolute; right: 20px; top: 50%; display: grid; place-items: center; width: 42px; height: 42px; margin-top: -21px; border-radius: 50%;
+  color: var(--mv-teal-700); background: var(--mv-teal-50); transition: transform 0.3s, background-color 0.25s, color 0.25s;
+}
+.role:is(:hover, :focus-visible) .role__go { color: #fff; background: var(--mv-fill); transform: translateX(4px); }
 
-@media (max-height: 760px) and (min-width: 961px) and (max-width: 1100px), (max-height: 600px) and (min-width: 1101px) {
-  .mv-card--compact .role__perks { display: none; }
-  .mv-card--compact .role__desc { font-size: 0.85rem; }
-  .auth__lead { font-size: 1.1rem; }
-}
 @media (max-width: 960px) {
-  .auth { grid-template-columns: 1fr; align-content: start; row-gap: 24px; }
-  .auth__hero { gap: 12px; }
-  .auth__lead { max-width: 40ch; }
-  .auth__art, .auth__points { display: none; }
-  .auth__foot { gap: 0; }
+  .auth { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .auth__stage { grid-area: 1 / 1; }
+  .auth__panel { grid-area: 2 / 1; padding: 12px 24px max(32px, env(safe-area-inset-bottom, 0px)); }
+  .mv-card { margin-top: 0; }
+  /* The theme button moves into the banner; its row stays only for the way back. */
+  .auth { position: relative; }
+  .auth__bar { min-height: 0; margin-left: -14px; }
+  .auth__theme { position: absolute; z-index: 5; top: 22px; right: 24px; width: 40px; height: 40px; color: #fff; border-color: transparent; background: rgba(255, 255, 255, 0.16); }
+  .auth__theme:hover { background: rgba(255, 255, 255, 0.28); }
 }
-/* Phones: logo in the middle, a banner like in the dashboards, then the form. */
 @media (max-width: 640px) {
-  .auth { padding: 14px; row-gap: 16px; padding-block: max(14px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-bottom, 0px)); }
-  .auth::before {
-    content: ''; position: fixed; inset: auto 0 0; height: 64px; pointer-events: none;
-    background:
-      radial-gradient(ellipse 110px 46px at 0 100%, var(--mv-wave-2) 98%, transparent),
-      radial-gradient(ellipse 110px 46px at 100% 100%, var(--mv-wave-2) 98%, transparent),
-      radial-gradient(ellipse 60px 64px at 0 100%, var(--mv-wave) 98%, transparent),
-      radial-gradient(ellipse 60px 64px at 100% 100%, var(--mv-wave) 98%, transparent);
-  }
-  .auth__hero, .auth__panel { position: relative; }
-  .auth__hero { align-items: stretch; gap: 14px; }
-  .auth__hero .mv-logo { justify-content: center; min-height: 44px; }
-  .auth__body {
-    align-items: flex-start; justify-content: center; min-height: 112px; padding: 16px 104px 16px 18px; text-align: left;
-    border: 1px solid var(--mv-border); border-radius: 22px;
-    background: var(--phone-banner);
-  }
-  .auth__title { font-size: 1.45rem; line-height: 1.2; letter-spacing: -0.02em; }
-  .auth__lead { font-size: 0.9rem; margin-top: 6px; }
-  .auth__panel { padding-bottom: 48px; }
-  .auth__body > .rule { display: none; }
-  .mv-logo__word { font-size: 1.7rem; }
-  .mv-card, .mv-card--wide, .mv-card--compact { border-radius: 24px; padding: 22px 18px; }
-  .roles { grid-template-columns: 1fr; }
-  .mv-card--compact .role__art { height: 110px; }
+  .auth__panel { padding-inline: 18px; }
+  .mv-card { padding-top: 10px; }
+  .mv-card__title { font-size: 1.75rem; }
+  .mv-card__subtitle { font-size: 1rem; }
+  .role { gap: 14px; padding: 14px 54px 14px 14px; border-radius: 22px; }
+  .role__art { width: 78px; height: 92px; border-radius: 16px; }
+  .role__art img { max-width: 62px; max-height: 76px; }
+  .role__text strong { font-size: 1.15rem; }
+  .role__desc { margin-bottom: 0; font-size: 0.88rem; }
+  .role__perks { display: none; }
+  .role__go { right: 12px; width: 34px; height: 34px; margin-top: -17px; }
 }
